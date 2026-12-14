@@ -126,6 +126,51 @@ public class CoreTest {
         assertEquals(Advanced.HIDE_OFF, a.dockHide);
     }
 
+    @Test public void advancedIdleFade() throws Exception {
+        Advanced a = Advanced.fromProperties(new Properties());
+        assertEquals(10, a.fadeSeconds);
+        assertFalse(a.fadeClock);
+        Properties p = new Properties();
+        p.setProperty("fadeSeconds", "30");
+        p.setProperty("fadeClock", "on");
+        File dir = java.nio.file.Files.createTempDirectory("fade").toFile();
+        Advanced.fromProperties(p).save(dir);
+        Advanced b = Advanced.load(dir);
+        assertEquals(30, b.fadeSeconds);
+        assertTrue(b.fadeClock);
+        for (String bad : new String[] {"0", "15", "61", "ten", ""}) {
+            p.setProperty("fadeSeconds", bad);
+            assertEquals(bad, 10, Advanced.fromProperties(p).fadeSeconds);
+        }
+        p.setProperty("fadeClock", "maybe");
+        assertFalse(Advanced.fromProperties(p).fadeClock);
+    }
+
+    @Test public void advancedClockSizeAndDockApps() throws Exception {
+        Advanced a = Advanced.fromProperties(new Properties());
+        assertEquals(100, a.clockSize);
+        assertEquals(4, a.dockApps);
+        Properties p = new Properties();
+        p.setProperty("clockSize", "60");
+        p.setProperty("dockApps", "6");
+        a = Advanced.fromProperties(p);
+        assertEquals(60, a.clockSize);
+        assertEquals(6, a.dockApps);
+        File dir = java.nio.file.Files.createTempDirectory("adv").toFile();
+        a.save(dir);
+        Advanced b = Advanced.load(dir);
+        assertEquals(60, b.clockSize);
+        assertEquals(6, b.dockApps);
+        for (String bad : new String[] {"55", "105", "72", "big", ""}) {
+            p.setProperty("clockSize", bad);
+            assertEquals(bad, 100, Advanced.fromProperties(p).clockSize); // unknown values fall back
+        }
+        for (String bad : new String[] {"3", "7", "0", "five", ""}) {
+            p.setProperty("dockApps", bad);
+            assertEquals(bad, 4, Advanced.fromProperties(p).dockApps);
+        }
+    }
+
     @Test public void advancedOldCompactDockBecomes75() {
         Properties p = new Properties();
         p.setProperty("dock", "compact");
@@ -236,6 +281,29 @@ public class CoreTest {
         DeviceTier.Measured t = new DeviceTier.Measured();
         for (int i = 0; i < 30; i++) DeviceTier.recordWindow(t, tiny, auto, 0f);
         assertNull(t.suggestion);
+    }
+
+    @Test public void memoryIsOnlyAFloor() {
+        Advanced auto = new Advanced();
+        // a 1.8 GB TV measured at mid that keeps running smoothly is offered high (memory no longer caps it)
+        DeviceTier.Specs fire = specs(30, 1800, false, true, "");
+        DeviceTier.Measured m = new DeviceTier.Measured();
+        m.tier = DeviceTier.MID;
+        for (int i = 0; i < DeviceTier.GOOD_WINDOWS_TO_SUGGEST; i++) DeviceTier.recordWindow(m, fire, auto, 0f);
+        assertEquals(DeviceTier.HIGH, m.suggestion);
+        assertEquals(DeviceTier.ENTRY, DeviceTier.classify(fire)); // the first guess is still careful
+    }
+
+    @Test public void lastLateSaved() throws Exception {
+        File dir = tmp.newFolder();
+        DeviceTier.Measured m = new DeviceTier.Measured();
+        assertEquals(-1, m.lastLate);
+        m.lastLate = 31;
+        m.lateTier = DeviceTier.HIGH;
+        m.save(dir);
+        DeviceTier.Measured n = DeviceTier.Measured.load(dir);
+        assertEquals(31, n.lastLate);
+        assertEquals(DeviceTier.HIGH, n.lateTier);
     }
 
     @Test public void measuredSaveLoad() throws Exception {
@@ -357,6 +425,98 @@ public class CoreTest {
         assertTrue(Store.readProperties(new File(dir, "missing")).isEmpty());
         Store.delete(new File(dir, "x"));
         assertFalse(new File(dir, "x").exists());
+    }
+
+    // ---------------------------------------------------------------- Push APK
+
+    @Test public void apkPushChecksAndNamesSplits() {
+        assertTrue(ApkPush.isZip(new byte[]{'P', 'K', 3, 4}));
+        assertFalse(ApkPush.isZip(new byte[]{'<', 'h', 't', 'm'})); // an error page saved as .apk
+        assertFalse(ApkPush.isZip(new byte[]{'P', 'K'}));
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        assertEquals("base.apk", ApkPush.splitName("base.apk", taken));
+        assertEquals("config.arm64_v8a.apk", ApkPush.splitName("splits/config.arm64_v8a.apk", taken));
+        assertEquals("2_base.apk", ApkPush.splitName("other/base.apk", taken)); // same name twice: still two splits
+        assertEquals("_.._evil_.apk", ApkPush.splitName("x/_.._evil_.apk", taken));
+        assertEquals("a_b_.apk", ApkPush.splitName("a b?.apk", taken)); // only safe characters
+        assertTrue(ApkPush.splitName(new String(new char[200]).replace('\0', 'x') + ".apk", taken).length() <= 80);
+        assertEquals("cancelled", ApkPush.reason(android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED, null));
+        assertEquals("conflict", ApkPush.reason(android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT, null));
+        assertEquals("failed", ApkPush.reason(android.content.pm.PackageInstaller.STATUS_FAILURE, ""));
+        // what Android 14 sends for an older version and for another signature
+        assertEquals("older", ApkPush.reason(android.content.pm.PackageInstaller.STATUS_FAILURE_INVALID,
+                "INSTALL_FAILED_VERSION_DOWNGRADE: Downgrade detected: Update version code 2 is older than current 3"));
+        assertEquals("conflict", ApkPush.reason(android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT,
+                "INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package signatures do not match"));
+        assertEquals("invalid", ApkPush.reason(android.content.pm.PackageInstaller.STATUS_FAILURE_INVALID, "INSTALL_PARSE_FAILED_NOT_APK"));
+    }
+
+    @Test public void gitHubAppsPicksTheRightFile() {
+        String[] arm64 = {"arm64-v8a", "armeabi-v7a", "armeabi"}, arm32 = {"armeabi-v7a", "armeabi"};
+        String[] x86 = {"x86", "armeabi-v7a"};
+        // SmartTube-style release: one file per processor
+        List<String> st = Arrays.asList("SmartTube_stable_29.34_arm64-v8a.apk", "SmartTube_stable_29.34_armeabi-v7a.apk",
+                "SmartTube_stable_29.34_x86.apk", "SmartTube_stable_29.34_universal.apk");
+        assertEquals("SmartTube_stable_29.34_arm64-v8a.apk", GitHubApps.pickAsset(st, arm64, null));
+        assertEquals("SmartTube_stable_29.34_armeabi-v7a.apk", GitHubApps.pickAsset(st, arm32, null));
+        assertEquals("SmartTube_stable_29.34_x86.apk", GitHubApps.pickAsset(st, x86, null));
+        // x86_64 is not x86
+        assertEquals("app-universal.apk", GitHubApps.pickAsset(Arrays.asList("app-x86_64.apk", "app-universal.apk"), x86, null));
+        // Never a file this processor can't run
+        assertNull(GitHubApps.pickAsset(Arrays.asList("app-arm64-v8a.apk", "app-x86_64.apk"), arm32, null));
+        assertNull(GitHubApps.pickAsset(Arrays.asList("notes.txt", "app.aab"), arm64, null));
+        // A TV build before a phone one; a release build before a debug one
+        assertEquals("app-tv-release.apk", GitHubApps.pickAsset(Arrays.asList("app-mobile-release.apk", "app-tv-release.apk"), arm64, null));
+        assertEquals("app-release.apk", GitHubApps.pickAsset(Arrays.asList("app-debug.apk", "app-release.apk"), arm64, null));
+        // The chosen file's rule follows it to the next release
+        String rule = GitHubApps.patternFor("SmartTube_beta_29.34_armeabi-v7a.apk");
+        List<String> next = Arrays.asList("SmartTube_stable_30.1_armeabi-v7a.apk", "SmartTube_beta_30.1_armeabi-v7a.apk",
+                "SmartTube_beta_30.1_arm64-v8a.apk");
+        assertEquals("SmartTube_beta_30.1_armeabi-v7a.apk", GitHubApps.pickAsset(next, arm64, rule));
+        assertEquals("NewPipe_v0.27.6.apk", GitHubApps.pickAsset(Collections.singletonList("NewPipe_v0.27.6.apk"), arm64,
+                GitHubApps.patternFor("NewPipe_v0.27.5.apk")));
+        // "v7a" and "arm64" aren't versions: the rule keeps them
+        assertFalse("app-arm64-v8a-2.0.apk".matches(GitHubApps.patternFor("app-armeabi-v7a-1.0.apk")));
+    }
+
+    @Test public void gitHubAppsReadsReposAndVersions() {
+        String[] arm64 = {"arm64-v8a", "armeabi-v7a", "armeabi"};
+        assertEquals("yuliskov/SmartTube", GitHubApps.parseRepo("yuliskov/SmartTube"));
+        assertEquals("yuliskov/SmartTube", GitHubApps.parseRepo(" https://github.com/yuliskov/SmartTube/releases/latest "));
+        assertEquals("TeamNewPipe/NewPipe", GitHubApps.parseRepo("github.com/TeamNewPipe/NewPipe.git"));
+        assertNull(GitHubApps.parseRepo("SmartTube"));
+        assertNull(GitHubApps.parseRepo("a/.."));
+        assertNull(GitHubApps.parseRepo("-bad/name"));
+        assertNull(GitHubApps.parseRepo("owner/re po"));
+
+        assertTrue(GitHubApps.wantsBeta("com.liskovsoft.smarttubetv.beta", "32.97", "31.20"));
+        assertTrue(GitHubApps.wantsBeta("com.example.app", "2.1.0-beta3", "2.0.0"));
+        assertTrue(GitHubApps.wantsBeta("com.example.app", "32.97", "31.20")); // newer than any stable: a beta
+        assertFalse(GitHubApps.wantsBeta("com.example.app", "31.20", "31.20"));
+        assertFalse(GitHubApps.wantsBeta("dev.imranr.obtainium", "1.1.0", "1.1.0"));
+        assertFalse(GitHubApps.wantsBeta("com.example.app", "1.0", null));
+        List<String> both = Arrays.asList("SmartTube_stable_32.97_arm64-v8a.apk", "SmartTube_beta_32.97_arm64-v8a.apk");
+        assertEquals("SmartTube_beta_32.97_arm64-v8a.apk", GitHubApps.pickAsset(both, arm64, null, true));
+        assertEquals("SmartTube_stable_32.97_arm64-v8a.apk", GitHubApps.pickAsset(both, arm64, null, false));
+        assertEquals("3.2", Updater.shown("3.2.0"));
+        assertEquals("4.0", Updater.shown("4.0.0"));
+        assertEquals("3.2.1", Updater.shown("3.2.1"));
+        assertEquals("4.0", Updater.shown("4.0"));
+
+        assertEquals("29.34", GitHubApps.versionOf("v29.34-beta"));
+        assertNull(GitHubApps.versionOf("latest"));
+        assertTrue(GitHubApps.isNewer("v29.35", "29.34", null));
+        assertFalse(GitHubApps.isNewer("v29.34", "29.34", null));
+        assertFalse(GitHubApps.isNewer("v1.9", "2.0", null));
+        // The tag last installed by Glass is never offered again
+        assertFalse(GitHubApps.isNewer("nightly-a", "1.0", "nightly-a"));
+        // ...but an older version put back by hand gets the update offered again
+        assertTrue(GitHubApps.isNewer("v0.29.3", "0.29.2", "v0.29.3"));
+        // A tag without numbers: only once Glass has installed a release itself
+        assertFalse(GitHubApps.isNewer("nightly-a", "release", null));
+        assertTrue(GitHubApps.isNewer("nightly-b", "release", "nightly-a"));
+        // A date-time stamp too long to compare doesn't crash the check
+        assertFalse(GitHubApps.isNewer("build-20261213120000999", "20261212", null));
     }
 
     @SuppressWarnings("unused")

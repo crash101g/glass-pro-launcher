@@ -128,11 +128,14 @@ final class DeviceTier {
         return false;
     }
 
-    /** The lowest specs a tier may be measured up to: smooth drawing alone can't make a 1 GB box "high". */
+    /**
+     * The lowest specs a tier may be measured up to: smooth drawing alone can't make a 1 GB box "high".
+     * Memory only sets this floor; above it, how smoothly the TV draws while in use decides.
+     */
     static boolean meetsFloor(Specs s, String tier) {
         if (ENTRY.equals(tier)) return true;
         if (MID.equals(tier)) return !s.lowRam && s.ramMb >= 1536;
-        return !s.lowRam && s.ramMb >= 2560 && s.sdk >= 28;
+        return !s.lowRam && s.ramMb >= 1536 && s.sdk >= 28;
     }
 
     static String up(String tier) {
@@ -158,6 +161,10 @@ final class DeviceTier {
         String suggestion;
         /** Set when measuring stepped down, until the user has seen the notice. */
         boolean droppedNotice;
+        /** The share of late frames in the last measured window, in percent; -1 before the first. */
+        int lastLate = -1;
+        /** The tier lastLate was measured at (a warning about another level would be stale). */
+        String lateTier;
 
         static Measured load(File filesDir) {
             Properties p = Store.readProperties(new File(filesDir, FILE));
@@ -167,6 +174,8 @@ final class DeviceTier {
             m.badWindows = parse(p.getProperty("bad"));
             m.goodWindows = parse(p.getProperty("good"));
             m.droppedNotice = "1".equals(p.getProperty("dropped"));
+            m.lastLate = p.getProperty("lastLate") == null ? -1 : Math.min(100, parse(p.getProperty("lastLate")));
+            m.lateTier = valid(p.getProperty("lateTier"));
             return m;
         }
 
@@ -177,6 +186,8 @@ final class DeviceTier {
             p.setProperty("bad", String.valueOf(badWindows));
             p.setProperty("good", String.valueOf(goodWindows));
             if (droppedNotice) p.setProperty("dropped", "1");
+            if (lastLate >= 0) p.setProperty("lastLate", String.valueOf(lastLate));
+            if (lateTier != null) p.setProperty("lateTier", lateTier);
             Store.writeProperties(new File(filesDir, FILE), p);
         }
 

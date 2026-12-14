@@ -206,20 +206,17 @@ public class WebTest {
 
     // ---------------------------------------------------------------- limits
 
-    @Test public void limitsByTier() {
-        Limits entry = Limits.forTier("entry", true);
-        assertEquals(15, entry.videoSeconds);
-        assertTrue(entry.videoSizeOk(1920, 1080));
-        assertTrue(entry.videoSizeOk(1080, 1920)); // portrait fits the same box
-        assertFalse(entry.videoSizeOk(3840, 2160));
-        assertFalse(entry.videoSizeOk(0, 1080));
-        assertFalse(entry.hevc);
-        Limits high = Limits.forTier("high", true);
-        assertTrue(high.videoSizeOk(3840, 2160));
-        assertTrue(high.hevc);
-        assertFalse(Limits.forTier("high", false).videoSizeOk(3840, 2160));
-        assertEquals("entry", Limits.forTier("nonsense", true).tier);
-        assertTrue(Limits.forTier("mid", false).videoMax > entry.videoMax);
+    @Test public void limitsByDevice() {
+        Limits hd = Limits.forDevice(false);
+        assertEquals(60, hd.videoSeconds);
+        assertTrue(hd.videoSizeOk(1920, 1080));
+        assertTrue(hd.videoSizeOk(1080, 1920)); // portrait fits the same box
+        assertFalse(hd.videoSizeOk(3840, 2160));
+        assertFalse(hd.videoSizeOk(0, 1080));
+        assertTrue(hd.hevc); // each video is test-decoded on the TV anyway
+        Limits uhd = Limits.forDevice(true);
+        assertTrue(uhd.videoSizeOk(3840, 2160));
+        assertEquals(150 * Limits.MB, uhd.videoMax);
         assertTrue(Limits.roomFor(10 * Limits.MB, 300 * Limits.MB));
         assertFalse(Limits.roomFor(150 * Limits.MB, 300 * Limits.MB));
         assertFalse(Limits.roomFor(-1, 300 * Limits.MB));

@@ -20,7 +20,9 @@ No ads, no clutter, no computer needed.
 
 <br>
 
-<img src="docs/home.jpg" alt="Glass Pro Launcher home screen: clock and date, Now Playing and round buttons in the top bar, the app dock" width="900">
+<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="Play the 1-minute tour of Glass Pro Launcher 4.0" width="900"></a>
+
+<sub>▶ <a href="docs/intro.mp4">Watch the 1-minute tour</a> (59 s)</sub>
 
 </div>
 
@@ -28,129 +30,84 @@ No ads, no clutter, no computer needed.
 
 <table>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>🎬 Your own video behind your apps</h3>
+      Send a photo or a short video (up to 4K) from your phone and it becomes the background. Every video is
+      test-played on your TV first, so only ones it plays smoothly are used. Leave the remote alone and the dock fades
+      away, leaving just the clock and your video; any button brings it back.
+      <br><br>
+      <img src="docs/live-background.gif" alt="A video as the background: the dock and buttons fade away, leaving the clock" width="640">
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
-      <h3>✨ Apple TV-style, clean</h3>
-      Big glassy tiles, a quiet dock and a clock. No sponsored rows, no ads, nothing to scroll past.
-      Scroll down for every app in a tidy grid.
+      <h3>🪟 Real glass</h3>
+      <b>Frosted</b> panels blur the video behind them live, done by the GPU on Android 12 and later.
+      <b>Clear</b> glass lets the background show through. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
+      the dock.
     </td>
-    <td width="50%" valign="top"><img src="docs/all-apps.jpg" alt="Every app in a grid under the dock"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="Clear glass and a smaller dock over a video background"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>💻 No computer, no adb</h3>
-      Glass Pro Launcher sets up its own permissions on the TV. Tick <b>Always allow</b> once and you're done:
-      <b>Settings › ADB Shell</b> shows a green dot, and you can run adb commands right there.
-      <br><br>
-      🟢 <b>Green:</b> all set (Home button, Now Playing, settings permission).<br>
-      🔴 <b>Red:</b> something's missing, e.g. after a reinstall. Open <b>ADB Shell › Set up permissions again</b>.<br>
-      <sub>The dot is checked each time you open Settings.</sub>
-      <br><br>
-      <sub>To do it, Glass Pro Launcher turns on a VPN only while setup runs (just to reach the TV's own adb, no traffic leaves the
-      TV) and switches it off straight after; it never stays on. If setup fails on your TV, give the permissions
-      <a href="#get-it">from a computer</a> instead.</sub>
+      <h3>✨ Clean, like Apple TV</h3>
+      Big glassy tiles, a quiet dock and a clock. No sponsored rows, no ads. Press down for every app in a tidy grid.
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
+    <td valign="top"><img src="docs/all-apps.jpg" alt="Every app in a grid under the dock"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🎵 Now Playing</h3>
-      What's playing, with album art, in the top bar. Select opens the app, Menu plays or pauses.
-      Nothing playing? It steps aside.
-    </td>
-    <td valign="top"><img src="docs/now-playing.jpg" alt="Now Playing showing a song and its album art, beside the round buttons"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📶 Network and Bluetooth at a glance</h3>
-      Rest on the Wi-Fi or Bluetooth button for half a second. Wi-Fi shows its name, band, Wi-Fi standard and signal (e.g. <i>5 GHz | Wi-Fi 6 | Signal 80%</i>); Ethernet and Offline show too. Bluetooth lists your paired devices: 🟢 connected, 🔴 not. Move on and it's gone; OK still opens the TV's settings.
-    </td>
-    <td valign="top"><img src="docs/status.jpg" alt="Ethernet and Bluetooth status under the top-bar buttons"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🙈 Hide any app</h3>
-      Preloaded junk you never open? Press Menu on it (or hold OK) and <b>Hide</b>. Settings › Hidden Apps brings it back.
+      <h3>🎨 Make it yours</h3>
+      Press Menu on any app to <b>move</b> it, <b>hide</b> it, <b>rename</b> it or give it your own <b>icon</b>.
+      Apps you only need now and then go in <b>Shortcuts</b>, behind the 🔗 button.
     </td>
     <td valign="top"><img src="docs/app-menu.jpg" alt="An app's menu: App Info, Move, Hide, More"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>↔️ Your order</h3>
-      <b>Move</b> any app along the dock or into the grid with the arrows.
+      <h3>📱 Set it up from your phone</h3>
+      Scan the <b>QR</b> button on the TV. On your phone you can:
+      <ul>
+        <li>change the background, glass, dock and icons</li>
+        <li>send an app to the TV with <b>Push APK</b></li>
+        <li>keep GitHub apps up to date with <b>GitHub Subscriptions</b></li>
+        <li>back up your setup and restore it on another TV</li>
+      </ul>
+      It all stays on your home network.
     </td>
-    <td valign="top"><img src="docs/move.jpg" alt="Moving an app, with the arrows hint at the bottom"></td>
+    <td valign="top"><img src="docs/phone-settings.jpg" alt="The phone page's Display tab: glass style, dock size slider" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🎨 Your icons, your names</h3>
-      <b>Rename</b> any app and give it your own icon, straight from the Downloads folder.
+      <h3>💻 No computer needed</h3>
+      Glass Pro Launcher sets up its own permissions on the TV. Tick <b>Always allow</b> once and
+      <b>Settings › ADB Shell</b> turns green 🟢, with adb commands right on the TV.
+      <br><br>
+      <sub>Setup turns on a VPN only while it runs, just to reach the TV's own adb; nothing leaves the TV. If it
+      fails, give the permissions <a href="#get-it">from a computer</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/customize.jpg" alt="More menu: Rename, Change Icon, Add to Shortcuts"></td>
+    <td valign="top"><img src="docs/settings.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🔗 Shortcuts</h3>
-      Apps you don't want on your home screen but still need now and then (a file sender, a cleaner, a VPN): add them
-      to <b>Shortcuts</b>, hide their tiles, and they wait behind the 🔗 button in the top bar.
+      <h3>🎏 Koi pond screensaver</h3>
+      The pond follows the real sky where you are: sun, sunset, mist, rain and night.
     </td>
-    <td valign="top"><img src="docs/shortcuts.jpg" alt="The Shortcuts menu under the link button"></td>
+    <td valign="top"><img src="docs/pond.jpg" alt="The koi pond screensaver at night"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 Eleven languages</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano and Русский,
-      picked in Settings › Language, whatever the TV is set to.
+      whatever the TV is set to.
     </td>
     <td valign="top"><img src="docs/language.jpg" alt="The Language menu"></td>
   </tr>
-  <tr>
-    <td valign="top">
-      <h3>🎏 A koi pond screensaver</h3>
-      It follows the real sky where you are: sun, sunset, mist, rain and night. Pick when it starts in
-      Settings › Screensaver.
-    </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="The koi pond screensaver at night"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🎬 Your own picture or video behind your apps</h3>
-      Pick a photo or a short video on your phone and it becomes the home screen's background. Videos are test-played
-      on your TV first, so only ones it can play smoothly are used. Turn on <b>Fade away when idle</b>: after 10 seconds
-      without a button press the dock and the top-bar buttons fade out and only the clock stays; the next press just
-      brings them back.
-      <br><br>
-      <img src="docs/live-background.gif" alt="A video of a cat as the background: the dock and buttons fade away, leaving the clock, then come back" width="640">
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🪟 Clear glass, a smaller dock</h3>
-      Three glass styles: <b>Basic</b>, <b>Frosted</b> (panels blur what's behind them) and <b>Clear</b> (barely-there
-      panels; text and the focus frame get a soft shadow so they stay readable). Over a video, frosted glass follows it live on high-end TVs, and on mid-range ones with Android 12 or later (the GPU does the blur). Set the dock anywhere from 60% to 100%
-      to show more of your picture; in the app grid it grows back to full size.
-    </td>
-    <td valign="top"><img src="docs/clear-glass.jpg" alt="Clear glass and a smaller dock over a video background"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📱 Advanced Settings from your phone</h3>
-      Press OK on the <b>QR</b> button in the top bar and scan it. A page opens on your phone (same home network, nothing
-      leaves your home): rename apps, crop your own icons, pick a picture or a short video as the background, turn on
-      frosted or clear glass and the dock glow, make the dock smaller or let it fade away when idle, back up everything to a file and restore it on another TV. The <b>More</b> tab also has the screensaver (with a preview on the TV), updates, an ADB Shell where you type commands on your phone and read what they print, and a link to this page on GitHub. The TV changes as you
-      tap. Glass Pro Launcher measures how smoothly your TV draws and keeps the heavy effects for TVs that can take them;
-      if a change ever makes it crash, it starts once in safe mode with the plain look.
-    </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="The phone page's Display tab: glass style, dock size slider, fade when idle" width="400"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🪶 Open source and tiny</h3>
-      About <b>1.5 MB</b>, plain Java, no trackers and no ads. Every line is here to read, build and change.
-    </td>
-  </tr>
 </table>
 
-**Also:** 🏠 Home always opens Glass Pro Launcher · ⬆️ updates itself from GitHub · 🛠️ run adb commands on the TV
+**Also:** 🎵 Now Playing in the top bar · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
+Glass Pro Launcher · ⬆️ updates itself from GitHub · 🛡️ falls back to a safe look if a setting ever crashes it ·
+🪶 about 1.5 MB, open source, no trackers, no ads
 
 ## Get it
 
@@ -312,6 +269,8 @@ Glass Pro Launcher stands on other people's open-source work. Please go give the
 - Icons based on Google's **Material Icons**, Apache License 2.0.
 - Built by Kenneth together with **[Claude Code](https://claude.com/claude-code)** by Anthropic, which wrote and
   tested much of the code, the translations and this README on a real Fire TV.
+
+<sub>☕ If Glass Pro Launcher is useful to you, you can <a href="https://buymeacoffee.com/kennethlo1w">buy me a coffee</a>.</sub>
 
 <div align="center">
 <br>

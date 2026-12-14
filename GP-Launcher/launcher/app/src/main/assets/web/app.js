@@ -125,6 +125,8 @@
 
   let S = null;
   let tab = 'apps';
+  /** A page opened from a tab (only 'github' so far), or null. It has its own history entry, so the phone's Back closes it. */
+  let page = null;
   let pinger = null;
   let openApp = null;
   let filter = '';
@@ -168,15 +170,36 @@
     const tabs = [['apps', 'tab_apps'], ['background', 'tab_background'], ['display', 'tab_display'], ['more', 'tab_more']];
     $('#tabs').replaceChildren(...tabs.map(([id, label]) => el('button', {
       role: 'tab', 'aria-selected': String(tab === id), text: t(label),
-      onclick: () => { tab = id; render(); scrollTo(0, 0); },
+      onclick: () => { tab = id; if (page) closePage(); render(); scrollTo(0, 0); },
     })));
     const main = $('#main');
     main.replaceChildren();
-    if (tab === 'apps') renderApps(main);
+    if (page === 'github') renderGitHubPage(main);
+    else if (tab === 'apps') renderApps(main);
     else if (tab === 'background') renderBackground(main);
     else if (tab === 'display') renderDisplay(main);
     else renderMore(main);
   }
+
+  function openPage(name) {
+    page = name;
+    history.pushState({ page: name }, '');
+    render();
+    scrollTo(0, 0);
+  }
+
+  /** Leaves the page's history entry too; the popstate that follows finds the page already closed. */
+  function closePage() {
+    page = null;
+    if (history.state && history.state.page) history.back();
+  }
+
+  addEventListener('popstate', () => {
+    if (!page) return;
+    page = null;
+    render();
+    scrollTo(0, 0);
+  });
 
   // ---------------------------------------------------------------- apps
 
@@ -407,6 +430,8 @@
   // ---------------------------------------------------------------- background
 
   let stillUrl = null, stillStamp = -1;
+  /** Tips about the video just sent (lighter choices for this TV), shown until another background is set. */
+  let videoHint = '', videoHintStamp = -1;
 
   function renderBackground(main) {
     const L = S.limits;
@@ -436,6 +461,7 @@
           catch (err) { toast(errorText(err), true); }
         } })) : null,
       progress, status,
+      videoHint && videoHintStamp === S.backgroundStamp ? el('p', { class: 'warn', text: videoHint }) : null,
       el('p', { class: 'note', text: t('bg_picture_rules') }),
       el('p', { class: 'note', text: t('bg_video_rules', { hevc: L.hevc ? t('hevc_or') : '', res: L.videoShort >= 2160 ? '4K' : '1080p',
         sec: L.videoSeconds, mb: Math.floor(L.videoMax / 1048576) }) })));
@@ -452,12 +478,19 @@
       progress.hidden = false;
       status.textContent = t('uploading', { p: 0 });
       try {
-        await upload('/api/video', file, file.type || 'video/mp4', p => {
+        const res = await upload('/api/video', file, file.type || 'video/mp4', p => {
           progress.firstChild.style.width = p + '%';
           status.textContent = p < 100 ? t('uploading', { p }) : t('checking_video');
-        });
+        }) || {};
         toast(t('saved'));
+        // Lighter choices for this TV: it still plays, these only say what would cost less
+        const hints = [];
+        if (Math.min(res.width || 0, res.height || 0) > 1080) hints.push(t('video_hint_4k'));
+        if ((res.frameRate || 0) > 31) hints.push(t('video_hint_fps', { fps: Math.round(res.frameRate) }));
+        videoHint = hints.join(' ');
         await load();
+        videoHintStamp = S.backgroundStamp;
+        if (videoHint) render();
       } catch (err) {
         progress.hidden = true;
         status.textContent = '';
@@ -502,18 +535,18 @@
   }
 
   /**
-   * Dock size, 60% to 100% in steps of 5. The number follows the finger; the TV is only told
-   * once the finger lets go, so dragging doesn't send (and redraw the TV for) every step.
+   * A size, 60% to 100% in steps of 5 (the dock, the clock). The number follows the finger; the TV is
+   * only told once the finger lets go, so dragging doesn't send (and redraw the TV for) every step.
    */
-  function dockSizeSlider(size) {
+  function sizeSlider(key, size, desc) {
     const label = n => n + '%' + (n === 100 ? ' · ' + t('dock_size_full') : '');
     const value = el('b', { class: 'value', text: label(size) });
     const range = el('input', { type: 'range', min: '60', max: '100', step: '5', value: String(size),
       'aria-label': t('dock_size'),
       oninput: e => { value.textContent = label(+e.target.value); },
-      onchange: e => { const n = +e.target.value; if (n !== size) setSetting({ dockSize: n }); } });
+      onchange: e => { const n = +e.target.value; if (n !== size) setSetting({ [key]: n }); } });
     return el('div', { class: 'slider' }, el('div', { class: 'slider-row' }, range, value),
-      el('p', { class: 'desc', text: t('dock_size_desc') }));
+      el('p', { class: 'desc', text: t(desc) }));
   }
 
   function renderDisplay(main) {
@@ -531,11 +564,27 @@
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('dock_title') }), el('p', { class: 'desc', text: t('dock_desc') }),
       el('h3', { text: t('dock_size') }),
-      dockSizeSlider(s.dockSize || 100),
+      sizeSlider('dockSize', s.dockSize || 100, 'dock_size_desc'),
+      el('h3', { text: t('dock_apps') }),
+      el('div', { class: 'choices' }, [4, 5, 6].map(n =>
+        choice((s.dockApps || 4) === n, t('dock_apps_n', { n }), n === 4 ? t('dock_size_full') : null, () => setSetting({ dockApps: n })))),
+      el('p', { class: 'note', text: t('dock_apps_desc') }),
       el('h3', { text: t('dock_hide') }),
       el('div', { class: 'choices' },
         choice(s.dockHide !== 'idle', t('dock_hide_off'), null, () => setSetting({ dockHide: 'off' })),
-        choice(s.dockHide === 'idle', t('dock_hide_idle'), t('dock_hide_idle_desc'), () => setSetting({ dockHide: 'idle' })))));
+        choice(s.dockHide === 'idle', t('dock_hide_idle'), t('dock_hide_idle_desc'), () => setSetting({ dockHide: 'idle' }))),
+      // with the fade on: how soon, and whether the clock and date go too
+      s.dockHide === 'idle' ? el('h3', { text: t('fade_after') }) : null,
+      s.dockHide === 'idle' ? el('div', { class: 'choices' }, [5, 10, 20, 30, 60].map(n =>
+        choice((s.fadeSeconds || 10) === n, t('fade_n', { n }), n === 10 ? t('dock_size_full') : null, () => setSetting({ fadeSeconds: n })))) : null,
+      s.dockHide === 'idle' ? el('h3', { text: t('fade_clock') }) : null,
+      s.dockHide === 'idle' ? el('div', { class: 'choices' },
+        choice(!s.fadeClock, t('fade_clock_stay'), null, () => setSetting({ fadeClock: 'off' })),
+        choice(!!s.fadeClock, t('fade_clock_fade'), null, () => setSetting({ fadeClock: 'on' }))) : null));
+
+    main.append(el('section', { class: 'card' },
+      el('h2', { text: t('clock_title') }),
+      sizeSlider('clockSize', s.clockSize || 100, 'clock_size_desc')));
 
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('glow_title') }), el('p', { class: 'desc', text: t('glow_desc') }),
@@ -568,7 +617,8 @@
       el('div', { class: 'choices' },
         choice(s.tier === 'auto', t('tier_auto', { tier: tierName(auto) }), null, () => setSetting({ tier: 'auto' })),
         ...tiers.map(x => choice(s.tier === x, tierName(x), null, () => setSetting({ tier: x })))),
-      s.tier !== 'auto' && tiers.indexOf(s.tier) > tiers.indexOf(auto) ? el('p', { class: 'warn', text: t('tier_manual_warn') }) : null));
+      s.tier !== 'auto' && d.lastLate >= 10 ? el('p', { class: 'warn', text: t('tier_struggling', { p: d.lastLate }) })
+        : s.tier !== 'auto' && tiers.indexOf(s.tier) > tiers.indexOf(auto) ? el('p', { class: 'warn', text: t('tier_manual_warn') }) : null));
   }
 
   // ---------------------------------------------------------------- more
@@ -589,13 +639,184 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /**
-   * The More tab, from the everyday to the rarely needed: language and screensaver, then keeping
-   * Glass Pro Launcher up to date and backed up, then ADB Shell for the curious, and last where it
-   * comes from (GitHub).
+   * The More tab: first what only the phone does well (ADB Shell, then putting apps on the TV and keeping
+   * them up to date: Push APK, GitHub Subscriptions (a summary here, the list on its own page), and Glass Pro Launcher's own updates, whose daily switch the
+   * subscriptions share), then what the TV's own Settings does just as easily (language, screensaver), then
+   * where it comes from (GitHub), and last the backup, which is needed least often.
    */
   function renderMore(main) {
     const p = S.prefs;
-    main.append(languageCard(p), screensaverCard(p), updatesCard(p), backupCard(), adbCard(p), aboutCard(p));
+    main.append(adbCard(p), pushCard(), githubCard(), updatesCard(p), languageCard(p), screensaverCard(p), aboutCard(p), backupCard());
+  }
+
+  /**
+   * GitHub Subscriptions on the More tab: one line of how they stand, and the way into their own page,
+   * so 30 subscriptions never make the More tab long.
+   */
+  function githubCard() {
+    const line = el('p', { class: 'note', style: 'margin:0 0 10px', text: '…' });
+    const card = el('section', { class: 'card' },
+      el('h2', { text: t('gh_title') }), el('p', { class: 'desc', text: t('gh_desc') }), line,
+      el('div', { class: 'row' }, el('button', { class: 'btn', text: t('gh_manage') + ' ›', onclick: () => openPage('github') })));
+    api('/api/github').then(data => {
+      const n = data.subs.length, u = data.subs.filter(s => s.update).length;
+      line.className = u ? 'good' : 'note';
+      line.textContent = !n ? t('gh_none')
+        : u ? t('gh_summary_updates', { n, u })
+        : data.subs.every(s => s.state === 'ok' && s.installed != null) ? t('gh_summary_latest', { n })
+        : t('gh_summary', { n });
+    }).catch(err => { line.className = 'warn'; line.textContent = errorText(err); });
+    return card;
+  }
+
+  /**
+   * The GitHub Subscriptions page: other apps on the TV that come from GitHub Releases, checked with
+   * Glass Pro Launcher's own updates. One line per app (tap it for the file and Unsubscribe; an update
+   * shows its Install button either way), then the form to subscribe to another. The TV keeps the
+   * list (the home screen writes it); this page asks it to change and reads it back until the TV has
+   * caught up.
+   */
+  function renderGitHubPage(main) {
+    const body = el('div', {}, el('p', { class: 'note', text: '…' }));
+    const tools = el('div', {});
+    const addCard = el('section', { class: 'card' });
+    const card = el('section', { class: 'card' },
+      el('button', { class: 'back-link', text: '‹ ' + t('back'), onclick: () => { closePage(); render(); scrollTo(0, 0); } }),
+      el('h2', { text: t('gh_title') }), el('p', { class: 'desc', text: t('gh_desc') }), tools, body);
+    main.append(card, addCard);
+    let data = null;
+    const open = new Set(); // apps whose details are shown
+
+    const fill = () => {
+      tools.replaceChildren();
+      if (!data.daily) tools.append(el('p', { class: 'warn', style: 'margin:0 0 10px', text: t('gh_off') }));
+      if (data.subs.length) {
+        const checkBtn = el('button', { class: 'btn', text: t('gh_check'), onclick: async () => {
+          checkBtn.disabled = true; checkBtn.textContent = t('updates_checking');
+          const before = data.triedAt;
+          try {
+            await onTv('/api/github/check');
+            for (let i = 0; i < 20 && data.triedAt === before; i++) { await sleep(1500); await reload(false); }
+            await sleep(1500); await reload(false); // the last app's answer lands just after
+            const n = data.subs.filter(s => s.update).length;
+            toast(n ? t('gh_updates_found', { n }) : data.subs.every(s => s.state === 'ok') ? t('gh_all_latest') : t('gh_checked'));
+          } catch (err) { toast(errorText(err), true); }
+          if (card.isConnected) fill();
+        } });
+        tools.append(el('div', { class: 'row', style: 'margin:0 0 14px' }, checkBtn));
+      }
+      body.replaceChildren(...data.subs.map(subRow));
+      if (!data.subs.length) body.append(el('p', { class: 'note', style: 'margin:0', text: t('gh_none') }));
+      const form = addForm();
+      addCard.replaceChildren(...(form ? [form] : []));
+      addCard.hidden = !form;
+    };
+
+    async function reload(redraw = true) {
+      data = await api('/api/github');
+      if (redraw && card.isConnected) fill();
+    }
+
+    /** Polls until the TV has handled the change (the app's entry looks as wanted). */
+    async function until(done) {
+      for (let i = 0; i < 40; i++) {
+        await sleep(i < 4 ? 700 : 1500);
+        await reload(false);
+        if (done()) break;
+      }
+      if (card.isConnected) fill();
+    }
+
+    const stateText = s => {
+      if (s.state === 'verifying') return [t('gh_state_verifying'), 'note'];
+      if (s.state === 'ok') {
+        if (s.installed == null) return [t('gh_state_gone'), 'warn'];
+        if (s.update) return [t('gh_state_update', { v: s.version || s.tag, now: s.installed }), 'good'];
+        return [t('gh_state_latest', { v: s.installed }) + (s.verified ? '' : ' · ' + t('gh_state_unverified')), 'note'];
+      }
+      const why = 'gh_state_' + s.state;
+      return [t(why) === why ? t('gh_state_failed') : t(why), 'warn'];
+    };
+
+    const thumb = s => { const img = el('img', { alt: '' }); setThumb(img, { pkg: s.pkg, label: s.label, stamp: 0 }); return img; };
+
+    function subRow(s) {
+      const [text, cls] = stateText(s);
+      const shown = open.has(s.pkg);
+      const row = el('div', { class: 'gh-app' + (shown ? ' open' : '') },
+        el('button', { class: 'gh-head', 'aria-expanded': String(shown),
+          onclick: () => { if (open.has(s.pkg)) open.delete(s.pkg); else open.add(s.pkg); fill(); } },
+          thumb(s),
+          el('div', {}, el('div', { class: 'name', text: s.label }), el('div', { class: cls + ' state', text })),
+          el('span', { class: 'chev', 'aria-hidden': 'true', text: '›' })));
+      if (s.update) row.append(el('div', { class: 'row', style: 'margin-top:8px' },
+        el('button', { class: 'btn primary', text: t('gh_install', { v: s.version || s.tag }), onclick: async () => {
+          try { await onTv('/api/github/install', { pkg: s.pkg }); toast(t('updates_installing')); }
+          catch (err) { toast(err.code === 'none' ? t('gh_all_latest') : errorText(err), true); }
+        } })));
+      if (!shown) return row;
+      const more = el('div', { class: 'gh-more' },
+        el('a', { class: 'meta', href: 'https://github.com/' + s.repo + '/releases', target: '_blank', rel: 'noopener', text: s.repo }));
+      if (s.state !== 'verifying') {
+        const ch = el('select', { 'aria-label': t('gh_channel'), onchange: async e => {
+          const channel = e.target.value;
+          try { await onTv('/api/github/channel', { pkg: s.pkg, channel }); toast(t('gh_checking_file'));
+            await until(() => { const x = data.subs.find(y => y.pkg === s.pkg); return !x || x.state !== 'verifying'; }); }
+          catch (err) { toast(errorText(err), true); }
+        } }, [['stable', t('gh_channel_stable')], ['beta', t('gh_channel_beta')]].map(([v, text]) =>
+          el('option', { value: v, selected: (v === 'beta') === !!s.beta, text })));
+        more.append(el('label', { class: 'field', text: t('gh_channel') + (s.channelChosen ? '' : ' · ' + t('gh_file_auto')) }), ch);
+      }
+      if (s.assets.length > 1 && s.state !== 'verifying') {
+        const sel = el('select', { 'aria-label': t('gh_file'), onchange: async e => {
+          const asset = e.target.value;
+          try { await onTv('/api/github/asset', { pkg: s.pkg, asset }); toast(t('gh_checking_file'));
+            await until(() => { const x = data.subs.find(y => y.pkg === s.pkg); return !x || x.state !== 'verifying' && x.asset === asset; }); }
+          catch (err) { toast(errorText(err), true); }
+        } }, s.assets.map(a => el('option', { value: a, selected: a === s.asset, text: a })));
+        more.append(el('label', { class: 'field', text: t('gh_file') + (s.chosen ? '' : ' · ' + t('gh_file_auto')) }), sel);
+      } else if (s.asset) {
+        more.append(el('p', { class: 'note', style: 'margin:4px 0 0', text: t('gh_file') + ': ' + s.asset }));
+      }
+      more.append(el('div', { class: 'row', style: 'margin-top:8px' },
+        el('button', { class: 'btn danger', text: t('gh_remove'), onclick: async () => {
+          if (!confirm(t('gh_remove_confirm', { app: s.label }))) return;
+          try { await onTv('/api/github/unfollow', { pkg: s.pkg }); open.delete(s.pkg); await until(() => !data.subs.some(y => y.pkg === s.pkg)); }
+          catch (err) { toast(errorText(err), true); }
+        } })));
+      row.append(more);
+      return row;
+    }
+
+    function addForm() {
+      if (data.subs.length >= data.max) return el('p', { class: 'note', style: 'margin:0', text: t('gh_full', { n: data.max }) });
+      if (!data.apps.length) return data.subs.length ? null : el('p', { class: 'note', style: 'margin:0', text: t('gh_no_apps') }); // all subscribed already
+      const repo = el('input', { type: 'text', class: 'mono', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false',
+        placeholder: 'owner/repo', 'aria-label': t('gh_repo') });
+      const app = el('select', { 'aria-label': t('gh_app') },
+        data.apps.map(a => el('option', { value: a.pkg, text: a.label })));
+      const add = el('button', { class: 'btn primary', text: t('gh_follow'), onclick: async () => {
+        const pkg = app.value, r = repo.value.trim();
+        if (!r) { repo.focus(); return; }
+        add.disabled = true;
+        try {
+          await onTv('/api/github/follow', { pkg, repo: r });
+          toast(t('gh_checking_file'));
+          await until(() => { const x = data.subs.find(y => y.pkg === pkg); return x && x.state !== 'verifying'; });
+        } catch (err) {
+          toast(err.code === 'repo' ? t('gh_bad_repo') : err.code === 'full' ? t('gh_full', { n: data.max }) : errorText(err), true);
+          add.disabled = false;
+        }
+      } });
+      return el('div', {},
+        el('h2', { text: t('gh_add') }),
+        el('label', { class: 'field', text: t('gh_app') }), app,
+        el('label', { class: 'field', text: t('gh_repo') }), repo,
+        el('p', { class: 'note', style: 'margin:6px 0 10px', text: t('gh_repo_hint') }),
+        el('div', { class: 'row' }, add));
+    }
+
+    reload().catch(err => { body.replaceChildren(el('p', { class: 'warn', text: errorText(err) })); });
   }
 
   function languageCard(p) {
@@ -650,6 +871,94 @@
         choice(u.daily, t('updates_daily'), null, () => setPref({ updates: 'daily' })),
         choice(!u.daily, t('updates_manual'), null, () => setPref({ updates: 'off' }))),
       el('div', { class: 'row', style: 'margin-top:12px' }, checkBtn));
+  }
+
+  /**
+   * Push APK: the install in progress, kept when the page redraws. The TV streams the upload
+   * straight into Android's installer and shows its own "install?" screen; this page only watches.
+   * While it watches the TV keeps the install open; when the page closes the TV gives it up.
+   */
+  const push = { id: null, name: '', pct: 0, state: null, reason: null, label: null, version: null, paint: () => {} };
+  const pushActive = () => push.state === 'upload' || push.state === 'waiting' || push.state === 'confirm';
+
+  addEventListener('pagehide', () => {
+    if (!push.id || !pushActive()) return;
+    fetch('/api/apk/cancel', { method: 'POST', keepalive: true, body: JSON.stringify({ id: push.id }),
+      headers: { 'X-Glass-Key': key || '', 'X-Glass-Session': session, 'Content-Type': 'application/json' } }).catch(() => {});
+  });
+
+  function pushCard() {
+    const pick = el('input', { type: 'file', accept: '.apk,.apks,.xapk,application/vnd.android.package-archive', class: 'hide-input',
+      onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) send(f); } });
+    const pickBtn = el('button', { class: 'btn primary', text: t('push_pick'), onclick: () => pick.click() });
+    const cancelBtn = el('button', { class: 'btn', text: t('push_cancel'), onclick: async () => {
+      const id = push.id;
+      push.state = 'failed'; push.reason = 'cancelled'; push.paint();
+      try { await api('/api/apk/cancel', { method: 'POST', json: { id } }); } catch (_) {}
+    } });
+    const progress = el('div', { class: 'progress' }, el('div'));
+    const status = el('p', { class: 'note' });
+    const card = el('section', { class: 'card' },
+      el('h2', { text: t('push_title') }), el('p', { class: 'desc', text: t('push_desc') }),
+      el('div', { class: 'row' }, pickBtn, cancelBtn, pick), progress, status);
+
+    const draw = () => {
+      const active = pushActive();
+      pickBtn.disabled = active;
+      cancelBtn.hidden = !(push.state === 'waiting' || push.state === 'confirm');
+      progress.hidden = push.state !== 'upload';
+      progress.firstChild.style.width = push.pct + '%';
+      status.hidden = !push.state;
+      status.className = push.state === 'installed' ? 'good' : push.state === 'failed' ? 'warn' : 'note';
+      status.style.marginTop = '12px';
+      const name = push.name;
+      if (push.state === 'upload') status.textContent = t('push_uploading', { name, pct: push.pct });
+      else if (push.state === 'waiting') status.textContent = t('push_waiting');
+      else if (push.state === 'confirm') status.textContent = t('push_confirm', { name });
+      else if (push.state === 'installed') {
+        status.textContent = '✓ ' + t('push_installed', { app: push.label || name }) + (push.version ? ' · ' + push.version : '');
+      } else if (push.state === 'failed') {
+        const why = 'push_failed_' + push.reason;
+        status.textContent = (t(why) === why ? t('push_failed') : t(why))
+          + (push.reason === 'busy' || push.reason === 'offline' ? '' : ' ' + t('push_nothing_left'));
+      }
+    };
+    // Redraws this card, or the whole tab if the page was redrawn since (an upload outlives its card)
+    push.paint = () => { if (card.isConnected) draw(); else if (tab === 'more' && !fatal) render(); };
+    draw();
+    return card;
+  }
+
+  async function send(f) {
+    if (pushActive()) return;
+    if (f.size > S.limits.apkMax) { toast(t('file_too_big', { mb: Math.floor(S.limits.apkMax / 1048576) }), true); return; }
+    const bundle = /\.(apks|xapk)$/i.test(f.name);
+    if (!bundle && !/\.apk$/i.test(f.name)) { toast(t('push_failed_apk'), true); return; }
+    Object.assign(push, { id: null, name: f.name, pct: 0, state: 'upload', reason: null, label: null, version: null });
+    push.paint();
+    try {
+      const r = await upload('/api/apk' + (bundle ? '?kind=bundle' : ''), f, 'application/vnd.android.package-archive',
+        p => { push.pct = p; push.paint(); });
+      push.id = r.id;
+      if (pushActive()) { push.state = 'waiting'; push.paint(); }
+      // Asking every second is also how the TV knows this page is still open
+      for (let offline = 0; pushActive() && offline < 150;) {
+        await sleep(1000);
+        let s;
+        try { s = await api('/api/apk/status?id=' + encodeURIComponent(push.id)); offline = 0; }
+        catch (err) { if (err.status === 0) { offline++; continue; } throw err; }
+        if (!pushActive()) break; // cancelled here meanwhile
+        if (s.state === 'gone') Object.assign(push, { state: 'failed', reason: 'gone' });
+        else Object.assign(push, { state: s.state, reason: s.reason || null, label: s.label || null, version: s.version || null });
+        push.paint();
+      }
+      if (pushActive()) Object.assign(push, { state: 'failed', reason: 'offline' });
+    } catch (err) {
+      const why = err.code === 'busy' || err.code === 'apk' ? err.code
+        : err.status === 507 ? 'space' : err.status === 413 ? 'big' : err.status === 0 ? 'offline' : 'failed';
+      Object.assign(push, { state: 'failed', reason: why });
+    }
+    push.paint();
   }
 
   function backupCard() {

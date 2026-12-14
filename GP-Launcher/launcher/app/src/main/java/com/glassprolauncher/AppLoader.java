@@ -82,11 +82,17 @@ final class AppLoader {
         if (defaults) {
             dock = Arrays.asList(context.getResources().getStringArray(R.array.dock_packages));
         }
+        // As many as the dock holds (phone page › Display › Apps in the dock); dock apps past that
+        // (the dock was made smaller) go to the start of the grid, in dock order, rather than vanish
+        int max = Advanced.load(context.getFilesDir()).dockApps;
+        List<AppInfo> overflow = new ArrayList<>();
         int hiddenInDock = 0;
         for (String pkg : dock) {
             if (userHidden.contains(pkg)) hiddenInDock++; // keeps its dock.txt entry: unhiding puts it back
             AppInfo app = apps.remove(pkg);
-            if (app != null && result.dock.size() < 4) result.dock.add(app);
+            if (app == null) continue;
+            if (result.dock.size() < max) result.dock.add(app);
+            else overflow.add(app);
         }
         result.grid.addAll(apps.values());
         Collator collator = Collator.getInstance();
@@ -97,14 +103,15 @@ final class AppLoader {
         if (!order.isEmpty()) {
             result.grid.sort((a, b) -> Integer.compare(rank(order, a), rank(order, b)));
         }
+        result.grid.addAll(0, overflow);
         // Hiding a dock app opens a slot: the first grid tiles move up to fill it. Only slots freed
         // by hiding are refilled, so a dock the user left short on purpose stays short.
-        int fill = Math.min(hiddenInDock, 4 - result.dock.size());
+        int fill = Math.min(hiddenInDock, max - result.dock.size());
         while (fill-- > 0 && !result.grid.isEmpty()) result.dock.add(result.grid.remove(0));
         // The default dock names Fire TV apps; on a TV with none of them (Google TV, other Android TV)
         // a fresh install would show an empty dock, so the first real apps from the grid move up instead
         if (defaults && result.dock.isEmpty()) {
-            for (int i = 0; i < result.grid.size() && result.dock.size() < 4; ) {
+            for (int i = 0; i < result.grid.size() && result.dock.size() < max; ) {
                 if (result.grid.get(i).packageName.startsWith("glass.")) i++; // Koi Pond, System Home stay put
                 else result.dock.add(result.grid.remove(i));
             }

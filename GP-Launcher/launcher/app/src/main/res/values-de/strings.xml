@@ -111,11 +111,11 @@
     <string name="notice_adb_failed">"Nicht ausgeführt: %s"</string>
     <!-- Updates (Settings › Updates) -->
     <string name="menu_update_to">"Auf Glass Pro Launcher %s aktualisieren"</string>
-    <string name="menu_update_to_detail">"Installiert es · der Fernseher fragt nach Bestätigung"</string>
+    <string name="menu_update_to_detail">"Installiert es"</string>
     <string name="menu_updates">"Updates  ›"</string>
     <string name="updates_daily_detail">"Sucht täglich nach neuen Versionen"</string>
     <string name="updates_off_detail">"Aus · sucht nur, wenn du fragst"</string>
-    <string name="updates_caption">"Updates · Glass Pro Launcher %s"</string>
+    <string name="updates_caption">"• Glass Pro Launcher %s"</string>
     <string name="updates_daily">"Täglich prüfen"</string>
     <string name="updates_off">"Aus"</string>
     <string name="updates_check_now">"Jetzt prüfen"</string>
@@ -147,4 +147,19 @@
     <string name="notice_safe_mode">"✓  Hintergrund nach wiederholten Abstürzen zurückgesetzt"</string>
     <string name="notice_tier_lowered">"Effekte reduziert, damit alles flüssig bleibt"</string>
     <string name="notice_web_guessing">"Handyseite nach zu vielen falschen Schlüsseln geschlossen"</string>
+    <string name="gh_update_to">"%1$s auf %2$s aktualisieren"</string>
+    <string name="gh_update_detail">"Von GitHub · %s"</string>
+    <plurals name="gh_caption">
+        <item quantity="one">"• GitHub-Abos: %d App"</item>
+        <item quantity="other">"• GitHub-Abos: %d Apps"</item>
+    </plurals>
+    <string name="notice_gh_available">"%1$s %2$s ist verfügbar · Einstellungen"</string>
+    <string name="notice_gh_downloading">"%1$s %2$s wird geladen …"</string>
+    <string name="notice_gh_downloading_percent">"%1$s %2$s wird geladen · %3$d %%"</string>
+    <string name="notice_gh_installed">"✓  %1$s auf %2$s aktualisiert"</string>
+    <string name="gh_failed_cancelled">"%s: Update abgebrochen"</string>
+    <string name="gh_failed_key">"%s: Diese Version ist anders signiert und kann die installierte App nicht ersetzen"</string>
+    <string name="gh_failed_older">"%s: Auf dem Fernseher ist bereits diese oder eine neuere Version"</string>
+    <string name="gh_failed_space">"%s: Nicht genug Speicher für das Update"</string>
+    <string name="gh_failed">"%s: Das Update wurde nicht installiert"</string>
 </resources>

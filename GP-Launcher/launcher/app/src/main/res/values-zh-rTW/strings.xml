@@ -103,11 +103,11 @@
     <string name="notice_adb_failed">"未能執行：%s"</string>
     <!-- Updates (Settings › Updates) -->
     <string name="menu_update_to">"更新至 Glass Pro Launcher %s"</string>
-    <string name="menu_update_to_detail">"安裝更新 · 電視會請你確認"</string>
+    <string name="menu_update_to_detail">"安裝更新"</string>
     <string name="menu_updates">"更新  ›"</string>
     <string name="updates_daily_detail">"每日檢查新版本"</string>
     <string name="updates_off_detail">"已關閉 · 只在你要求時檢查"</string>
-    <string name="updates_caption">"更新 · Glass Pro Launcher %s"</string>
+    <string name="updates_caption">"• Glass Pro Launcher %s"</string>
     <string name="updates_daily">"每日檢查"</string>
     <string name="updates_off">"關閉"</string>
     <string name="updates_check_now">"立即檢查"</string>
@@ -139,4 +139,18 @@
     <string name="notice_safe_mode">"✓  因多次當機，背景已還原"</string>
     <string name="notice_tier_lowered">"已降低特效，保持流暢"</string>
     <string name="notice_web_guessing">"密鑰錯誤次數過多，手機頁面已關閉"</string>
+    <string name="gh_update_to">"將 %1$s 更新至 %2$s"</string>
+    <string name="gh_update_detail">"來自 GitHub · %s"</string>
+    <plurals name="gh_caption">
+        <item quantity="other">"• GitHub 訂閱：%d 個 App"</item>
+    </plurals>
+    <string name="notice_gh_available">"%1$s %2$s 已推出 · 設定"</string>
+    <string name="notice_gh_downloading">"正在下載 %1$s %2$s…"</string>
+    <string name="notice_gh_downloading_percent">"正在下載 %1$s %2$s · %3$d%%"</string>
+    <string name="notice_gh_installed">"✓  %1$s 已更新至 %2$s"</string>
+    <string name="gh_failed_cancelled">"%s：已取消更新"</string>
+    <string name="gh_failed_key">"%s：這個版本由其他人簽署，不能取代已安裝的 app"</string>
+    <string name="gh_failed_older">"%s：電視上已是這個版本或更新的版本"</string>
+    <string name="gh_failed_space">"%s：空間不足，無法更新"</string>
+    <string name="gh_failed">"%s：更新未能安裝"</string>
 </resources>

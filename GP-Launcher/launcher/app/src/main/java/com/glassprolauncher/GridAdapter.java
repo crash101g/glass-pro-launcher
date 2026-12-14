@@ -19,10 +19,17 @@ final class GridAdapter extends RecyclerView.Adapter<GridAdapter.Holder> {
     private final RecyclerView recycler;
     private List<AppInfo> apps = new ArrayList<>();
     private int focused = RecyclerView.NO_POSITION;
+    /** 4 / apps per row: see Tiles.size. */
+    private float cellScale = 1f;
 
     GridAdapter(RecyclerView recycler) {
         this.recycler = recycler;
         setHasStableIds(true);
+    }
+
+    /** New cells are made at this size; the caller swaps the adapter back in so old ones aren't reused. */
+    void setCellScale(float scale) {
+        cellScale = scale;
     }
 
     void setApps(List<AppInfo> apps) {
@@ -52,7 +59,9 @@ final class GridAdapter extends RecyclerView.Adapter<GridAdapter.Holder> {
 
     @NonNull @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_tile, parent, false));
+        View cell = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_tile, parent, false);
+        if (cellScale != 1f) Tiles.size(cell, cellScale, true);
+        return new Holder(cell);
     }
 
     @Override

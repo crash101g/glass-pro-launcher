@@ -116,11 +116,11 @@
     <string name="notice_adb_failed">"Didn't run: %s"</string>
     <!-- Updates (Settings › Updates) -->
     <string name="menu_update_to">"Update to Glass Pro Launcher %s"</string>
-    <string name="menu_update_to_detail">"Installs it · your TV asks you to confirm"</string>
+    <string name="menu_update_to_detail">"Installs the update"</string>
     <string name="menu_updates">"Updates  ›"</string>
     <string name="updates_daily_detail">"Checks for new versions daily"</string>
     <string name="updates_off_detail">"Off · checks only when you ask"</string>
-    <string name="updates_caption">"Updates · Glass Pro Launcher %s"</string>
+    <string name="updates_caption">"• Glass Pro Launcher %s"</string>
     <string name="updates_daily">"Check daily"</string>
     <string name="updates_off">"Off"</string>
     <string name="updates_check_now">"Check now"</string>
@@ -152,4 +152,19 @@
     <string name="notice_safe_mode">"✓  Background reset after repeated crashes"</string>
     <string name="notice_tier_lowered">"Effects lowered to keep things smooth"</string>
     <string name="notice_web_guessing">"Phone page closed after too many wrong keys"</string>
+    <string name="gh_update_to">"Update %1$s to %2$s"</string>
+    <string name="gh_update_detail">"From GitHub · %s"</string>
+    <plurals name="gh_caption">
+        <item quantity="one">"• GitHub Subscriptions: %d Application"</item>
+        <item quantity="other">"• GitHub Subscriptions: %d Applications"</item>
+    </plurals>
+    <string name="notice_gh_available">"%1$s %2$s is available · Settings"</string>
+    <string name="notice_gh_downloading">"Downloading %1$s %2$s…"</string>
+    <string name="notice_gh_downloading_percent">"Downloading %1$s %2$s · %3$d%%"</string>
+    <string name="notice_gh_installed">"✓  %1$s updated to %2$s"</string>
+    <string name="gh_failed_cancelled">"%s: update cancelled"</string>
+    <string name="gh_failed_key">"%s: this release is signed by someone else, so it can\'t replace the installed app"</string>
+    <string name="gh_failed_older">"%s: the TV already has this version or a newer one"</string>
+    <string name="gh_failed_space">"%s: not enough space for the update"</string>
+    <string name="gh_failed">"%s: the update didn\'t install"</string>
 </resources>

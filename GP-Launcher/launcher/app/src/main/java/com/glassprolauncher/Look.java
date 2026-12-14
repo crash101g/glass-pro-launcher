@@ -4,17 +4,20 @@ import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.graphics.Matrix;
 import android.graphics.PorterDuff;
-import android.graphics.SurfaceTexture;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
-import android.view.Surface;
-import android.view.TextureView;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.PixelCopy;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -53,7 +56,15 @@ final class Look {
     private String loadedKey = "";
     private boolean started;
     private boolean frostOn, liveFrost;
-    private TextureView videoView;
+    private SurfaceView videoView;
+    /** The video has drawn its first frame, so the still under it is hidden. */
+    private boolean videoShowing;
+    /** Where frames are copied for the live blur (PixelCopy answers here, off the main thread). */
+    private HandlerThread copyThread;
+    /** A remote button was pressed this recently (uptime ms): the live blur waits, so the focus moves smoothly. */
+    private volatile long lastKeyAt;
+    /** The dock and buttons have faded away: nothing frosted is showing, so nothing is blurred. */
+    private boolean panelsHidden;
     private MediaPlayer player;
     private Bitmap liveGrab, liveA, liveB;
     private boolean liveBusy;
@@ -71,6 +82,18 @@ final class Look {
         this.glow = glow;
         this.density = activity.getResources().getDisplayMetrics().density;
         frostSource.screen = root;
+        // The video plays on its own surface under the window; the still stays above it until the first frame
+        videoHolder.setTranslationZ(-1f);
+    }
+
+    /** A remote button was pressed: the live blur pauses briefly so the focus frame gets the TV to itself. */
+    void noteKey() {
+        lastKeyAt = SystemClock.uptimeMillis();
+    }
+
+    /** The dock and buttons faded away (or came back): no blur is needed while nothing frosted shows. */
+    void setPanelsHidden(boolean hidden) {
+        panelsHidden = hidden;
     }
 
     /**
@@ -89,6 +112,11 @@ final class Look {
     /** Clear glass is showing (the home screen adds shadows to text and the focus frame). */
     boolean clear() {
         return clearOn;
+    }
+
+    /** Frosted glass is showing (menus add a soft shadow to their words: the tint is light). */
+    boolean frost() {
+        return frostOn;
     }
 
     /** Re-reads the settings and files; only what changed is reloaded. force: reload the background even if it looks the same. */
@@ -138,7 +166,7 @@ final class Look {
                     }
                     wallpaper.setImageBitmap(bmp);
                     wallpaper.setColorFilter(Color.argb(Background.DIM_ALPHA, 0, 0, 0), PorterDuff.Mode.SRC_ATOP);
-                    wallpaper.setVisibility(bmp == null ? View.GONE : View.VISIBLE);
+                    wallpaper.setVisibility(bmp == null || videoShowing ? View.GONE : View.VISIBLE);
                 });
             });
         }
@@ -211,33 +239,53 @@ final class Look {
 
     // ---------------------------------------------------------------- video
 
+    /**
+     * The video plays on a SurfaceView: the TV's video hardware shows its frames directly, under the
+     * window, without the GPU redrawing the screen for each one (a TextureView did, which made the
+     * focus frame stutter over a 4K video on slower TVs). It is sized to crop the video like the picture
+     * background (centre crop), and the still stays over it until the first frame is drawn.
+     */
     private void startVideo(File video) {
         stopVideo();
-        videoView = new TextureView(activity);
-        videoHolder.addView(videoView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        SurfaceView view = new SurfaceView(activity);
+        videoView = view;
+        videoHolder.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         videoHolder.setVisibility(View.VISIBLE);
-        videoView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
-            @Override public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) { play(video, st); }
-            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) { fitVideo(); }
-            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture st) { releasePlayer(); return true; }
-            @Override public void onSurfaceTextureUpdated(SurfaceTexture st) { }
+        view.getHolder().addCallback(new SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(SurfaceHolder holder) {
+                if (videoView == view) play(video, holder);
+            }
+            @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) { }
+            @Override public void surfaceDestroyed(SurfaceHolder holder) {
+                if (videoView == view) {
+                    stopLive();
+                    releasePlayer();
+                }
+            }
         });
     }
 
-    private void play(File video, SurfaceTexture st) {
+    private void play(File video, SurfaceHolder holder) {
         releasePlayer();
         try {
             MediaPlayer p = new MediaPlayer();
             player = p;
             p.setDataSource(video.getPath());
-            Surface surface = new Surface(st);
-            p.setSurface(surface);
-            surface.release(); // the player holds its own reference
+            p.setDisplay(holder);
             p.setLooping(true);
             p.setVolume(0f, 0f); // silent, and no audio focus asked: Now Playing keeps showing the real music
             p.setOnVideoSizeChangedListener((mp, w, h) -> fitVideo());
+            p.setOnInfoListener((mp, what, extra) -> {
+                if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START && player == mp) {
+                    videoShowing = true;
+                    wallpaper.setVisibility(View.GONE); // the video is drawing: the still over it can go
+                }
+                return false;
+            });
             p.setOnPreparedListener(mp -> {
                 if (player != mp) return;
+                fitVideo();
                 mp.start();
                 if (liveFrost) startLive();
             });
@@ -252,7 +300,7 @@ final class Look {
         }
     }
 
-    /** Centre crop, as the picture background does. */
+    /** Centre crop, as the picture background does: the surface is made as large as needed and centred. */
     private void fitVideo() {
         if (videoView == null || player == null) return;
         int vw, vh;
@@ -262,13 +310,19 @@ final class Look {
         } catch (IllegalStateException e) {
             return;
         }
-        float w = videoView.getWidth(), h = videoView.getHeight();
+        float w = videoHolder.getWidth(), h = videoHolder.getHeight();
         if (vw <= 0 || vh <= 0 || w <= 0 || h <= 0) return;
+        videoView.getHolder().setFixedSize(vw, vh); // the surface in video pixels: PixelCopy's crop is in those
         float scale = Math.max(w / vw, h / vh);
-        Matrix m = new Matrix();
-        m.setScale(vw * scale / w, vh * scale / h, w / 2f, h / 2f);
-        videoView.setTransform(m);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(vw * scale), Math.round(vh * scale), Gravity.CENTER);
+        videoView.setLayoutParams(lp);
+        // the part of the video on screen, for the live blur
+        int cw = Math.min(vw, Math.round(w / scale)), ch = Math.min(vh, Math.round(h / scale));
+        visibleRect = new Rect((vw - cw) / 2, (vh - ch) / 2, (vw - cw) / 2 + cw, (vh - ch) / 2 + ch);
     }
+
+    /** The part of the video that is on screen, in video pixels (null until its size is known). */
+    private Rect visibleRect;
 
     private void releasePlayer() {
         MediaPlayer p = player;
@@ -289,55 +343,73 @@ final class Look {
             videoView = null;
         }
         videoHolder.setVisibility(View.GONE);
+        visibleRect = null;
+        if (videoShowing) {
+            videoShowing = false;
+            if (wallpaper.getDrawable() != null) wallpaper.setVisibility(View.VISIBLE); // back to the still
+        }
     }
 
     // ---------------------------------------------------------------- live frost (video background)
 
-    /** CPU: about 15 blurs a second is plenty for a soft background. GPU: the blur is nearly free, so 30. */
-    private static final long LIVE_FRAME_MS = 66, GPU_FRAME_MS = 33;
+    /**
+     * CPU: 10 blurs a second is plenty for a soft background, and keeps an Android 11 TV's processor
+     * free for the home screen. GPU: the blur is nearly free, so 30.
+     */
+    private static final long LIVE_FRAME_MS = 100, GPU_FRAME_MS = 33;
+    /** After a button press the live blur waits this long: the focus frame moves first. */
+    private static final long QUIET_AFTER_KEY_MS = 700;
 
     private final Runnable liveTick = new Runnable() {
         @Override public void run() {
             if (!liveFrost || videoView == null || player == null) return;
-            if (gpu != null && Build.VERSION.SDK_INT >= 31) {
-                main.postDelayed(this, GPU_FRAME_MS);
-                gpuFrame();
-                return;
-            }
-            main.postDelayed(this, LIVE_FRAME_MS);
-            if (liveBusy || liveGrab == null) return;
-            try {
-                videoView.getBitmap(liveGrab);
-            } catch (RuntimeException e) {
-                return;
-            }
+            boolean gpuOn = gpu != null && Build.VERSION.SDK_INT >= 31;
+            main.postDelayed(this, gpuOn ? GPU_FRAME_MS : LIVE_FRAME_MS);
+            // Nothing frosted showing, or the focus is moving: skip this frame (the last blur stays)
+            if (panelsHidden || SystemClock.uptimeMillis() - lastKeyAt < QUIET_AFTER_KEY_MS) return;
+            if (Build.VERSION.SDK_INT < 26 || liveBusy || visibleRect == null || copyThread == null) return;
+            Bitmap target = gpuOn ? (gpuShowing == liveA ? liveB : liveA) : liveGrab;
+            if (target == null) return;
             liveBusy = true;
-            Bitmap target = frostSource.blur == liveA ? liveB : liveA;
-            int w = liveGrab.getWidth(), h = liveGrab.getHeight();
-            int[] px = new int[w * h];
-            liveGrab.getPixels(px, 0, w, 0, 0, w, h);
-            work.execute(() -> {
-                Background.blur(px, w, h, Background.BLUR_RADIUS, Background.BLUR_PASSES);
-                main.post(() -> {
-                    liveBusy = false;
-                    if (!liveFrost || target == null || target.isRecycled()) return;
-                    target.setPixels(px, 0, w, 0, 0, w, h);
-                    frostSource.blur = target;
-                    invalidateFrost();
-                });
-            });
+            Handler copyHandler = new Handler(copyThread.getLooper());
+            try {
+                PixelCopy.request(videoView, visibleRect, target, result -> {
+                    if (result != PixelCopy.SUCCESS) {
+                        main.post(() -> liveBusy = false);
+                        return;
+                    }
+                    if (gpuOn) main.post(() -> gpuFrame(target));
+                    else cpuFrame(target);
+                }, copyHandler);
+            } catch (RuntimeException e) {
+                liveBusy = false;
+            }
         }
     };
 
-    /**
-     * Copies the frame into the buffer the GPU isn't showing, then shows it. The copy is small
-     * (BLUR_WIDTH wide); two buffers so the GPU never reads one while it's being written.
-     */
-    private void gpuFrame() {
-        if (Build.VERSION.SDK_INT < 31 || liveA == null) return;
-        Bitmap target = gpuShowing == liveA ? liveB : liveA;
+    /** CPU blur of the copied frame, on the work thread; then shown on the main thread. Called on the copy thread. */
+    private void cpuFrame(Bitmap grab) {
+        int w = grab.getWidth(), h = grab.getHeight();
+        int[] px = new int[w * h];
+        grab.getPixels(px, 0, w, 0, 0, w, h);
+        work.execute(() -> {
+            Background.blur(px, w, h, Background.BLUR_RADIUS, Background.BLUR_PASSES);
+            main.post(() -> {
+                liveBusy = false;
+                Bitmap target = frostSource.blur == liveA ? liveB : liveA;
+                if (!liveFrost || target == null || target.isRecycled()) return;
+                target.setPixels(px, 0, w, 0, 0, w, h);
+                frostSource.blur = target;
+                invalidateFrost();
+            });
+        });
+    }
+
+    /** The GPU blurs the copied frame (two buffers, so it never reads one while it's being written). */
+    private void gpuFrame(Bitmap target) {
+        liveBusy = false;
+        if (Build.VERSION.SDK_INT < 31 || gpu == null || !liveFrost) return;
         try {
-            videoView.getBitmap(target);
             gpu.show(target);
         } catch (RuntimeException e) {
             return;
@@ -361,6 +433,10 @@ final class Look {
             }
         }
         if (gpu == null && !liveCpuOk) return; // stays on the still's blur
+        if (Build.VERSION.SDK_INT < 26) { // copying a cropped frame needs Android 8
+            gpu = null;
+            return;
+        }
         try {
             if (gpu == null) liveGrab = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             liveA = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -369,6 +445,8 @@ final class Look {
             gpu = null;
             return; // stays on the still's blur
         }
+        copyThread = new HandlerThread("live-frost");
+        copyThread.start();
         main.post(liveTick);
     }
 
@@ -383,6 +461,8 @@ final class Look {
         liveA = null;
         liveB = null;
         liveBusy = false;
+        if (copyThread != null) copyThread.quitSafely();
+        copyThread = null;
         if (wasGpu) invalidateFrost(); // back to the still's blur
     }
 }

@@ -13,7 +13,9 @@
 
 <br>
 
-<img src="docs/home.jpg" alt="Glass Pro Launcher 主界面" width="900">
+<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="播放 Glass Pro Launcher 4.0 一分钟介绍" width="900"></a>
+
+<sub>▶ <a href="docs/intro.mp4">观看一分钟介绍</a> (59 秒)</sub>
 
 </div>
 
@@ -21,118 +23,74 @@
 
 <table>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>🎬 用你自己的视频做背景</h3>
+      在手机选一张照片或一段短视频（最高 4K），就会变成主界面背景。每段视频都会先在电视试播，只用播得流畅的。放下遥控器一会儿，Dock 会淡出，只留下时钟和你的视频；按任意按钮就回来。
+      <br><br>
+      <img src="docs/live-background.gif" alt="视频做背景：Dock 和按钮淡出，只剩时钟" width="640">
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
-      <h3>✨ Apple TV 风格，干净</h3>
-      大玻璃图块、Dock 栏和时钟。没有推广内容，没有广告。往下滚动，所有应用整齐排列。
+      <h3>🪟 真正的玻璃</h3>
+      <b>毛玻璃</b>实时模糊后面的视频，Android 12 及以上由 GPU 处理。<b>透明玻璃</b>让背景透出来。Dock 和时钟可以缩小，Dock 可放 4、5 或 6 个应用。
     </td>
-    <td width="50%" valign="top"><img src="docs/all-apps.jpg" alt="所有应用"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="视频背景上的透明玻璃和较小的 Dock"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>💻 不需要电脑和 adb</h3>
-      Glass Pro Launcher 会在电视上自己设置权限。勾选一次<b>始终允许</b>就完成：
-      <b>设置 › ADB Shell</b> 出现绿点，还可以直接在电视上运行 adb 命令。
+      <h3>✨ 像 Apple TV 一样简洁</h3>
+      大玻璃图块、安静的 Dock 和时钟。没有推广内容，没有广告。按下，所有应用整齐排列。
+    </td>
+    <td valign="top"><img src="docs/all-apps.jpg" alt="Dock 下面的所有应用"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🎨 随你喜欢</h3>
+      在任何应用上按 Menu，就可以<b>移动</b>、<b>隐藏</b>、<b>改名</b>或换上自己的<b>图标</b>。偶尔才用的应用可放进 🔗 按钮后面的<b>快捷方式</b>。
+    </td>
+    <td valign="top"><img src="docs/app-menu.jpg" alt="应用菜单：应用信息、移动、隐藏、更多"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>📱 用手机设置</h3>
+      用手机扫描电视上的 <b>QR</b> 按钮，就可以：
+      <ul>
+        <li>更换背景、玻璃、Dock 和图标</li>
+        <li>用 <b>Push APK</b> 把应用传到电视</li>
+        <li>用 <b>GitHub 订阅</b>让 GitHub 应用保持最新</li>
+        <li>备份设置，并在另一台电视恢复</li>
+      </ul>
+      全部只在你家的网络内进行。
+    </td>
+    <td valign="top"><img src="docs/phone-settings.jpg" alt="手机设置页的显示标签：玻璃样式、Dock 大小" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>💻 不需要电脑</h3>
+      Glass Pro Launcher 会在电视上自己设置权限。勾选一次<b>始终允许</b>，<b>设置 › ADB Shell</b> 就会亮绿灯 🟢，还可以直接在电视上执行 adb 命令。
       <br><br>
-      🟢 <b>绿点：</b>一切就绪（Home 键、正在播放、系统设置权限）。<br>
-      🔴 <b>红点：</b>缺少权限，例如重新安装后。打开 <b>ADB Shell › 重新设置权限</b>即可。<br>
-      <sub>每次打开设置时检查一次。</sub>
-      <br><br>
-      <sub>设置期间会短暂开启 VPN（只用来连接电视本身的 adb，数据不会离开电视），完成后立即关闭。</sub>
+      <sub>设置期间只会临时开启 VPN，用来连接电视自己的 adb，数据不会离开电视。如果失败，可以<a href="README.md#get-it">用电脑设置权限</a>。</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="设置菜单，ADB Shell 旁有绿点"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🎵 正在播放</h3>
-      顶栏显示正在播放的歌曲和专辑封面。按 OK 打开该应用，按 Menu 播放或暂停。没有播放时自动隐藏。
-    </td>
-    <td valign="top"><img src="docs/now-playing.jpg" alt="正在播放"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📶 网络和蓝牙状态</h3>
-      焦点停在 Wi-Fi 或蓝牙按钮半秒就会显示。Wi-Fi 显示网络名称、频段、Wi-Fi 标准和信号（例如 <i>5 GHz | Wi-Fi 6 | 信号 80%</i>），有线网络和离线也会显示。蓝牙列出已配对的设备：🟢 已连接，🔴 未连接。焦点移开就消失，按 OK 照样打开电视的设置。
-    </td>
-    <td valign="top"><img src="docs/status.jpg" alt="顶栏按钮下方的有线网络和蓝牙状态"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🙈 隐藏任何应用</h3>
-      预装了用不上的应用？在它上面按 Menu（或长按 OK），选<b>隐藏</b>。设置 › 已隐藏的应用可以找回。
-    </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="应用菜单"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>↔️ 自定义排序</h3>
-      用<b>移动</b>把应用放到 Dock 栏或下方任何位置。
-    </td>
-    <td valign="top"><img src="docs/move.jpg" alt="移动应用"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🎨 自定义名称和图标</h3>
-      <b>重命名</b>任何应用，并用"下载"文件夹里的图片作为图标。
-    </td>
-    <td valign="top"><img src="docs/customize.jpg" alt="重命名、更换图标"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🔗 快捷方式</h3>
-      不想放在主界面、但偶尔要用的应用，可以添加到<b>快捷方式</b>再隐藏，从顶栏的 🔗 按钮打开。
-    </td>
-    <td valign="top"><img src="docs/shortcuts.jpg" alt="快捷方式菜单"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🌏 11 种语言</h3>
-      包括简体中文和繁體中文，在设置 › 语言中选择，不受电视系统语言影响。
-    </td>
-    <td valign="top"><img src="docs/language.jpg" alt="语言菜单"></td>
+    <td valign="top"><img src="docs/settings.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 锦鲤池屏保</h3>
-      跟随你所在地的真实天色：日出、日落、雾、雨和夜晚。在设置 › 屏幕保护中选择开始时间。
+      锦鲤池跟着你所在地的真实天空变化：晴天、日落、雾、雨和夜晚。
     </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="夜晚的锦鲤池"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🎬 用自己的照片或视频做背景</h3>
-      在手机上选一张照片或一段短视频，就会成为主屏幕的背景。视频会先在电视上试播，只采用电视播得流畅的。
-      打开「<b>闲置时淡出</b>」后，10 秒没有按按钮，Dock 和顶栏按钮就会淡出，只留下时钟；再按一下只会把它们唤回来。
-      <br><br>
-      <img src="docs/live-background.gif" alt="猫咪视频做背景：Dock 和按钮淡出，只剩时钟，之后再出现" width="640">
-    </td>
+    <td valign="top"><img src="docs/pond.jpg" alt="夜晚的锦鲤池屏保"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🪟 透明玻璃、缩小 Dock</h3>
-      三种玻璃样式：<b>基本</b>、<b>毛玻璃</b>（面板会模糊后面的画面）和<b>透明</b>（几乎看不见的面板，文字和选取框加上柔和阴影，保持清晰）。用视频做背景时，高端电视和 Android 12 以上的中端电视，毛玻璃会实时跟着视频变化（由 GPU 负责模糊）。
-      Dock 可以设为 60% 至 100%，露出更多背景；进入应用网格时会恢复原大小。
+      <h3>🌏 11 种语言</h3>
+      English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский，不受电视语言影响。
     </td>
-    <td valign="top"><img src="docs/clear-glass.jpg" alt="视频背景上的透明玻璃和缩小的 Dock"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📱 用手机做高级设置</h3>
-      在顶栏的 <b>QR</b> 按钮按 OK，用手机扫描，就会在手机打开设置页（同一个网络，数据不会离开你家）：
-      给应用改名、裁剪自定义图标、用照片或短视频做背景、选毛玻璃或透明玻璃、开关 Dock 背光、把 Dock 缩小或闲置时淡出，以及把全部设置备份成文件、在另一台电视还原。“更多”标签页还有屏幕保护程序（可在电视上预览）、更新、可以在手机输入命令并看到结果的 ADB Shell，以及前往 GitHub 的链接。
-      点一下，电视即时更新。Glass Pro Launcher 会测量电视画面是否流畅，较重的效果只留给带得动的电视；
-      万一某个改动让它崩溃，会以安全模式和基本外观重新启动。
-    </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="手机设置页的「显示」标签：玻璃样式、Dock 大小滑块、闲置时淡出" width="400"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🪶 开源、轻巧</h3>
-      只有约 <b>1.5 MB</b>，没有追踪，没有广告，源代码全部公开。
-    </td>
+    <td valign="top"><img src="docs/language.jpg" alt="语言菜单"></td>
   </tr>
 </table>
 
-**另外：** 🏠 Home 键永远回到 Glass Pro Launcher · ⬆️ 从 GitHub 自动更新
+**另外：** 🎵 顶栏显示正在播放 · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.5 MB，开源，没有追踪，没有广告
 
 ## 安装
 
@@ -163,6 +121,8 @@ Glass Pro Launcher 基于以下开源项目，详情见[英文版](README.md#cre
 [Stickman](https://github.com/MohamedNofal/stickman)（免电脑 adb）。
 
 由 Kenneth 与 Anthropic 的 **[Claude Code](https://claude.com/claude-code)** 一起制作。
+
+<sub>☕ 如果 Glass Pro Launcher 对你有用，可以<a href="https://buymeacoffee.com/kennethlo1w">请我喝杯咖啡</a>。</sub>
 
 <div align="center">
 <br>

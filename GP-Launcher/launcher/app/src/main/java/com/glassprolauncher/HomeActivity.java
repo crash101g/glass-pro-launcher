@@ -40,6 +40,7 @@ import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -77,7 +78,12 @@ import java.util.concurrent.Executors;
 public class HomeActivity extends Activity {
 
     private static final int TOP = 0, DOCK = 1, GRID = 2;
-    private static final int COLUMNS = 4;
+    /** Apps in the dock and in each grid row (phone page › Display › Apps in the dock): 4 to 6. */
+    private int columns = Advanced.DOCK_APPS_MIN;
+    /** Cell size against the standard 4 a row: 4 / columns (see Tiles.size). */
+    private float cellScale = 1f;
+    /** The layout's dock geometry for 4 apps, read once: other counts are worked out from it. */
+    private int bandHeight0, bandTop0, dockRowTop0, dockTitleTop0;
     private static final int PILL_MEDIA = 0, PILL_WIFI = 1, PILL_BLUETOOTH = 2, PILL_SHORTCUTS = 3, PILL_SETTINGS = 4, PILL_QR = 5;
     /** Opened by the Now Playing pill when nothing is playing. */
     private static final int NEUTRAL_GLOW = 0xFF8E8E9E;
@@ -87,6 +93,14 @@ public class HomeActivity extends Activity {
     private GlassHighlight highlight;
     private View header;
     private TextClock clock, date;
+    /** The clock's text size at 100%; the Clock and date setting scales it. */
+    private float clockTextPx;
+    /**
+     * The top-bar buttons' size: half as much smaller as the clock (clock 60% -> buttons 80%), so they
+     * don't outweigh a small clock yet stay easy to see and pick at 3 m. Drawn scaled about the row's
+     * top-right corner, so their distance from the screen's edges doesn't change.
+     */
+    private float pillScale = 1f;
     private TextView dockTitle, mediaText, moveHint;
     /** Now Playing's text width while something plays or is paused. */
     private int mediaCap;
@@ -140,6 +154,7 @@ public class HomeActivity extends Activity {
         @Override public AdbShell adb() { return adbShell; }
         @Override public void checkForUpdate(boolean asked) { HomeActivity.this.checkForUpdate(asked); }
         @Override public void installUpdate(Updater.Release update) { HomeActivity.this.installUpdate(update); }
+        @Override public void installGitHub(GitHubApps.Sub app) { HomeActivity.this.installGitHub(app); }
         @Override public void updateDotChanged() { showUpdateDot(); }
     });
 
@@ -215,6 +230,7 @@ public class HomeActivity extends Activity {
         highlight = findViewById(R.id.highlight);
         header = findViewById(R.id.header);
         clock = findViewById(R.id.clock);
+        clockTextPx = clock.getTextSize(); // the layout's size: 100%
         dockTitle = findViewById(R.id.dockTitle);
         wifiIcon = findViewById(R.id.wifiIcon);
         bluetoothIcon = findViewById(R.id.bluetoothIcon);
@@ -269,8 +285,8 @@ public class HomeActivity extends Activity {
         });
 
         look = new Look(this, root, wallpaper, findViewById(R.id.videoHolder), findViewById(R.id.videoDim), glow);
-        look.addFrostPanel(band, 30, 0x73141417, 0x1FFFFFFF, 1, 0x1F000000);
-        look.addFrostPanel(inputsMenu, 20, 0x991C1C21, 0x33FFFFFF, 1, 0x59000000); // clear: a light tint, text gets a shadow
+        look.addFrostPanel(band, 30, 0x40141417, 0x1FFFFFFF, 1, 0x1F000000);
+        look.addFrostPanel(inputsMenu, 20, 0x661C1C21, 0x33FFFFFF, 1, 0x59000000); // clear: a light tint, text gets a shadow
         for (View pill : pills) look.addFrostPanel(pill, 20, 0x26FFFFFF, 0x1FFFFFFF, 1, 0x33000000);
         IntentFilter web = new IntentFilter(WebService.ACTION_STATE);
         web.addAction(WebService.ACTION_CHANGED);
@@ -280,16 +296,23 @@ public class HomeActivity extends Activity {
         if (safeModeReverted) main.postDelayed(() -> notice(getString(R.string.notice_safe_mode)), 1200);
 
         adapter = new GridAdapter(grid);
-        grid.setLayoutManager(new GridLayoutManager(this, COLUMNS));
+        grid.setLayoutManager(new GridLayoutManager(this, columns));
         grid.setItemAnimator(null);
         grid.setHasFixedSize(true);
         grid.setAdapter(adapter);
+        bandHeight0 = band.getLayoutParams().height;
+        bandTop0 = ((ViewGroup.MarginLayoutParams) band.getLayoutParams()).topMargin;
+        dockRowTop0 = ((ViewGroup.MarginLayoutParams) dockRow.getLayoutParams()).topMargin;
+        dockTitleTop0 = ((ViewGroup.MarginLayoutParams) dockTitle.getLayoutParams()).topMargin;
+        applyColumns(Advanced.load(getFilesDir()).dockApps, false); // before the apps first load
 
         // The Wi-Fi pill changes width with the network name: keep the highlight on it
         header.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> alignClock());
         clock.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> alignClock()); // new minute, new width
         date.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> alignClock()); // new day, new width
         pillRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            pillRow.setPivotX(pillRow.getWidth()); // scaled about its top-right corner (see pillScale)
+            pillRow.setPivotY(0);
             alignClock();
             if (zone == TOP) moveHighlight();
             updateHintBar(); // the caption under the Now Playing pill follows the pill's new left edge
@@ -342,10 +365,11 @@ public class HomeActivity extends Activity {
         if (configStamp() != loadedConfigStamp) loadApps(); // dock.txt / hidden.txt edited
         showUpdateDot();
         if (Updater.due(this)) checkForUpdate(false);
+        else if (GitHubApps.due(this)) checkGitHub();
         String version = Updater.currentVersion(this), last = prefs.getString("lastVersion", null);
         if (!version.equals(last)) { // the first start after an update says so
             prefs.edit().putString("lastVersion", version).apply();
-            if (last != null) main.postDelayed(() -> notice(getString(R.string.notice_updated_to, version)), 600);
+            if (last != null) main.postDelayed(() -> notice(getString(R.string.notice_updated_to, Updater.shown(version))), 600);
         }
     }
 
@@ -354,6 +378,7 @@ public class HomeActivity extends Activity {
     /** Asks GitHub in the background: quiet unless asked (Check now) or a new version turned up. */
     private void checkForUpdate(boolean asked) {
         if (asked) notice(getString(R.string.notice_update_checking));
+        if (asked || GitHubApps.due(this)) checkGitHub(); // the apps followed on GitHub with it
         Context app = getApplicationContext();
         io.execute(() -> {
             Updater.Release known = Updater.available(app);
@@ -363,25 +388,25 @@ public class HomeActivity extends Activity {
                 Updater.Release update = Updater.available(this);
                 boolean news = update != null && (known == null || !known.version.equals(update.version));
                 if (result == Updater.Check.NEWER && update != null && (asked || news)) {
-                    notice(getString(R.string.notice_update_available, update.version));
+                    notice(getString(R.string.notice_update_available, Updater.shown(update.version)));
                 } else if (asked) {
                     notice(result == Updater.Check.FAILED ? getString(R.string.notice_update_check_failed)
-                            : getString(R.string.notice_update_latest, Updater.currentVersion(this)));
+                            : getString(R.string.notice_update_latest, Updater.shown(Updater.currentVersion(this))));
                 }
             });
         });
     }
 
     private void installUpdate(Updater.Release update) {
-        notice(getString(R.string.notice_update_downloading, update.version));
+        notice(getString(R.string.notice_update_downloading, Updater.shown(update.version)));
         WebService.stop(this); // no phone mid-upload while the app is replaced
         Context app = getApplicationContext();
         io.execute(() -> {
             try {
                 // Each step re-shows the notice, so it stays up for as long as the download runs
                 Updater.install(app, update, percent -> main.post(() -> notice(percent < 0
-                        ? getString(R.string.notice_update_downloading, update.version)
-                        : getString(R.string.notice_update_downloading_percent, update.version, percent))));
+                        ? getString(R.string.notice_update_downloading, Updater.shown(update.version))
+                        : getString(R.string.notice_update_downloading_percent, Updater.shown(update.version), percent))));
                 // the TV's confirm screen follows
             } catch (Exception e) {
                 main.post(() -> notice(getString(R.string.notice_update_download_failed)));
@@ -389,9 +414,51 @@ public class HomeActivity extends Activity {
         });
     }
 
-    /** The small blue dot on the Settings button while a newer Glass is waiting. */
+    // ---------------------------------------------------------------- GitHub apps (phone page › More)
+
+    /** Asks GitHub about the followed apps in the background. A newer release says so once (and gets the Settings dot). */
+    private void checkGitHub() {
+        Context app = getApplicationContext();
+        GitHubApps.net.execute(() -> {
+            java.util.Set<String> before = new java.util.HashSet<>();
+            for (GitHubApps.Sub s : GitHubApps.updates(app)) before.add(s.pkg + " " + s.tag);
+            GitHubApps.checkAll(app);
+            List<GitHubApps.Sub> now = GitHubApps.updates(app);
+            main.post(() -> {
+                showUpdateDot();
+                for (GitHubApps.Sub s : now) {
+                    if (before.contains(s.pkg + " " + s.tag)) continue;
+                    notice(getString(R.string.notice_gh_available, GitHubApps.label(this, s.pkg), versionText(s)));
+                    break; // one notice at a time: Settings lists them all
+                }
+            });
+        });
+    }
+
+    private static String versionText(GitHubApps.Sub s) {
+        return s.version != null ? s.version : s.tag;
+    }
+
+    private void installGitHub(GitHubApps.Sub app) {
+        String name = GitHubApps.label(this, app.pkg), version = versionText(app);
+        notice(getString(R.string.notice_gh_downloading, name, version));
+        Context context = getApplicationContext();
+        GitHubApps.net.execute(() -> {
+            try {
+                // Each step re-shows the notice, so it stays up for as long as the download runs
+                GitHubApps.install(context, app, percent -> main.post(() -> notice(percent < 0
+                        ? getString(R.string.notice_gh_downloading, name, version)
+                        : getString(R.string.notice_gh_downloading_percent, name, version, percent))));
+            } catch (Exception e) {
+                main.post(() -> notice(getString(R.string.notice_update_download_failed)));
+            }
+        });
+    }
+
+    /** The small blue dot on the Settings button while a newer Glass, or a newer release of a followed app, is waiting. */
     private void showUpdateDot() {
-        findViewById(R.id.updateDot).setVisibility(Updater.available(this) == null ? View.GONE : View.VISIBLE);
+        boolean any = Updater.available(this) != null || !GitHubApps.updates(this).isEmpty();
+        findViewById(R.id.updateDot).setVisibility(any ? View.VISIBLE : View.GONE);
     }
 
     /** A failed update install comes back here with why. True if the intent was that. */
@@ -480,6 +547,19 @@ public class HomeActivity extends Activity {
         if (gridPkg == null && gridIdx < gridApps.size()) gridPkg = gridApps.get(gridIdx).packageName;
         restoreGridPkg = null;
 
+        // A dock made fuller on the phone: the first grid apps move up into the new places, once.
+        // (A smaller one needs nothing here: AppLoader puts the apps past it first in the grid.)
+        int applied = prefs.getInt("dockAppsApplied", Advanced.DOCK_APPS_MIN);
+        // Saved even when nothing moved (a fresh install's dock is only defaults, not a file), so
+        // making the dock smaller again later puts exactly these apps first in the grid
+        if (columns > applied) {
+            while (result.dock.size() < columns && !result.grid.isEmpty()) result.dock.add(result.grid.remove(0));
+            AppLoader.writeList(this, "dock.txt", result.dock);
+            AppLoader.writeList(this, "order.txt", result.grid);
+            loadedConfigStamp = configStamp(); // our own write, no reload needed
+        }
+        if (columns != applied) prefs.edit().putInt("dockAppsApplied", columns).apply();
+
         dockApps.clear();
         dockApps.addAll(result.dock);
         bindDock();
@@ -504,6 +584,13 @@ public class HomeActivity extends Activity {
         LayoutInflater inflater = LayoutInflater.from(this);
         for (AppInfo app : dockApps) {
             View cell = inflater.inflate(R.layout.item_tile, dockRow, false);
+            if (cellScale != 1f) {
+                Tiles.size(cell, cellScale, false);
+                // An equal share of the row: the same column edges the grid below uses
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) cell.getLayoutParams();
+                lp.width = Math.round(dockRow.getLayoutParams().width / (float) columns);
+                cell.setLayoutParams(lp);
+            }
             Tiles.bind(cell, app);
             // The big title above the dock already names the focused app; a second label under it competed
             cell.findViewById(R.id.label).setVisibility(View.GONE);
@@ -517,10 +604,15 @@ public class HomeActivity extends Activity {
      */
     private static final long PACKAGE_SETTLE_MS = 1_000L;
     private final Runnable reloadApps = this::loadApps;
+    private final Runnable refreshUpdateDot = this::showUpdateDot;
+
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             main.removeCallbacks(reloadApps);
             main.postDelayed(reloadApps, PACKAGE_SETTLE_MS);
+            // An app followed on GitHub may now be up to date (or gone): the Settings dot follows
+            main.removeCallbacks(refreshUpdateDot);
+            main.postDelayed(refreshUpdateDot, PACKAGE_SETTLE_MS);
         }
     };
 
@@ -530,6 +622,8 @@ public class HomeActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         int key = event.getKeyCode();
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            lastKeyAt = android.os.SystemClock.uptimeMillis();
+            look.noteKey();
             restartDockIdle();
             if (dockAway) {
                 showDock(true);
@@ -612,7 +706,7 @@ public class HomeActivity extends Activity {
     private void left() {
         if (zone == TOP && topIdx > firstPill()) topIdx--;
         else if (zone == DOCK && dockIdx > 0) dockIdx--;
-        else if (zone == GRID && gridIdx % COLUMNS > 0) gridIdx--;
+        else if (zone == GRID && gridIdx % columns > 0) gridIdx--;
         else { nudge(-1, 0); return; }
         applyFocus(true);
     }
@@ -620,7 +714,7 @@ public class HomeActivity extends Activity {
     private void right() {
         if (zone == TOP && topIdx < pills.length - 1) topIdx++;
         else if (zone == DOCK && dockIdx < dockApps.size() - 1) dockIdx++;
-        else if (zone == GRID && gridIdx % COLUMNS < COLUMNS - 1 && gridIdx + 1 < gridApps.size()) gridIdx++;
+        else if (zone == GRID && gridIdx % columns < columns - 1 && gridIdx + 1 < gridApps.size()) gridIdx++;
         else { nudge(1, 0); return; }
         applyFocus(true);
     }
@@ -638,11 +732,11 @@ public class HomeActivity extends Activity {
         if (zone == TOP) { nudge(0, -1); return; }
         if (zone == DOCK) {
             zone = TOP;
-        } else if (gridIdx >= COLUMNS) {
-            gridIdx -= COLUMNS;
+        } else if (gridIdx >= columns) {
+            gridIdx -= columns;
         } else if (!dockApps.isEmpty()) {
             zone = DOCK;
-            dockIdx = Math.min(gridIdx % COLUMNS, dockApps.size() - 1);
+            dockIdx = Math.min(gridIdx % columns, dockApps.size() - 1);
         } else {
             zone = TOP;
         }
@@ -655,9 +749,9 @@ public class HomeActivity extends Activity {
         } else if ((zone == TOP || zone == DOCK) && !gridApps.isEmpty()) {
             gridIdx = Math.min(zone == DOCK ? dockIdx : 0, gridApps.size() - 1);
             zone = GRID;
-        } else if (zone == GRID && gridIdx / COLUMNS < (gridApps.size() - 1) / COLUMNS) {
+        } else if (zone == GRID && gridIdx / columns < (gridApps.size() - 1) / columns) {
             // One row down; a short last row catches the focus on its last tile
-            gridIdx = Math.min(gridIdx + COLUMNS, gridApps.size() - 1);
+            gridIdx = Math.min(gridIdx + columns, gridApps.size() - 1);
         } else {
             nudge(0, 1);
             return;
@@ -791,7 +885,7 @@ public class HomeActivity extends Activity {
         float pageTarget = 0;
         int scrollTarget = 0;
         if (zone == GRID || (moving && zone == DOCK && !gridApps.isEmpty())) {
-            int row = zone == GRID ? gridIdx / COLUMNS : 0;
+            int row = zone == GRID ? gridIdx / columns : 0;
             if (row == 0) {
                 pageTarget = band.getTop() - dp(30);
             } else {
@@ -821,15 +915,15 @@ public class HomeActivity extends Activity {
         float l, t, w, h;
         if (zone == TOP) {
             View p = pills[topIdx];
-            float s = 1f, pad = dp(4);
+            float s = pillScale, pad = dp(4);
             w = p.getWidth() * s + 2 * pad;
             h = p.getHeight() * s + 2 * pad;
-            l = pillRow.getLeft() + p.getLeft() + p.getWidth() / 2f - w / 2f;
-            t = pillRow.getTop() + p.getTop() + p.getHeight() / 2f - h / 2f;
+            l = pillX(pillRow.getLeft() + p.getLeft() + p.getWidth() / 2f) - w / 2f;
+            t = pillY(pillRow.getTop() + p.getTop() + p.getHeight() / 2f) - h / 2f;
             highlight.moveTo(l, t, w, h, h / 2f);
             return;
         }
-        float tileW = dp(180), tileH = dp(101);
+        float tileW = Math.round(dp(180) * cellScale), tileH = Math.round(dp(101) * cellScale); // as Tiles.size rounds them
         if (zone == DOCK) {
             if (dockIdx >= dockRow.getChildCount()) return;
             View cell = dockRow.getChildAt(dockIdx);
@@ -839,9 +933,10 @@ public class HomeActivity extends Activity {
         } else {
             // Computed from the grid geometry and the scroll target, so the highlight
             // heads straight for the final spot while the grid is still scrolling
-            int col = gridIdx % COLUMNS, row = gridIdx / COLUMNS;
-            l = grid.getLeft() + grid.getPaddingLeft() + col * dp(204) + dp(12);
-            t = grid.getTop() + grid.getPaddingTop() + row * rowHeight() - gridScrollTarget + dp(10);
+            int col = gridIdx % columns, row = gridIdx / columns;
+            l = grid.getLeft() + grid.getPaddingLeft() + col * (grid.getWidth() - grid.getPaddingLeft() - grid.getPaddingRight()) / (float) columns
+                    + Math.round(dp(12) * cellScale);
+            t = grid.getTop() + grid.getPaddingTop() + row * rowHeight() - gridScrollTarget + Math.round(dp(10) * cellScale);
         }
         float s = Tiles.FOCUS_SCALE, pad = dp(6);
         // The compact dock is drawn scaled: the frame follows the tile to where it shows
@@ -853,7 +948,7 @@ public class HomeActivity extends Activity {
         }
         w = (tileW * s + 2 * pad) * k;
         h = (tileH * s + 2 * pad) * k;
-        highlight.moveTo(cx - w / 2f, cy - h / 2f, w, h, (dp(14) * s + pad) * k);
+        highlight.moveTo(cx - w / 2f, cy - h / 2f, w, h, (dp(14) * cellScale * s + pad) * k);
     }
 
     private void updateDockTitle(boolean animate) {
@@ -981,7 +1076,7 @@ public class HomeActivity extends Activity {
             }
             TextView row = (TextView) inflater.inflate(R.layout.item_input, inputsMenu, false);
             row.setTypeface(Fonts.outfit(this, item.action == null ? 300 : 400));
-            if (look.clear()) row.setShadowLayer(dp(4), 0, dp(1), 0xB3000000); // see-through menu: keep the words readable
+            if (look.clear() || look.frost()) row.setShadowLayer(dp(4), 0, dp(1), 0xB3000000); // see-through or light frosted menu: keep the words readable
             if (item.caption) {
                 row.setTypeface(Fonts.outfit(this, 500));
                 row.setTextSize(17);
@@ -1042,11 +1137,12 @@ public class HomeActivity extends Activity {
         root.getLocationInWindow(r);
         float x = a[0] - r[0];
         // Under a top-bar pill the menu hangs from the pill's right edge; under a tile, its left
-        if (zone == TOP) x += anchor.getWidth() * anchor.getScaleX() - inputsMenu.getMeasuredWidth();
+        float inBar = anchor.getParent() == pillRow ? pillScale : 1f; // the top bar is drawn smaller with a small clock
+        if (zone == TOP) x += anchor.getWidth() * anchor.getScaleX() * inBar - inputsMenu.getMeasuredWidth();
         x = Math.max(dp(24), Math.min(x, root.getWidth() - inputsMenu.getMeasuredWidth() - dp(24)));
         int menuW = inputsMenu.getMeasuredWidth(), menuH = inputsMenu.getMeasuredHeight();
         float anchorX = a[0] - r[0], anchorY = a[1] - r[1];
-        float inDock = anchor.getParent() == dockRow ? dockScale : 1f; // the compact dock is drawn smaller
+        float inDock = anchor.getParent() == dockRow ? dockScale : inBar; // the compact dock is drawn smaller
         float anchorW = anchor.getWidth() * anchor.getScaleX() * inDock, anchorH = anchor.getHeight() * anchor.getScaleY() * inDock;
         float y = anchorY + anchorH + dp(12);
         if (panel) {
@@ -1192,8 +1288,6 @@ public class HomeActivity extends Activity {
      * drops no further, so its bottom edge stays where the 75% dock was tested: clear of the TV's overscan edge.
      */
     private static final float MAX_DROP_DP = 14f, FULL_DROP_AT = 0.75f;
-    /** How long without a key press before the dock fades away (when the phone page turned that on). */
-    private static final long DOCK_IDLE_MS = 10_000L;
 
     /** The dock's size on the home view, 0.6 to 1 (the phone page's Dock size). */
     private float homeDockScale = 1f;
@@ -1201,6 +1295,10 @@ public class HomeActivity extends Activity {
     private float dockScale = 1f, dockDrop = 0f, shownScale = 1f, shownDrop = 0f;
     private ValueAnimator dockAnimator;
     private boolean hideDockWhenIdle;
+    /** How long without a key press before the dock fades away (the phone page's Fade after). */
+    private long dockIdleMs = Advanced.FADE_DEFAULT * 1000L;
+    /** The clock and date fade away with the dock (the phone page's Clock and date). */
+    private boolean fadeClock;
     /** The dock has faded away; the next key brings it back. */
     private boolean dockAway;
     private final Runnable dockIdle = new Runnable() {
@@ -1208,7 +1306,7 @@ public class HomeActivity extends Activity {
             if (!hideDockWhenIdle || stopped || dockAway || dockApps.isEmpty()) return;
             if (menuOpen || moving) {
                 // A menu or the QR panel is up (often while the phone page is in use): try again later
-                main.postDelayed(this, DOCK_IDLE_MS);
+                main.postDelayed(this, dockIdleMs);
                 return;
             }
             // From the dock or the top bar; not from the app grid, where the page is scrolled up to browse
@@ -1219,6 +1317,7 @@ public class HomeActivity extends Activity {
     /** Reads the dock size, idle fade and glass style, and applies them. */
     private void applyDockStyle() {
         Advanced adv = Advanced.load(getFilesDir());
+        if (adv.dockApps != columns) applyColumns(adv.dockApps, true);
         float wanted = adv.dockSize / 100f;
         if (homeDockScale != wanted) {
             homeDockScale = wanted;
@@ -1226,16 +1325,87 @@ public class HomeActivity extends Activity {
             moveHighlight();
         }
         hideDockWhenIdle = adv.hideWhenIdle();
+        dockIdleMs = adv.fadeSeconds * 1000L;
+        if (fadeClock != adv.fadeClock) {
+            fadeClock = adv.fadeClock;
+            if (dockAway) header.animate().alpha(fadeClock ? 0f : 1f).setDuration(400).setInterpolator(ease).start();
+        }
         if (!hideDockWhenIdle && dockAway) showDock(true);
         restartDockIdle();
+
+        // Clock and date size: only the time's text size changes. alignClock (run on the new layout)
+        // measures the digits again, so they stay level with the top buttons and on the same left
+        // edge, and the date, scaled to the time's width, follows
+        float clockScale = adv.clockSize / 100f;
+        float clockPx = clockTextPx * clockScale;
+        if (clock.getTextSize() != clockPx) clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, clockPx);
+        float bar = 1f - (1f - clockScale) / 2f;
+        if (bar != pillScale) {
+            pillScale = bar;
+            pillRow.setPivotX(pillRow.getWidth());
+            pillRow.setPivotY(0);
+            pillRow.setScaleX(bar);
+            pillRow.setScaleY(bar);
+            if (zone == TOP) moveHighlight();
+            updateHintBar();
+        }
 
         // Clear glass: the panels hardly dim the background, so text and the focus frame get a shadow
         boolean clear = look.clear();
         highlight.setShaded(clear);
         for (TextView text : new TextView[] {dockTitle, clock, date}) {
-            if (clear) text.setShadowLayer(dp(6), 0, dp(1), 0x99000000); // drawn past the text's box: header and page don't clip children
+            float k = text == clock ? clockScale : 1; // a smaller clock, a smaller shadow (the date is scaled as a view)
+            if (clear) text.setShadowLayer(dp(6) * k, 0, dp(1) * k, 0x99000000); // drawn past the text's box: header and page don't clip children
             else text.setShadowLayer(0, 0, 0, 0);
         }
+    }
+
+    /**
+     * Apps in the dock and in each grid row. The row stays as wide as 4 standard cells, so the cells
+     * shrink by 4 / n and keep their shape. The glass band keeps its width and its bottom edge (where
+     * the compact dock scales from, the glow sits and the grid starts below) and gets shorter by as
+     * much as the tiles did; the app name above moves down with the band's top, so every gap stays.
+     * reload: the dock is refilled for the new count (the first time, the apps aren't loaded yet).
+     */
+    private void applyColumns(int n, boolean reload) {
+        columns = n;
+        cellScale = (float) Advanced.DOCK_APPS_MIN / n;
+        ((GridLayoutManager) grid.getLayoutManager()).setSpanCount(n);
+        adapter.setCellScale(cellScale);
+        grid.setAdapter(null); // drop cells of the old size, including recycled ones
+        grid.getRecycledViewPool().clear();
+        grid.setAdapter(adapter);
+
+        int shorter = Math.round(dp(101) * (1f - cellScale)); // how much shorter a tile is
+        ViewGroup.MarginLayoutParams b = (ViewGroup.MarginLayoutParams) band.getLayoutParams();
+        b.height = bandHeight0 - shorter;
+        b.topMargin = bandTop0 + shorter;
+        band.setLayoutParams(b);
+        // Tiles sit as far below the band's top as before: the row moves down with it, less the
+        // smaller gap above a tile inside its cell
+        ViewGroup.MarginLayoutParams r = (ViewGroup.MarginLayoutParams) dockRow.getLayoutParams();
+        r.height = Tiles.cellHeight(getResources().getDisplayMetrics().density, cellScale);
+        r.topMargin = dockRowTop0 + shorter + Math.round(dp(10) * (1f - cellScale));
+        dockRow.setLayoutParams(r);
+        ViewGroup.MarginLayoutParams d = (ViewGroup.MarginLayoutParams) dockTitle.getLayoutParams();
+        d.topMargin = dockTitleTop0 + shorter;
+        dockTitle.setLayoutParams(d);
+        if (!reload) return;
+        bindDock();
+        loadApps(); // refills the dock (a fuller one takes the first grid apps; see onAppsLoaded)
+        afterLayout(() -> {
+            layoutDock();
+            applyFocus(false);
+        });
+    }
+
+    /** Where a point of the top bar (in its parent's coordinates) shows once the bar is scaled (pillScale). */
+    private float pillX(float x) {
+        return pillRow.getRight() - (pillRow.getRight() - x) * pillScale;
+    }
+
+    private float pillY(float y) {
+        return pillRow.getTop() + (y - pillRow.getTop()) * pillScale;
     }
 
     /** Where a point of the dock (in page coordinates) shows once the dock is scaled and lowered. */
@@ -1320,14 +1490,16 @@ public class HomeActivity extends Activity {
 
     private void restartDockIdle() {
         main.removeCallbacks(dockIdle);
-        if (hideDockWhenIdle && !stopped) main.postDelayed(dockIdle, DOCK_IDLE_MS);
+        if (hideDockWhenIdle && !stopped) main.postDelayed(dockIdle, dockIdleMs);
     }
 
-    /** The dock, its name, glow, focus frame and the top-bar buttons fade out; only the clock and date stay. */
+    /** The dock, its name, glow, focus frame and the top-bar buttons fade out; the clock and date too if set. */
     private void hideDock() {
         dockAway = true;
+        look.setPanelsHidden(true); // no live blur while nothing frosted shows
         hidePeek(); // a Wi-Fi / Bluetooth status peek goes with the focus frame
-        for (View v : new View[] {band, dockRow, dockTitle, highlight, glow, pillRow}) {
+        for (View v : fadeClock ? new View[] {band, dockRow, dockTitle, highlight, glow, pillRow, header}
+                : new View[] {band, dockRow, dockTitle, highlight, glow, pillRow}) {
             v.animate().cancel();
             v.animate().alpha(0f).setDuration(700).setInterpolator(ease).start();
         }
@@ -1335,7 +1507,8 @@ public class HomeActivity extends Activity {
 
     private void showDock(boolean animate) {
         dockAway = false;
-        for (View v : new View[] {band, dockRow, highlight, pillRow}) {
+        look.setPanelsHidden(false);
+        for (View v : new View[] {band, dockRow, highlight, pillRow, header}) {
             v.animate().cancel();
             if (animate) v.animate().alpha(1f).setDuration(250).setInterpolator(ease).start();
             else v.setAlpha(1f);
@@ -1401,7 +1574,7 @@ public class HomeActivity extends Activity {
     private String moveHintText() {
         AppInfo app = focusedApp();
         String where = zone == DOCK ? getString(R.string.move_hint_down)
-                : zone == GRID && gridIdx < COLUMNS ? getString(R.string.move_hint_up) : "";
+                : zone == GRID && gridIdx < columns ? getString(R.string.move_hint_up) : "";
         return getString(R.string.move_hint, app != null ? app.label : getString(R.string.move_hint_app), where);
     }
     private boolean noticeShowing;
@@ -1471,11 +1644,12 @@ public class HomeActivity extends Activity {
         boolean underPill = !bottom && style == HINT_CAPTION;
         int gravity = bottom ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
                 : underPill ? Gravity.TOP | Gravity.START : Gravity.TOP | Gravity.END;
-        int left = underPill ? pillRow.getLeft() + pills[PILL_MEDIA].getLeft() : 0;
+        int left = underPill ? Math.round(pillX(pillRow.getLeft() + pills[PILL_MEDIA].getLeft())) : 0;
         int right = !bottom && !underPill ? root.getWidth() - pillRow.getRight() : 0;
-        if (lp.gravity != gravity || lp.leftMargin != left || lp.rightMargin != right) {
+        int top = bottom ? 0 : (int) (dp(96) - pillRow.getHeight() * (1f - pillScale));
+        if (lp.gravity != gravity || lp.leftMargin != left || lp.rightMargin != right || lp.topMargin != top) {
             lp.gravity = gravity;
-            lp.topMargin = bottom ? 0 : (int) dp(96);
+            lp.topMargin = top; // as far under the buttons at any size
             lp.leftMargin = left;
             lp.rightMargin = right;
             lp.bottomMargin = bottom ? (int) dp(32) : 0;
@@ -1505,7 +1679,7 @@ public class HomeActivity extends Activity {
         showOrder();
     }
 
-    /** Down out of the dock drops into the grid; Up from the first grid row joins the dock (max 4). */
+    /** Down out of the dock drops into the grid; Up from the first grid row joins the dock (as many as it holds). */
     private void moveVertically(int d) {
         if (zone == DOCK && d > 0) {
             AppInfo app = dockApps.remove(dockIdx);
@@ -1514,15 +1688,15 @@ public class HomeActivity extends Activity {
             gridIdx = to;
             dockIdx = clamp(dockIdx, 0, dockApps.size() - 1);
             zone = GRID;
-        } else if (zone == GRID && d < 0 && gridIdx < COLUMNS) {
+        } else if (zone == GRID && d < 0 && gridIdx < columns) {
             AppInfo app = gridApps.remove(gridIdx);
-            int to = Math.min(gridIdx % COLUMNS, dockApps.size());
-            if (dockApps.size() >= 4) gridApps.add(gridIdx, dockApps.remove(to)); // full dock: swap places
+            int to = Math.min(gridIdx % columns, dockApps.size());
+            if (dockApps.size() >= columns) gridApps.add(gridIdx, dockApps.remove(to)); // full dock: swap places
             dockApps.add(to, app);
             dockIdx = to;
             zone = DOCK;
         } else if (zone == GRID) {
-            int to = gridIdx + d * COLUMNS;
+            int to = gridIdx + d * columns;
             if (to < 0 || to >= gridApps.size()) return;
             gridApps.add(to, gridApps.remove(gridIdx));
             gridIdx = to;
@@ -2179,6 +2353,28 @@ public class HomeActivity extends Activity {
                 else checkForUpdate(true);
                 break;
             }
+            case "ghFollow": case "ghAsset": case "ghChannel": case "ghUnfollow": {
+                // GitHub apps: only this process writes github.json; the phone page reads it back
+                String pkg = intent.getStringExtra("pkg"), value = intent.getStringExtra("value");
+                if (pkg == null) break;
+                Context app = getApplicationContext();
+                GitHubApps.net.execute(() -> {
+                    if (what.equals("ghFollow") && value != null) GitHubApps.follow(app, pkg, value);
+                    else if (what.equals("ghAsset") && value != null) GitHubApps.chooseAsset(app, pkg, value);
+                    else if (what.equals("ghChannel") && value != null) GitHubApps.chooseChannel(app, pkg, value.equals("beta"));
+                    else if (what.equals("ghUnfollow")) GitHubApps.unfollow(app, pkg);
+                    main.post(this::showUpdateDot);
+                });
+                break;
+            }
+            case "ghCheck":
+                checkGitHub();
+                break;
+            case "ghInstall": {
+                String pkg = intent.getStringExtra("pkg");
+                for (GitHubApps.Sub s : GitHubApps.updates(this)) if (s.pkg.equals(pkg)) installGitHub(s);
+                break;
+            }
             case "adbSetup":
                 adbShell.setUp();
                 break;
@@ -2211,11 +2407,17 @@ public class HomeActivity extends Activity {
     private android.os.HandlerThread frameThread;
     private android.view.Window.OnFrameMetricsAvailableListener frameListener;
     private int framesSeen, framesLate;
+    /** When a remote button was last pressed (uptime ms): only frames soon after one are measured. */
+    private volatile long lastKeyAt;
+    /** Frames up to this long after a button press count: the focus moving, a menu opening, the page sliding. */
+    private static final long MEASURE_AFTER_KEY_MS = 2000;
 
     /**
-     * Counts frames drawn late (over 1.5 refresh intervals). Every WINDOW_FRAMES drawn frames the share
-     * that were late goes to DeviceTier, which lowers the tier after steady trouble and suggests a
-     * higher one after a long smooth run. Only drawn frames count: an idle home screen measures nothing.
+     * Counts frames drawn late (over 1.5 refresh intervals; from Android 12 also a GPU time over one
+     * interval). Only frames drawn while the TV is in use count, up to 2 seconds after a button press:
+     * a video background alone keeps drawing frames that say little about how the home screen feels.
+     * Every WINDOW_FRAMES such frames the share that were late goes to DeviceTier, which lowers the
+     * tier after steady trouble and suggests a higher one after a long smooth run.
      */
     private void startFrameMetrics() {
         float hz = getWindowManager().getDefaultDisplay().getRefreshRate();
@@ -2227,8 +2429,11 @@ public class HomeActivity extends Activity {
         Context app = getApplicationContext();
         frameListener = (window, metrics, dropped) -> {
             if (android.os.Build.VERSION.SDK_INT >= 26 && metrics.getMetric(android.view.FrameMetrics.FIRST_DRAW_FRAME) == 1) return;
+            if (android.os.SystemClock.uptimeMillis() - lastKeyAt > MEASURE_AFTER_KEY_MS) return; // idle: not counted
             framesSeen++;
-            if (metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION) > late) framesLate++;
+            boolean gpuLate = android.os.Build.VERSION.SDK_INT >= 31
+                    && metrics.getMetric(android.view.FrameMetrics.GPU_DURATION) > interval;
+            if (gpuLate || metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION) > late) framesLate++;
             if (framesSeen < DeviceTier.WINDOW_FRAMES) return;
             float ratio = framesLate / (float) framesSeen;
             framesSeen = 0;
@@ -2236,7 +2441,17 @@ public class HomeActivity extends Activity {
             try {
                 DeviceTier.Measured m = DeviceTier.Measured.load(files);
                 String before = m.tier;
-                if (DeviceTier.recordWindow(m, DeviceTier.read(app), Advanced.load(files), ratio)) m.save(files);
+                DeviceTier.Specs specs = DeviceTier.read(app);
+                Advanced adv = Advanced.load(files);
+                String measuredAt = DeviceTier.effective(adv, specs, m);
+                boolean changed = DeviceTier.recordWindow(m, specs, adv, ratio);
+                int percent = Math.round(ratio * 100);
+                if (m.lastLate != percent || !measuredAt.equals(m.lateTier)) {
+                    m.lastLate = percent; // the phone page warns if a level picked by hand is struggling
+                    m.lateTier = measuredAt;
+                    changed = true;
+                }
+                if (changed) m.save(files);
                 if (m.tier != null && !m.tier.equals(before)) main.post(() -> {
                     look.apply(false); // a lower tier may turn live frost off
                     showTierNotice();
@@ -2300,7 +2515,7 @@ public class HomeActivity extends Activity {
         root.requestLayout();
     }
 
-    private int rowHeight() { return Math.round(dp(144)); }
+    private int rowHeight() { return Tiles.cellHeight(getResources().getDisplayMetrics().density, cellScale); }
 
     /**
      * How far the grid is really scrolled, read from a laid-out tile (every row is rowHeight tall).
@@ -2315,13 +2530,13 @@ public class HomeActivity extends Activity {
             View child = lm.getChildAt(i);
             int pos = child == null ? RecyclerView.NO_POSITION : lm.getPosition(child);
             if (pos == RecyclerView.NO_POSITION) continue;
-            return (pos / COLUMNS) * rowHeight() - (lm.getDecoratedTop(child) - grid.getPaddingTop());
+            return (pos / columns) * rowHeight() - (lm.getDecoratedTop(child) - grid.getPaddingTop());
         }
         return 0; // nothing laid out: the grid is at the top
     }
 
     private int maxGridScroll() {
-        int rows = (gridApps.size() + COLUMNS - 1) / COLUMNS;
+        int rows = (gridApps.size() + columns - 1) / columns;
         return Math.max(0, rows * rowHeight() + grid.getPaddingBottom() - grid.getHeight());
     }
 

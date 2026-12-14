@@ -178,6 +178,11 @@ final class Updater {
         }
     }
 
+    /** A version as people see it: a last ".0" left off ("3.2.0" → "3.2", "4.0.0" → "4.0"; "3.2.1" stays). */
+    static String shown(String version) {
+        return version != null && version.matches("\\d+\\.\\d+\\.0") ? version.substring(0, version.length() - 2) : version;
+    }
+
     /** -1, 0 or 1 as version a is older, the same or newer than b ("1.10.0" > "1.9.2"). */
     static int compare(String a, String b) {
         String[] x = a.split("\\."), y = b.split("\\.");

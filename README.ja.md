@@ -13,7 +13,9 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
 
 <br>
 
-<img src="docs/home.jpg" alt="Glass Pro Launcher のホーム画面" width="900">
+<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="Glass Pro Launcher 4.0 の 1 分紹介を再生" width="900"></a>
+
+<sub>▶ <a href="docs/intro.mp4">1 分紹介を見る</a> (59 秒)</sub>
 
 </div>
 
@@ -21,118 +23,74 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
 
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <h3>✨ Apple TV 風のすっきりデザイン</h3>
-      ガラス風の大きなタイル、Dock と時計だけ。おすすめ枠も広告もありません。下へスクロールすると、すべてのアプリが整然と並びます。
+    <td colspan="2" valign="top">
+      <h3>🎬 自分の動画を背景に</h3>
+      スマホから写真や短い動画（最大 4K）を送ると、ホーム画面の背景になります。動画はまずテレビで試し再生し、なめらかに再生できるものだけを使います。リモコンを置いてしばらくすると Dock が消え、時計と動画だけが残ります。ボタンを押せば戻ります。
+      <br><br>
+      <img src="docs/live-background.gif" alt="動画が背景：Dock とボタンが消えて時計だけになる" width="640">
     </td>
-    <td width="50%" valign="top"><img src="docs/all-apps.jpg" alt="すべてのアプリ"></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🪟 本物のガラス</h3>
+      <b>すりガラス</b>は後ろの動画をリアルタイムでぼかします（Android 12 以降は GPU で処理）。<b>クリアガラス</b>は背景が透けて見えます。Dock と時計は小さくでき、Dock には 4、5、6 個のアプリを置けます。
+    </td>
+    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="動画背景の上のクリアガラスと小さめの Dock"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>💻 パソコンも adb も不要</h3>
-      Glass Pro Launcher はテレビ上で自分で権限を設定します。<b>常に許可</b>に一度チェックを入れるだけで完了。
-      <b>設定 › ADB Shell</b> に緑の点が付き、テレビ上で adb コマンドも実行できます。
+      <h3>✨ Apple TV のようにすっきり</h3>
+      大きなガラスのタイル、静かな Dock と時計。広告もおすすめ枠もありません。下を押すと、すべてのアプリが整然と並びます。
+    </td>
+    <td valign="top"><img src="docs/all-apps.jpg" alt="Dock の下にすべてのアプリ"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🎨 自分好みに</h3>
+      アプリでメニューを押すと、<b>移動</b>、<b>非表示</b>、<b>名前の変更</b>、自分の<b>アイコン</b>への変更ができます。たまにしか使わないアプリは 🔗 ボタンの<b>ショートカット</b>へ。
+    </td>
+    <td valign="top"><img src="docs/app-menu.jpg" alt="アプリのメニュー：アプリ情報、移動、非表示、その他"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>📱 スマホで設定</h3>
+      テレビの <b>QR</b> ボタンをスマホで読み取ると：
+      <ul>
+        <li>背景、ガラス、Dock、アイコンを変更</li>
+        <li><b>Push APK</b> でアプリをテレビに送る</li>
+        <li><b>GitHub サブスクリプション</b>で GitHub のアプリを最新に保つ</li>
+        <li>設定をバックアップして別のテレビで復元</li>
+      </ul>
+      すべて家のネットワーク内で完結します。
+    </td>
+    <td valign="top"><img src="docs/phone-settings.jpg" alt="スマホ設定ページの表示タブ：ガラスの種類、Dock のサイズ" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>💻 パソコン不要</h3>
+      Glass Pro Launcher はテレビ上で自分で権限を設定します。<b>常に許可</b>に一度チェックすれば、<b>設定 › ADB Shell</b> が緑 🟢 になり、テレビで直接 adb コマンドを実行できます。
       <br><br>
-      🟢 <b>緑:</b> すべて設定済み（ホームボタン、再生中の表示、設定の権限）。<br>
-      🔴 <b>赤:</b> 権限が足りません（再インストール後など）。<b>ADB Shell › 権限をもう一度設定</b> を開いてください。<br>
-      <sub>点の色は「設定」を開くたびに確認されます。</sub>
-      <br><br>
-      <sub>設定中だけ VPN を一時的にオンにします（テレビ自身の adb に接続するためだけで、データはテレビの外に出ません）。終わるとすぐにオフになります。</sub>
+      <sub>設定中だけ VPN を使い、テレビ自身の adb に接続します。データはテレビの外に出ません。うまくいかない場合は<a href="README.md#get-it">パソコンから権限を設定</a>してください。</sub>
     </td>
     <td valign="top"><img src="docs/settings.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🎵 再生中の曲</h3>
-      再生中の曲とアルバムアートを上部バーに表示。OK でそのアプリを開き、Menu で再生・一時停止。何も再生していないときは表示されません。
+      <h3>🎏 鯉の池のスクリーンセーバー</h3>
+      池はあなたの地域の本当の空に合わせて変わります：晴れ、夕暮れ、霧、雨、夜。
     </td>
-    <td valign="top"><img src="docs/now-playing.jpg" alt="再生中の曲"></td>
+    <td valign="top"><img src="docs/pond.jpg" alt="夜の鯉の池のスクリーンセーバー"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>📶 ネットワークと Bluetooth の状態</h3>
-      Wi-Fi または Bluetooth ボタンに 0.5 秒フォーカスを置くと表示されます。Wi-Fi はネットワーク名・周波数帯・Wi-Fi 規格・電波（例：<i>5 GHz | Wi-Fi 6 | 電波 80%</i>）、有線 LAN やオフラインも表示します。Bluetooth はペアリング済みのデバイスを一覧表示：🟢 接続中、🔴 未接続。フォーカスを外すと消え、OK はこれまでどおりテレビの設定を開きます。
-    </td>
-    <td valign="top"><img src="docs/status.jpg" alt="上部バーのボタンの下に表示される有線 LAN と Bluetooth の状態"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🙈 どのアプリも非表示に</h3>
-      使わないプリインストールアプリは、Menu（または OK 長押し）で <b>非表示</b> に。「設定 › 非表示のアプリ」から戻せます。
-    </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="アプリのメニュー"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>↔️ 好きな並び順に</h3>
-      <b>移動</b> で、アプリを Dock やその下の好きな位置に動かせます。
-    </td>
-    <td valign="top"><img src="docs/move.jpg" alt="アプリの移動"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🎨 名前とアイコンを自由に</h3>
-      どのアプリも <b>名前を変更</b> でき、「ダウンロード」フォルダの画像をアイコンにできます。
-    </td>
-    <td valign="top"><img src="docs/customize.jpg" alt="名前の変更とアイコンの変更"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🔗 ショートカット</h3>
-      ホーム画面には置きたくないけれど、たまに使うアプリは <b>ショートカット</b> に追加して非表示に。上部バーの 🔗 ボタンから開けます。
-    </td>
-    <td valign="top"><img src="docs/shortcuts.jpg" alt="ショートカットのメニュー"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🌏 11 言語対応</h3>
-      日本語を含む 11 言語。テレビ本体の言語に関係なく、「設定 › 言語」で選べます。
+      <h3>🌏 11 言語</h3>
+      English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский。テレビの言語設定に関係なく選べます。
     </td>
     <td valign="top"><img src="docs/language.jpg" alt="言語メニュー"></td>
   </tr>
-  <tr>
-    <td valign="top">
-      <h3>🎏 鯉の池スクリーンセーバー</h3>
-      お住まいの地域の実際の空模様に合わせて変化します：日中、夕焼け、霧、雨、夜。開始までの時間は「設定 › スクリーンセーバー」で選べます。
-    </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="夜の鯉の池"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🎬 自分の写真や動画を背景に</h3>
-      スマホで写真や短い動画を選ぶと、ホーム画面の背景になります。動画はまずテレビで試しに再生し、滑らかに再生できるものだけを使います。
-      <b>操作がないときにフェードアウト</b> をオンにすると、ボタンを 10 秒押さないと Dock と上部バーのボタンが消え、時計だけが残ります。次に押すと元に戻るだけです。
-      <br><br>
-      <img src="docs/live-background.gif" alt="猫の動画が背景：Dock とボタンが消えて時計だけになり、また戻る" width="640">
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🪟 クリアガラスと小さな Dock</h3>
-      ガラスは 3 種類：<b>ベーシック</b>、<b>すりガラス</b>（パネルの後ろをぼかす）、<b>クリア</b>（ほとんど見えないパネル。文字と選択枠に柔らかい影が付き、読みやすいまま）。動画の背景では、ハイエンドのテレビと Android 12 以降のミドルクラスのテレビで、すりガラスが動画に合わせてリアルタイムに変わります（ぼかしは GPU が担当）。
-      Dock は 60% から 100% まで設定でき、背景をより多く見せられます。アプリ一覧では元の大きさに戻ります。
-    </td>
-    <td valign="top"><img src="docs/clear-glass.jpg" alt="動画の背景の上のクリアガラスと小さな Dock"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📱 スマホから詳細設定</h3>
-      上のバーの <b>QR</b> ボタンで OK を押してスキャンすると、スマホに設定ページが開きます（同じネットワーク内だけで、データは家の外に出ません）。
-      アプリ名の変更、アイコンの切り抜き、写真や短い動画の背景、すりガラスやクリアガラス、Dock の光、Dock の縮小や操作がないときのフェードアウト、設定のファイルへのバックアップと別のテレビでの復元ができます。「その他」タブには、スクリーンセーバー（テレビでプレビュー可）、アップデート、スマホでコマンドを入力して結果を読める ADB Shell、GitHub へのリンクもあります。
-      タップするとテレビがすぐ変わります。Glass Pro Launcher はテレビの描画の滑らかさを測り、重い効果は余裕のあるテレビだけで使います。
-      万一ある変更でクラッシュしたら、一度だけ基本の見た目のセーフモードで起動します。
-    </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="スマホの設定ページの「表示」タブ：ガラスの種類、Dock のサイズのスライダー、操作がないときのフェードアウト" width="400"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🪶 オープンソースで軽量</h3>
-      わずか約 <b>1.5 MB</b>。トラッキングも広告もなく、ソースコードはすべて公開しています。
-    </td>
-  </tr>
 </table>
 
-**ほかにも:** 🏠 ホームボタンでいつでも Glass Pro Launcher に戻る · ⬆️ GitHub から自動アップデート
+**ほかにも:** 🎵 上部に再生中の曲 · 📶 Wi-Fi、有線 LAN、Bluetooth の状態をひと目で · 🏠 ホームボタンでいつでも Glass Pro Launcher に戻る · ⬆️ GitHub から自動アップデート · 🛡️ 設定で問題が起きても安全な表示で起動 · 🪶 約 1.5 MB、オープンソース、トラッキングなし、広告なし
 
 ## インストール
 
@@ -163,6 +121,8 @@ Glass Pro Launcher は次のオープンソースプロジェクトをもとに�
 [Stickman](https://github.com/MohamedNofal/stickman)（パソコン不要の adb）。
 
 Kenneth と Anthropic の **[Claude Code](https://claude.com/claude-code)** で作りました。
+
+<sub>☕ Glass Pro Launcher が役に立ったら、<a href="https://buymeacoffee.com/kennethlo1w">コーヒーをおごって</a>いただけるとうれしいです。</sub>
 
 <div align="center">
 <br>

@@ -103,11 +103,11 @@
     <string name="notice_adb_failed">"実行できませんでした：%s"</string>
     <!-- Updates (Settings › Updates) -->
     <string name="menu_update_to">"Glass Pro Launcher %s にアップデート"</string>
-    <string name="menu_update_to_detail">"インストール · テレビで確認します"</string>
+    <string name="menu_update_to_detail">"インストール"</string>
     <string name="menu_updates">"アップデート  ›"</string>
     <string name="updates_daily_detail">"毎日新しいバージョンを確認"</string>
     <string name="updates_off_detail">"オフ · 指示したときだけ確認"</string>
-    <string name="updates_caption">"アップデート · Glass Pro Launcher %s"</string>
+    <string name="updates_caption">"• Glass Pro Launcher %s"</string>
     <string name="updates_daily">"毎日確認"</string>
     <string name="updates_off">"オフ"</string>
     <string name="updates_check_now">"今すぐ確認"</string>
@@ -139,4 +139,18 @@
     <string name="notice_safe_mode">"✓  クラッシュが続いたため背景を元に戻しました"</string>
     <string name="notice_tier_lowered">"動作を保つためエフェクトを下げました"</string>
     <string name="notice_web_guessing">"キーの誤りが多すぎるためスマホページを閉じました"</string>
+    <string name="gh_update_to">"%1$s を %2$s にアップデート"</string>
+    <string name="gh_update_detail">"GitHub から · %s"</string>
+    <plurals name="gh_caption">
+        <item quantity="other">"• GitHub 購読：%d 個のアプリ"</item>
+    </plurals>
+    <string name="notice_gh_available">"%1$s %2$s が利用可能 · 設定"</string>
+    <string name="notice_gh_downloading">"%1$s %2$s をダウンロード中…"</string>
+    <string name="notice_gh_downloading_percent">"%1$s %2$s をダウンロード中 · %3$d%%"</string>
+    <string name="notice_gh_installed">"✓  %1$s を %2$s にアップデートしました"</string>
+    <string name="gh_failed_cancelled">"%s：アップデートをキャンセルしました"</string>
+    <string name="gh_failed_key">"%s：このリリースは別の署名のため、インストール済みのアプリを置き換えられません"</string>
+    <string name="gh_failed_older">"%s：テレビには既にこのバージョンかそれ以降があります"</string>
+    <string name="gh_failed_space">"%s：アップデートに必要な空き容量がありません"</string>
+    <string name="gh_failed">"%s：アップデートをインストールできませんでした"</string>
 </resources>

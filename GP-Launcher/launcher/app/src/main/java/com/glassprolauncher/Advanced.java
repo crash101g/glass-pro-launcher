@@ -19,7 +19,14 @@ final class Advanced {
     static final String GLASS_BASIC = "basic", GLASS_FROST = "frost", GLASS_CLEAR = "clear";
     /** Dock size in percent: 60 to 100 in steps of 5. The old "compact" choice was 75. */
     static final int DOCK_MIN = 60, DOCK_MAX = 100, DOCK_STEP = 5, DOCK_OLD_COMPACT = 75;
+    /** Clock and date size in percent: 60 to 100 in steps of 5 (the same steps as the dock). */
+    static final int CLOCK_MIN = 60, CLOCK_MAX = 100;
+    /** Apps in the dock, and so in each row of the app grid below it: 4 to 6. */
+    static final int DOCK_APPS_MIN = 4, DOCK_APPS_MAX = 6;
     static final String HIDE_OFF = "off", HIDE_IDLE = "idle";
+    /** Seconds without a key press before the idle fade; 10 is the standard. */
+    static final int[] FADE_SECONDS = {5, 10, 20, 30, 60};
+    static final int FADE_DEFAULT = 10;
     static final String GLOW_AUTO = "auto", GLOW_ON = "on", GLOW_OFF = "off";
     static final String QUALITY_NATIVE = "native", QUALITY_SAVER = "saver";
     static final String TIER_AUTO = "auto";
@@ -32,8 +39,16 @@ final class Advanced {
     String tier = TIER_AUTO;
     /** Dock size in percent (100 = full size); smaller shows more of the background. */
     int dockSize = DOCK_MAX;
+    /** Clock and date size in percent (100 = full size); smaller keeps their top-left corner where it is. */
+    int clockSize = CLOCK_MAX;
+    /** Apps in the dock; each row of the app grid has as many, so the columns line up. */
+    int dockApps = DOCK_APPS_MIN;
     /** idle: the dock fades away after a while without a key press (the clock stays); any key brings it back. */
     String dockHide = HIDE_OFF;
+    /** With the idle fade: how many seconds without a key press first. */
+    int fadeSeconds = FADE_DEFAULT;
+    /** With the idle fade: the clock and date fade away too (otherwise they stay). */
+    boolean fadeClock;
     /** When the phone page last changed something (safe mode looks at this). */
     long changedAt;
 
@@ -46,6 +61,10 @@ final class Advanced {
         a.glass = pick(p.getProperty("glass"), a.glass, GLASS_BASIC, GLASS_FROST, GLASS_CLEAR);
         a.dockSize = dockSize(p);
         a.dockHide = pick(p.getProperty("dockHide"), a.dockHide, HIDE_OFF, HIDE_IDLE);
+        a.clockSize = number(p.getProperty("clockSize"), CLOCK_MAX, Advanced::validClockSize);
+        a.dockApps = number(p.getProperty("dockApps"), DOCK_APPS_MIN, Advanced::validDockApps);
+        a.fadeSeconds = number(p.getProperty("fadeSeconds"), FADE_DEFAULT, Advanced::validFadeSeconds);
+        a.fadeClock = "on".equals(trim(p.getProperty("fadeClock")));
         a.glow = pick(p.getProperty("glow"), a.glow, GLOW_AUTO, GLOW_ON, GLOW_OFF);
         a.quality = pick(p.getProperty("quality"), a.quality, QUALITY_NATIVE, QUALITY_SAVER);
         a.tier = pick(p.getProperty("tier"), a.tier, TIER_AUTO, DeviceTier.ENTRY, DeviceTier.MID, DeviceTier.HIGH);
@@ -66,6 +85,10 @@ final class Advanced {
         p.setProperty("tier", tier);
         p.setProperty("dockSize", String.valueOf(dockSize));
         p.setProperty("dockHide", dockHide);
+        p.setProperty("clockSize", String.valueOf(clockSize));
+        p.setProperty("dockApps", String.valueOf(dockApps));
+        p.setProperty("fadeSeconds", String.valueOf(fadeSeconds));
+        p.setProperty("fadeClock", fadeClock ? "on" : "off");
         p.setProperty("changedAt", String.valueOf(changedAt));
         return p;
     }
@@ -94,6 +117,30 @@ final class Advanced {
     /** Whether a percent is one the phone page offers (60, 65 ... 100). */
     static boolean validDockSize(int percent) {
         return percent >= DOCK_MIN && percent <= DOCK_MAX && percent % DOCK_STEP == 0;
+    }
+
+    /** Whether a percent is one the phone page offers for the clock (60, 65 ... 100). */
+    static boolean validClockSize(int percent) {
+        return percent >= CLOCK_MIN && percent <= CLOCK_MAX && percent % DOCK_STEP == 0;
+    }
+
+    static boolean validFadeSeconds(int n) {
+        for (int s : FADE_SECONDS) if (s == n) return true;
+        return false;
+    }
+
+    static boolean validDockApps(int n) {
+        return n >= DOCK_APPS_MIN && n <= DOCK_APPS_MAX;
+    }
+
+    private static int number(String v, int fallback, java.util.function.IntPredicate valid) {
+        if (v == null) return fallback;
+        try {
+            int n = Integer.parseInt(v.trim());
+            return valid.test(n) ? n : fallback;
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     /** dockSize, or the older dock=compact/normal (from 2.2.0 test builds); anything else is full size. */

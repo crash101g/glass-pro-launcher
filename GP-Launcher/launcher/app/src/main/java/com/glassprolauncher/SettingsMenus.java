@@ -34,6 +34,8 @@ final class SettingsMenus {
         void checkForUpdate(boolean asked);
         /** Downloads and installs a newer Glass (the TV asks to confirm). */
         void installUpdate(Updater.Release update);
+        /** Downloads and installs a newer release of an app followed on GitHub (the TV asks to confirm). */
+        void installGitHub(GitHubApps.Sub app);
         /** Update checks were switched on or off: the Settings button's update dot may change. */
         void updateDotChanged();
     }
@@ -63,11 +65,17 @@ final class SettingsMenus {
         int minutes = HomeButtonService.screensaverMinutes(activity);
         List<MenuItem> items = new ArrayList<>();
         Updater.Release update = Updater.available(activity);
-        if (update != null) { // on top while a newer Glass is waiting
-            items.add(new MenuItem(activity.getString(R.string.menu_update_to, update.version),
+        if (update != null) { // always first while a newer Glass is waiting
+            items.add(new MenuItem(activity.getString(R.string.menu_update_to, Updater.shown(update.version)),
                     activity.getString(R.string.menu_update_to_detail), () -> host.installUpdate(update)));
-            items.add(MenuItem.divider());
         }
+        List<GitHubApps.Sub> apps = GitHubApps.updates(activity);
+        for (GitHubApps.Sub app : apps) { // then apps followed on GitHub (phone page › More)
+            items.add(new MenuItem(activity.getString(R.string.gh_update_to, GitHubApps.label(activity, app.pkg),
+                    app.version != null ? app.version : app.tag),
+                    activity.getString(R.string.gh_update_detail, app.repo), () -> host.installGitHub(app)));
+        }
+        if (update != null || !apps.isEmpty()) items.add(MenuItem.divider()); // one line under all the updates
         items.add(new MenuItem(activity.getString(R.string.menu_system_settings), this::openSystemSettings));
         int adbRow = items.size();
         items.add(new MenuItem(statusDot(activity.getString(R.string.menu_adb, "●"), AdbShell.isSetUp(activity)),
@@ -235,13 +243,17 @@ final class SettingsMenus {
     private void openUpdates() {
         boolean on = Updater.enabled(activity);
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItem.caption(activity.getString(R.string.updates_caption, Updater.currentVersion(activity))));
+        items.add(MenuItem.caption(activity.getString(R.string.menu_updates).replace("›", "").trim()));
+        items.add(MenuItem.caption(activity.getString(R.string.updates_caption, Updater.shown(Updater.currentVersion(activity)))));
+        int followed = GitHubApps.load(activity).size();
+        if (followed > 0) items.add(MenuItem.caption(activity.getResources().getQuantityString(R.plurals.gh_caption, followed, followed)));
         items.add(MenuItem.divider());
+        int daily = items.size();
         items.add(MenuItem.option(activity.getString(R.string.updates_daily), on, () -> setUpdateChecks(true)));
         items.add(MenuItem.option(activity.getString(R.string.updates_off), !on, () -> setUpdateChecks(false)));
         items.add(MenuItem.divider());
         items.add(new MenuItem(activity.getString(R.string.updates_check_now), () -> host.checkForUpdate(true)));
-        host.showSettingsMenu(items, () -> open("updates"), on ? 2 : 3);
+        host.showSettingsMenu(items, () -> open("updates"), on ? daily : daily + 1);
     }
 
     private void setUpdateChecks(boolean on) {

@@ -86,6 +86,7 @@ final class WebApi implements HttpServer.Handler {
             case "/api/wallpaper": return limits.pictureMax;
             case "/api/video": return limits.videoMax;
             case "/api/import": return Limits.IMPORT_MAX;
+            case "/api/apk": return Limits.APK_MAX;
             default: return JSON_MAX;
         }
     }
@@ -137,6 +138,16 @@ final class WebApi implements HttpServer.Handler {
             case "/api/adb/run": return post ? adbRun(json(r)) : notAllowed();
             case "/api/adb/result": return get ? adbResult(r.query.get("id")) : notAllowed();
             case "/api/import": return post ? importBackup(r) : notAllowed();
+            case "/api/apk": return post ? pushApk(r) : notAllowed();
+            case "/api/apk/status": return get ? apkStatus(r.query.get("id")) : notAllowed();
+            case "/api/apk/cancel": return post ? apkCancel(json(r)) : notAllowed();
+            case "/api/github": return get ? github() : notAllowed();
+            case "/api/github/follow": return post ? githubFollow(json(r)) : notAllowed();
+            case "/api/github/asset": return post ? githubDo("ghAsset", json(r), "asset") : notAllowed();
+            case "/api/github/channel": return post ? githubChannel(json(r)) : notAllowed();
+            case "/api/github/unfollow": return post ? githubDo("ghUnfollow", json(r), null) : notAllowed();
+            case "/api/github/check": return post ? onTv("ghCheck") : notAllowed();
+            case "/api/github/install": return post ? githubInstall(json(r)) : notAllowed();
             default: return error(404, "unknown");
         }
     }
@@ -168,7 +179,7 @@ final class WebApi implements HttpServer.Handler {
     private Response state() throws JSONException {
         JSONObject o = new JSONObject();
         o.put("lang", language());
-        o.put("version", Updater.currentVersion(context));
+        o.put("version", Updater.shown(Updater.currentVersion(context)));
         Advanced adv = Advanced.load(files);
         DeviceTier.Measured measured = DeviceTier.Measured.load(files);
         String tier = DeviceTier.effective(adv, specs, measured);
@@ -177,6 +188,7 @@ final class WebApi implements HttpServer.Handler {
         device.put("specTier", DeviceTier.classify(specs));
         device.put("measuredTier", measured.tier == null ? JSONObject.NULL : measured.tier);
         device.put("suggestion", measured.suggestion == null ? JSONObject.NULL : measured.suggestion);
+        device.put("lastLate", tier.equals(measured.lateTier) ? measured.lastLate : -1);
         device.put("sdk", specs.sdk);
         device.put("ramMb", specs.ramMb);
         device.put("uiWidth", specs.uiWidth);
@@ -196,6 +208,7 @@ final class WebApi implements HttpServer.Handler {
         limits.put("hevc", l.hevc);
         limits.put("iconMax", Limits.ICON_MAX);
         limits.put("importMax", Limits.IMPORT_MAX);
+        limits.put("apkMax", Limits.APK_MAX);
         limits.put("nameMax", Limits.MAX_NAME_LENGTH);
         o.put("limits", limits);
         JSONObject settings = new JSONObject();
@@ -205,6 +218,10 @@ final class WebApi implements HttpServer.Handler {
         settings.put("tier", adv.tier);
         settings.put("dockSize", adv.dockSize);
         settings.put("dockHide", adv.dockHide);
+        settings.put("clockSize", adv.clockSize);
+        settings.put("fadeSeconds", adv.fadeSeconds);
+        settings.put("fadeClock", adv.fadeClock);
+        settings.put("dockApps", adv.dockApps);
         settings.put("qualityChoice", specs.uiHeight >= 1440);
         o.put("settings", settings);
         File still = Background.still(files);
@@ -224,7 +241,7 @@ final class WebApi implements HttpServer.Handler {
         updates.put("daily", home.getBoolean("updateChecks", true));
         String newer = home.getString("updateVersion", null);
         boolean isNewer = newer != null && Updater.compare(newer, Updater.currentVersion(context)) > 0;
-        updates.put("available", isNewer ? newer : JSONObject.NULL);
+        updates.put("available", isNewer ? Updater.shown(newer) : JSONObject.NULL);
         updates.put("notes", isNewer ? home.getString("updateNotes", "") : "");
         updates.put("checkedAt", home.getLong("updateCheckedAt", 0));
         updates.put("triedAt", home.getLong("updateTriedAt", 0));
@@ -250,8 +267,7 @@ final class WebApi implements HttpServer.Handler {
     }
 
     private Limits limits() {
-        String tier = DeviceTier.effective(Advanced.load(files), specs, DeviceTier.Measured.load(files));
-        return Limits.forTier(tier, specs.hevc4k);
+        return Limits.forDevice(specs.hevc4k);
     }
 
     /** The home screen's tiles plus the hidden ones, names and icons as the user set them. Cached briefly. */
@@ -477,12 +493,16 @@ final class WebApi implements HttpServer.Handler {
         synchronized (writeLock) {
             Advanced a = Advanced.load(files);
             Properties p = a.toProperties();
-            for (String key : new String[] {"glass", "glow", "quality", "tier", "dockSize", "dockHide"}) {
+            for (String key : new String[] {"glass", "glow", "quality", "tier", "dockSize", "dockHide", "clockSize", "dockApps", "fadeSeconds", "fadeClock"}) {
                 if (body.has(key)) p.setProperty(key, body.optString(key, ""));
             }
             Advanced updated = Advanced.fromProperties(p); // unknown values fall back to defaults
             if (body.has("tier") && !body.optString("tier", "").equals(updated.tier)) return error(422, "tier");
             if (body.has("dockSize") && !body.optString("dockSize", "").equals(String.valueOf(updated.dockSize))) return error(422, "dockSize");
+            if (body.has("clockSize") && !body.optString("clockSize", "").equals(String.valueOf(updated.clockSize))) return error(422, "clockSize");
+            if (body.has("fadeSeconds") && !body.optString("fadeSeconds", "").equals(String.valueOf(updated.fadeSeconds))) return error(422, "fadeSeconds");
+            if (body.has("fadeClock") && !body.optString("fadeClock", "").equals(updated.fadeClock ? "on" : "off")) return error(422, "fadeClock");
+            if (body.has("dockApps") && !body.optString("dockApps", "").equals(String.valueOf(updated.dockApps))) return error(422, "dockApps");
             updated.changedAt = System.currentTimeMillis();
             try {
                 updated.save(files);
@@ -567,6 +587,127 @@ final class WebApi implements HttpServer.Handler {
         } catch (JSONException ignored) { // the old command's file, or half written: asked again in a moment
         }
         return ok(o);
+    }
+
+    // ---------------------------------------------------------------- More tab: Push APK
+
+    /**
+     * The upload streams straight into an install session (ApkPush): no file is made. ?kind=bundle
+     * for a .apks / .xapk. Answers with the id the phone asks about while the TV shows its install screen.
+     */
+    private Response pushApk(Request r) throws JSONException {
+        if (r.contentLength <= 0) return error(422, "apk");
+        // staged, then unpacked by Android: room for twice the upload, plus the usual margin
+        if (!Limits.roomFor(r.contentLength * 2, freeSpace())) return error(507, "space");
+        boolean bundle = "bundle".equals(r.query.get("kind"));
+        try {
+            String id = ApkPush.push(context, r.body, r.contentLength, bundle);
+            return ok(new JSONObject().put("id", id));
+        } catch (ApkPush.Refused e) {
+            switch (e.code) {
+                case "busy": return error(409, "busy");
+                case "apk": return error(422, "apk");
+                case "space": return error(507, "space");
+                default: return error(500, "failed");
+            }
+        }
+    }
+
+    /** state: upload, waiting, confirm (the TV is asking), installed, failed or gone. Asked every second. */
+    private Response apkStatus(String id) throws JSONException {
+        ApkPush.Status s = ApkPush.status(id);
+        JSONObject o = new JSONObject().put("state", s.state);
+        if (s.reason != null) o.put("reason", s.reason);
+        if (s.label != null) o.put("label", s.label);
+        if (s.version != null) o.put("version", s.version);
+        return ok(o);
+    }
+
+    /** The phone page closing (or Cancel): the install is given up and nothing is left on the TV. */
+    private Response apkCancel(JSONObject body) {
+        ApkPush.cancel(context, body.optString("id", null));
+        return ok(new JSONObject());
+    }
+
+    // ---------------------------------------------------------------- More tab: GitHub apps
+
+    /**
+     * The followed apps (github.json, written by the home screen) with what is installed, and the
+     * apps that could be followed: installed by the user, by name.
+     */
+    private Response github() throws JSONException {
+        JSONObject o = new JSONObject();
+        JSONArray subs = new JSONArray();
+        Set<String> followed = new HashSet<>();
+        for (GitHubApps.Sub s : GitHubApps.load(context)) {
+            followed.add(s.pkg);
+            String installed = GitHubApps.installedVersion(context, s.pkg);
+            JSONObject j = new JSONObject().put("pkg", s.pkg).put("label", GitHubApps.label(context, s.pkg))
+                    .put("repo", s.repo).put("state", s.state).put("verified", s.verified)
+                    .put("installed", installed == null ? JSONObject.NULL : installed)
+                    .put("update", GitHubApps.hasUpdate(context, s))
+                    .put("assets", new JSONArray(s.assets)).put("chosen", s.pattern != null)
+                    .put("beta", s.betaNow).put("channelChosen", s.beta != null);
+            if (s.tag != null) j.put("tag", s.tag);
+            if (s.version != null) j.put("version", s.version);
+            if (s.assetName != null) j.put("asset", s.assetName);
+            subs.put(j);
+        }
+        o.put("subs", subs);
+        android.content.pm.PackageManager pm = context.getPackageManager();
+        List<JSONObject> apps = new ArrayList<>();
+        for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
+            if ((ai.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) continue;
+            if (ai.packageName.equals(context.getPackageName()) || followed.contains(ai.packageName)) continue;
+            apps.add(new JSONObject().put("pkg", ai.packageName).put("label", String.valueOf(ai.loadLabel(pm))));
+        }
+        apps.sort((a, b) -> a.optString("label").compareToIgnoreCase(b.optString("label")));
+        o.put("apps", new JSONArray(apps));
+        o.put("max", GitHubApps.MAX);
+        o.put("daily", Updater.enabled(context));
+        o.put("triedAt", prefs("home").getLong("ghTriedAt", 0));
+        return ok(o);
+    }
+
+    private Response githubFollow(JSONObject body) throws JSONException {
+        String pkg = body.optString("pkg", ""), repo = GitHubApps.parseRepo(body.optString("repo", ""));
+        if (!PACKAGE.matcher(pkg).matches() || GitHubApps.installedVersion(context, pkg) == null) return error(422, "pkg");
+        if (repo == null) return error(422, "repo");
+        boolean already = false;
+        List<GitHubApps.Sub> list = GitHubApps.load(context);
+        for (GitHubApps.Sub s : list) already |= s.pkg.equals(pkg);
+        if (!already && list.size() >= GitHubApps.MAX) return error(409, "full");
+        return onTv(new Intent(WebService.ACTION_DO).putExtra("do", "ghFollow").putExtra("pkg", pkg).putExtra("value", repo));
+    }
+
+    /** Asks the home screen (the one writer of github.json) to change one followed app. */
+    private Response githubDo(String what, JSONObject body, String valueKey) {
+        String pkg = body.optString("pkg", "");
+        if (!PACKAGE.matcher(pkg).matches()) return error(422, "pkg");
+        Intent i = new Intent(WebService.ACTION_DO).putExtra("do", what).putExtra("pkg", pkg);
+        if (valueKey != null) {
+            String value = body.optString(valueKey, "");
+            if (value.isEmpty() || value.length() > 300) return error(422, valueKey);
+            i.putExtra("value", value);
+        }
+        return onTv(i);
+    }
+
+    /** Stable releases only, or betas (pre-releases) too: "stable" or "beta". */
+    private Response githubChannel(JSONObject body) {
+        String channel = body.optString("channel", "");
+        if (!channel.equals("stable") && !channel.equals("beta")) return error(422, "channel");
+        return githubDo("ghChannel", body, "channel");
+    }
+
+    private Response githubInstall(JSONObject body) {
+        String pkg = body.optString("pkg", "");
+        for (GitHubApps.Sub s : GitHubApps.load(context)) {
+            if (s.pkg.equals(pkg) && GitHubApps.hasUpdate(context, s)) {
+                return onTv(new Intent(WebService.ACTION_DO).putExtra("do", "ghInstall").putExtra("pkg", pkg));
+            }
+        }
+        return error(409, "none");
     }
 
     private Response acceptTier() {

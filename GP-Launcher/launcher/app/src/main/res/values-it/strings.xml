@@ -111,11 +111,11 @@
     <string name="notice_adb_failed">"Non eseguito: %s"</string>
     <!-- Updates (Settings › Updates) -->
     <string name="menu_update_to">"Aggiorna a Glass Pro Launcher %s"</string>
-    <string name="menu_update_to_detail">"Lo installa · la TV ti chiede di confermare"</string>
+    <string name="menu_update_to_detail">"Lo installa"</string>
     <string name="menu_updates">"Aggiornamenti  ›"</string>
     <string name="updates_daily_detail">"Cerca nuove versioni ogni giorno"</string>
     <string name="updates_off_detail">"Disattivato · cerca solo quando lo chiedi"</string>
-    <string name="updates_caption">"Aggiornamenti · Glass Pro Launcher %s"</string>
+    <string name="updates_caption">"• Glass Pro Launcher %s"</string>
     <string name="updates_daily">"Controlla ogni giorno"</string>
     <string name="updates_off">"Disattivato"</string>
     <string name="updates_check_now">"Controlla ora"</string>
@@ -147,4 +147,19 @@
     <string name="notice_safe_mode">"✓  Sfondo ripristinato dopo arresti ripetuti"</string>
     <string name="notice_tier_lowered">"Effetti ridotti per restare fluido"</string>
     <string name="notice_web_guessing">"Pagina del telefono chiusa dopo troppe chiavi errate"</string>
+    <string name="gh_update_to">"Aggiorna %1$s a %2$s"</string>
+    <string name="gh_update_detail">"Da GitHub · %s"</string>
+    <plurals name="gh_caption">
+        <item quantity="one">"• Abbonamenti GitHub: %d applicazione"</item>
+        <item quantity="other">"• Abbonamenti GitHub: %d applicazioni"</item>
+    </plurals>
+    <string name="notice_gh_available">"%1$s %2$s è disponibile · Impostazioni"</string>
+    <string name="notice_gh_downloading">"Download di %1$s %2$s…"</string>
+    <string name="notice_gh_downloading_percent">"Download di %1$s %2$s · %3$d%%"</string>
+    <string name="notice_gh_installed">"✓  %1$s aggiornata a %2$s"</string>
+    <string name="gh_failed_cancelled">"%s: aggiornamento annullato"</string>
+    <string name="gh_failed_key">"%s: questa versione è firmata da altri e non può sostituire l\'app installata"</string>
+    <string name="gh_failed_older">"%s: la TV ha già questa versione o una più recente"</string>
+    <string name="gh_failed_space">"%s: spazio insufficiente per l\'aggiornamento"</string>
+    <string name="gh_failed">"%s: l\'aggiornamento non è stato installato"</string>
 </resources>

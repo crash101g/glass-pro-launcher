@@ -57,6 +57,7 @@ h1 { font-size: 20px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .row .btn { flex: 1 1 auto; }
+[hidden] { display: none !important; } /* a button styled to show must still hide when asked */
 input[type="search"], input[type="text"], select {
   width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line);
   background: rgba(0, 0, 0, 0.28); color: var(--text); font: inherit; font-size: 16px;
@@ -133,3 +134,19 @@ input.mono { font-size: 15px; }
 .about-icon { width: 52px; height: 52px; border-radius: 14px; flex: none; }
 .about-text { min-width: 0; }
 a.btn { text-decoration: none; }
+
+/* GitHub Subscriptions (their own page, from the More tab) */
+.gh-app { padding: 12px 0; border-top: 1px solid var(--line); }
+.gh-app:first-child { border-top: 0; padding-top: 0; }
+.gh-head { display: grid; grid-template-columns: 80px 1fr auto; gap: 12px; align-items: center; width: 100%;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.gh-head .state { font-size: 13px; margin-top: 2px; }
+.gh-head .chev { color: var(--muted); font-size: 22px; transition: transform .2s; }
+.gh-app.open .chev { transform: rotate(90deg); }
+.gh-more { padding: 8px 0 0; }
+.gh-head > div { min-width: 0; }
+.gh-more .meta { color: var(--muted); font-size: 13px; word-break: break-all; }
+.back-link { padding: 0; margin: 0 0 8px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; cursor: pointer; }
+.gh-head img { width: 80px; height: 45px; border-radius: 8px; object-fit: cover; background: #2a2a30; display: block; }
+.gh-head .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gh-app select { margin-top: 2px; font-size: 13px; }

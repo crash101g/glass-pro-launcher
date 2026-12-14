@@ -13,7 +13,9 @@ Sans pubs, sans encombrement, sans ordinateur.
 
 <br>
 
-<img src="docs/home.jpg" alt="L'écran d'accueil de Glass Pro Launcher" width="900">
+<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="Lire la visite guidée de 1 minute de Glass Pro Launcher 4.0" width="900"></a>
+
+<sub>▶ <a href="docs/intro.mp4">Voir la visite guidée de 1 minute</a> (59 s)</sub>
 
 </div>
 
@@ -21,123 +23,74 @@ Sans pubs, sans encombrement, sans ordinateur.
 
 <table>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>🎬 Votre propre vidéo derrière vos applis</h3>
+      Envoyez une photo ou une courte vidéo (jusqu'en 4K) depuis votre téléphone : elle devient le fond d'écran. Chaque vidéo est d'abord testée sur votre TV, et seules celles qui passent sans saccades sont utilisées. Posez la télécommande : le dock s'efface, il ne reste que l'horloge et votre vidéo. Un appui sur un bouton le fait revenir.
+      <br><br>
+      <img src="docs/live-background.gif" alt="Une vidéo en fond : le dock et les boutons s'effacent, l'horloge reste" width="640">
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
-      <h3>✨ Style Apple TV, épuré</h3>
-      De grandes tuiles en verre, un dock et une horloge. Pas de contenus sponsorisés, pas de pubs. Faites défiler vers le bas : toutes vos apps, bien rangées.
+      <h3>🪟 Du vrai verre</h3>
+      Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU sous Android 12 et plus). Le <b>verre clair</b> laisse voir le fond. Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock.
     </td>
-    <td width="50%" valign="top"><img src="docs/all-apps.jpg" alt="Toutes les apps"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="Verre clair et dock réduit sur une vidéo"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>💻 Ni ordinateur, ni adb</h3>
-      Glass Pro Launcher configure lui-même ses autorisations sur la TV. Cochez <b>Toujours autoriser</b> une fois, et c'est fini :
-      <b>Paramètres › ADB Shell</b> affiche un point vert, et vous pouvez lancer des commandes adb directement sur la TV.
+      <h3>✨ Épuré, comme Apple TV</h3>
+      De grandes tuiles en verre, un dock discret et une horloge. Ni pubs, ni contenus sponsorisés. Appuyez vers le bas pour voir toutes vos applis bien rangées.
+    </td>
+    <td valign="top"><img src="docs/all-apps.jpg" alt="Toutes les applis sous le dock"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🎨 À votre goût</h3>
+      Appuyez sur Menu sur une appli pour la <b>déplacer</b>, la <b>masquer</b>, la <b>renommer</b> ou lui donner votre propre <b>icône</b>. Les applis dont vous avez rarement besoin vont dans les <b>Raccourcis</b>, derrière le bouton 🔗.
+    </td>
+    <td valign="top"><img src="docs/app-menu.jpg" alt="Le menu d'une appli : Infos, Déplacer, Masquer, Plus"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>📱 Réglages depuis votre téléphone</h3>
+      Scannez le bouton <b>QR</b> sur la TV. Sur votre téléphone, vous pouvez :
+      <ul>
+        <li>changer le fond, le verre, le dock et les icônes</li>
+        <li>envoyer une appli à la TV avec <b>Push APK</b></li>
+        <li>garder vos applis GitHub à jour avec les <b>Abonnements GitHub</b></li>
+        <li>sauvegarder vos réglages et les restaurer sur une autre TV</li>
+      </ul>
+      Tout reste sur votre réseau domestique.
+    </td>
+    <td valign="top"><img src="docs/phone-settings.jpg" alt="L'onglet Affichage de la page téléphone : style de verre, taille du dock" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>💻 Pas besoin d'ordinateur</h3>
+      Glass Pro Launcher configure lui-même ses autorisations sur la TV. Cochez une fois <b>Toujours autoriser</b> et <b>Réglages › ADB Shell</b> passe au vert 🟢, avec les commandes adb directement sur la TV.
       <br><br>
-      🟢 <b>Vert :</b> tout est prêt (bouton Accueil, lecture en cours, autorisation des paramètres).<br>
-      🔴 <b>Rouge :</b> il manque quelque chose, par exemple après une réinstallation. Ouvrez <b>ADB Shell › Refaire les autorisations</b>.<br>
-      <sub>Le point est vérifié à chaque ouverture des Paramètres.</sub>
-      <br><br>
-      <sub>Pendant la configuration seulement, un VPN s'active (uniquement pour joindre l'adb de la TV elle-même, aucune donnée ne quitte la TV), puis se coupe aussitôt.</sub>
+      <sub>Un VPN n'est activé que pendant la configuration, pour joindre l'adb de la TV elle-même ; rien ne quitte la TV. En cas d'échec, <a href="README.md#get-it">donnez les autorisations depuis un ordinateur</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="Le menu Paramètres avec un point vert à côté d'ADB Shell"></td>
+    <td valign="top"><img src="docs/settings.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🎵 Lecture en cours</h3>
-      Le morceau en cours et sa pochette, dans la barre du haut. OK ouvre l'app, Menu met en lecture ou en pause. Rien en lecture ? Il s'efface.
+      <h3>🎏 Un étang de koïs en économiseur</h3>
+      L'étang suit le vrai ciel de chez vous : soleil, coucher de soleil, brume, pluie et nuit.
     </td>
-    <td valign="top"><img src="docs/now-playing.jpg" alt="Lecture en cours"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📶 Réseau et Bluetooth d'un coup d'œil</h3>
-      Restez une demi-seconde sur le bouton Wi-Fi ou Bluetooth. Le Wi-Fi affiche son nom, sa bande, sa norme et le signal (par ex. <i>5 GHz | Wi-Fi 6 | Signal 80 %</i>) ; Ethernet et hors ligne aussi. Le Bluetooth liste vos appareils associés : 🟢 connecté, 🔴 non. Passez à autre chose et il disparaît ; OK ouvre toujours les réglages de la TV.
-    </td>
-    <td valign="top"><img src="docs/status.jpg" alt="L'état Ethernet et Bluetooth sous les boutons de la barre du haut"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🙈 Masquer n'importe quelle app</h3>
-      Des apps préinstallées que vous n'ouvrez jamais ? Menu (ou appui long sur OK) puis <b>Masquer</b>. Paramètres › Apps masquées les fait revenir.
-    </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="Le menu d'une app"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>↔️ Votre ordre</h3>
-      <b>Déplacer</b> une app dans le dock ou dans la grille, avec les flèches.
-    </td>
-    <td valign="top"><img src="docs/move.jpg" alt="Déplacer une app"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🎨 Vos noms, vos icônes</h3>
-      <b>Renommez</b> n'importe quelle app et donnez-lui votre propre icône, depuis le dossier Téléchargements.
-    </td>
-    <td valign="top"><img src="docs/customize.jpg" alt="Renommer, changer l'icône"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🔗 Raccourcis</h3>
-      Les apps dont vous avez besoin de temps en temps, sans les vouloir sur l'accueil : ajoutez-les aux <b>raccourcis</b>, masquez leur tuile, et retrouvez-les derrière le bouton 🔗 de la barre du haut.
-    </td>
-    <td valign="top"><img src="docs/shortcuts.jpg" alt="Le menu Raccourcis"></td>
+    <td valign="top"><img src="docs/pond.jpg" alt="L'étang de koïs la nuit"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 Onze langues</h3>
-      Dont le français, à choisir dans Paramètres › Langue, quelle que soit la langue de la TV.
+      English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский, quelle que soit la langue de la TV.
     </td>
     <td valign="top"><img src="docs/language.jpg" alt="Le menu Langue"></td>
   </tr>
-  <tr>
-    <td valign="top">
-      <h3>🎏 Un étang aux koïs en économiseur d'écran</h3>
-      Il suit le vrai ciel de chez vous : soleil, coucher de soleil, brume, pluie et nuit. Choisissez quand il démarre dans Paramètres › Économiseur d'écran.
-    </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="L'étang aux koïs, la nuit"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🎬 Votre photo ou vidéo derrière vos apps</h3>
-      Choisissez une photo ou une courte vidéo sur votre téléphone et elle devient le fond de l'écran d'accueil. Les vidéos
-      sont d'abord testées sur le téléviseur : seules celles qu'il lit sans à-coups sont utilisées. Activez <b>Disparaît
-      sans activité</b> : après 10 secondes sans appui, le dock et les boutons du haut s'effacent et seule l'horloge reste ;
-      l'appui suivant les fait simplement revenir.
-      <br><br>
-      <img src="docs/live-background.gif" alt="Une vidéo de chat en fond : le dock et les boutons s'effacent, l'horloge reste, puis ils reviennent" width="640">
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>🪟 Verre transparent, dock plus petit</h3>
-      Trois styles de verre : <b>Simple</b>, <b>Dépoli</b> (les panneaux floutent ce qui est derrière) et <b>Transparent</b>
-      (des panneaux à peine visibles ; le texte et le cadre de sélection ont une ombre douce pour rester lisibles). Sur une vidéo, le verre dépoli la suit en direct sur les TV haut de gamme, et sur les milieu de gamme sous Android 12 ou plus récent (le GPU fait le flou). Réglez
-      le dock de 60 % à 100 % pour montrer davantage votre fond ; dans la grille d'apps, il reprend sa taille normale.
-    </td>
-    <td valign="top"><img src="docs/clear-glass.jpg" alt="Verre transparent et dock réduit sur un fond vidéo"></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>📱 Réglages avancés depuis votre téléphone</h3>
-      Appuyez sur OK sur le bouton <b>QR</b> de la barre du haut et scannez-le. Une page s'ouvre sur votre téléphone
-      (même réseau, rien ne sort de chez vous) : renommer les apps, recadrer vos icônes, choisir une photo ou une courte
-      vidéo en fond, choisir le verre dépoli ou transparent et la lueur du dock, réduire le dock ou le faire disparaître sans activité, tout sauvegarder dans un fichier et le restaurer sur un
-      autre téléviseur. L'onglet <b>Plus</b> propose aussi l'économiseur d'écran (avec un aperçu sur la TV), les mises à jour, un ADB Shell où vous tapez des commandes sur le téléphone et lisez leur résultat, et un lien vers cette page GitHub. Le téléviseur change à chaque appui. Glass Pro Launcher mesure la fluidité de l'affichage et réserve
-      les effets lourds aux téléviseurs qui les supportent ; si un réglage le fait planter, il redémarre une fois en mode
-      sans échec avec l'apparence de base.
-    </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="L'onglet Affichage de la page sur le téléphone : style de verre, curseur de taille du dock, disparition sans activité" width="400"></td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h3>🪶 Open source et léger</h3>
-      Environ <b>1,5 Mo</b>, sans pisteurs ni pubs. Tout le code est ici, à lire, compiler et modifier.
-    </td>
-  </tr>
 </table>
 
-**Et aussi :** 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher · ⬆️ mises à jour depuis GitHub
+**Et aussi :** 🎵 la lecture en cours en haut de l'écran · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,5 Mo, open source, sans pistage ni pubs
 
 ## Installation
 
@@ -169,6 +122,8 @@ Glass Pro Launcher s'appuie sur ces projets open source (détails dans la [versi
 [Stickman](https://github.com/MohamedNofal/stickman) (adb sans ordinateur).
 
 Créé par Kenneth avec **[Claude Code](https://claude.com/claude-code)** d'Anthropic.
+
+<sub>☕ Si Glass Pro Launcher vous est utile, vous pouvez <a href="https://buymeacoffee.com/kennethlo1w">m'offrir un café</a>.</sub>
 
 <div align="center">
 <br>

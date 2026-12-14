@@ -111,11 +111,11 @@
     <string name="notice_adb_failed">"Не выполнено: %s"</string>
     <!-- Updates (Settings › Updates) -->
     <string name="menu_update_to">"Обновить до Glass Pro Launcher %s"</string>
-    <string name="menu_update_to_detail">"Установит его · ТВ попросит подтвердить"</string>
+    <string name="menu_update_to_detail">"Установит его"</string>
     <string name="menu_updates">"Обновления  ›"</string>
     <string name="updates_daily_detail">"Ищет новые версии каждый день"</string>
     <string name="updates_off_detail">"Выкл. · ищет, только когда попросите"</string>
-    <string name="updates_caption">"Обновления · Glass Pro Launcher %s"</string>
+    <string name="updates_caption">"• Glass Pro Launcher %s"</string>
     <string name="updates_daily">"Проверять ежедневно"</string>
     <string name="updates_off">"Выкл."</string>
     <string name="updates_check_now">"Проверить сейчас"</string>
@@ -147,4 +147,21 @@
     <string name="notice_safe_mode">"✓  Фон восстановлен после повторных сбоев"</string>
     <string name="notice_tier_lowered">"Эффекты снижены для плавной работы"</string>
     <string name="notice_web_guessing">"Страница телефона закрыта после множества неверных ключей"</string>
+    <string name="gh_update_to">"Обновить %1$s до %2$s"</string>
+    <string name="gh_update_detail">"С GitHub · %s"</string>
+    <plurals name="gh_caption">
+        <item quantity="one">"• Подписки GitHub: %d приложение"</item>
+        <item quantity="few">"• Подписки GitHub: %d приложения"</item>
+        <item quantity="many">"• Подписки GitHub: %d приложений"</item>
+        <item quantity="other">"• Подписки GitHub: %d приложения"</item>
+    </plurals>
+    <string name="notice_gh_available">"Доступно %1$s %2$s · Настройки"</string>
+    <string name="notice_gh_downloading">"Загрузка %1$s %2$s…"</string>
+    <string name="notice_gh_downloading_percent">"Загрузка %1$s %2$s · %3$d%%"</string>
+    <string name="notice_gh_installed">"✓  %1$s обновлено до %2$s"</string>
+    <string name="gh_failed_cancelled">"%s: обновление отменено"</string>
+    <string name="gh_failed_key">"%s: эта версия подписана другим ключом и не может заменить установленное приложение"</string>
+    <string name="gh_failed_older">"%s: на телевизоре уже эта или более новая версия"</string>
+    <string name="gh_failed_space">"%s: недостаточно места для обновления"</string>
+    <string name="gh_failed">"%s: обновление не установлено"</string>
 </resources>

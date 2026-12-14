@@ -21,6 +21,8 @@ public class GlassApp extends Application {
             SafeMode.recordCrash(getFilesDir(), System.currentTimeMillis());
             if (previous != null) previous.uncaughtException(thread, error);
         });
+        ApkPush.sweepIfIdle(this); // a Push APK cut off by a power cut leaves nothing staged for long
+        GitHubApps.net.execute(() -> GitHubApps.cleanUp(this)); // nothing of a GitHub app update cut off is kept
     }
 
     private String processName() {

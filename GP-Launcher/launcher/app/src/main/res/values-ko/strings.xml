@@ -103,11 +103,11 @@
     <string name="notice_adb_failed">"실행 실패: %s"</string>
     <!-- Updates (Settings › Updates) -->
     <string name="menu_update_to">"Glass Pro Launcher %s(으)로 업데이트"</string>
-    <string name="menu_update_to_detail">"설치 · TV에서 확인을 요청합니다"</string>
+    <string name="menu_update_to_detail">"설치"</string>
     <string name="menu_updates">"업데이트  ›"</string>
     <string name="updates_daily_detail">"매일 새 버전 확인"</string>
     <string name="updates_off_detail">"꺼짐 · 요청할 때만 확인"</string>
-    <string name="updates_caption">"업데이트 · Glass Pro Launcher %s"</string>
+    <string name="updates_caption">"• Glass Pro Launcher %s"</string>
     <string name="updates_daily">"매일 확인"</string>
     <string name="updates_off">"끄기"</string>
     <string name="updates_check_now">"지금 확인"</string>
@@ -139,4 +139,18 @@
     <string name="notice_safe_mode">"✓  반복된 오류로 배경을 복원했습니다"</string>
     <string name="notice_tier_lowered">"부드러운 동작을 위해 효과를 낮췄습니다"</string>
     <string name="notice_web_guessing">"잘못된 키가 너무 많아 휴대폰 페이지를 닫았습니다"</string>
+    <string name="gh_update_to">"%1$s을(를) %2$s(으)로 업데이트"</string>
+    <string name="gh_update_detail">"GitHub에서 · %s"</string>
+    <plurals name="gh_caption">
+        <item quantity="other">"• GitHub 구독: 앱 %d개"</item>
+    </plurals>
+    <string name="notice_gh_available">"%1$s %2$s 사용 가능 · 설정"</string>
+    <string name="notice_gh_downloading">"%1$s %2$s 다운로드 중…"</string>
+    <string name="notice_gh_downloading_percent">"%1$s %2$s 다운로드 중 · %3$d%%"</string>
+    <string name="notice_gh_installed">"✓  %1$s을(를) %2$s(으)로 업데이트함"</string>
+    <string name="gh_failed_cancelled">"%s: 업데이트 취소됨"</string>
+    <string name="gh_failed_key">"%s: 이 릴리스는 다른 서명이라 설치된 앱을 바꿀 수 없습니다"</string>
+    <string name="gh_failed_older">"%s: TV에 이미 이 버전이나 더 새로운 버전이 있습니다"</string>
+    <string name="gh_failed_space">"%s: 업데이트할 공간이 부족합니다"</string>
+    <string name="gh_failed">"%s: 업데이트가 설치되지 않았습니다"</string>
 </resources>

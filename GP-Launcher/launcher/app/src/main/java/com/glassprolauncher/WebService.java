@@ -54,6 +54,8 @@ public class WebService extends Service {
     public void onCreate() {
         super.onCreate();
         cleanUp(); // a fresh :web process has nothing in flight: anything half-written is left from a killed one
+        ApkPush.init(this);
+        new Thread(() -> ApkPush.sweep(this), "glass-apk-sweep").start(); // installs a killed process left staged
     }
 
     /** Removes leftovers of uploads, imports and exports cut off by a killed process or a power cut. */
@@ -223,6 +225,7 @@ public class WebService extends Service {
         if (server != null) server.stop();
         server = null;
         Store.delete(new java.io.File(getCacheDir(), "glass-backup.zip")); // the export, once sent, isn't kept
+        ApkPush.cancelAll(this); // a Push APK still waiting is given up: nothing is left staged
         super.onDestroy();
     }
 

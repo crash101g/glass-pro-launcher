@@ -15,7 +15,7 @@
          (see HomeButtonService.ensureRunning); granted over adb by install.sh -->
     <!-- Tile menu › Change icon: pictures in the Downloads folder (asked for the first time it's used) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <!-- Installing an update downloaded from GitHub Releases (Settings › Updates) -->
+    <!-- Installing an update downloaded from GitHub Releases (Settings › Updates), and apps sent from the phone page (Push APK) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- The Bluetooth pill shows whether Bluetooth is on -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -166,6 +166,15 @@
              uploads and picture work never slow the home screen, and a fault there can't take it down -->
         <service
             android:name=".WebService"
+            android:process=":web"
+            android:exported="false" />
+
+        <!-- Hears how an update of an app followed on GitHub went (GitHubApps.install) -->
+        <receiver android:name=".GitHubApps$Result" android:exported="false" />
+
+        <!-- Hears how a Push APK install went (ApkPush): in :web, where the install is tracked -->
+        <receiver
+            android:name=".ApkPush$Result"
             android:process=":web"
             android:exported="false" />
 

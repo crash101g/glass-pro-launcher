@@ -581,3 +581,126 @@ Glass Pro Launcher 係主畫面；佢開唔到，用家連設定都入唔到。�
     - 冇崩潰。
   - 測完已刪除臨時 AVD。Kenneth 部 Fire TV 當時用緊 SmartTube，冇郁佢。
   - 未測：手機上嘅「在電視上安裝」（要 GitHub 有比裝咗嘅更新嘅版本先會出現）。
+
+### Push APK（2026-12-13，Kenneth 要求）
+- **要求**：喺手機「更多」揀一個 APK，電視問「是否要安裝」。裝好即刻刪；失敗、冇裝、或者手機頁面消失，都要清走，**電視唔可以留低任何垃圾**（核心要求）。
+- **點做（零垃圾）**：
+  - 上載唔會變成檔案。`/api/apk` 收到嘅資料直接一路寫入 `PackageInstaller` session（`ApkPush`，喺 `:web` 進程），寫完 `commit`，電視出 Android 自己嘅「是否要安裝／更新此應用程式？」。
+  - 裝好：Android 自己清走 session。
+  - 電視撳取消、Android 拒絕、上載中斷、手機撳「取消」、手機頁面關閉（`pagehide` 送 `/api/apk/cancel`）、或者手機 2 分鐘冇問進度（watchdog）：`abandonSession`，Android 即刻刪走暫存資料。
+  - 被殺嘅進程或者停電留低嘅 session：下次開手機頁面（`WebService.onCreate`）或者 Glass Pro Launcher 主進程啟動（`GlassApp`，只限 `:web` 冇行緊）時，`sweep` 會 abandon 所有自己開嘅 session（Glass Pro Launcher 自己更新用嘅除外，`appPackageName` 係自己）。
+  - 支援 `.apks`／`.xapk`（`?kind=bundle`）：入面每個 `.apk` 做一個 split，其他（OBB、圖示）略過，最多 100 個。
+- **API**：`POST /api/apk`（body 就係檔案，最大 1 GB，要有上載大小兩倍加 200 MB 嘅可用空間；只收開頭係 `PK\3\4` 嘅 zip）→ `{id}`；`GET /api/apk/status?id=`（每秒一次，亦係「手機仲喺度」嘅訊號）→ `state`：upload／waiting／confirm／installed（附 label、version）／failed（附 reason）／gone；`POST /api/apk/cancel`。一次只可以裝一個（第二個回 409）。
+- **失敗原因**：cancelled、conflict（簽名唔同）、older（電視已有較新版本；Android 報做 INVALID，所以睇 `EXTRA_STATUS_MESSAGE` 分開）、incompatible、space、invalid、blocked、apk（唔係 app 檔）、busy、gone、offline、big。11 種語言。
+- **App 名**：裝好後用 `PackageManager` 讀名同版本。Android 11+ 只會俾 Glass Pro Launcher 睇到有 launcher 圖示嘅 app（`<queries>`），冇圖示嘅 app 只會顯示包名。
+- **已知限制**：手機撳取消或者頁面關閉時，如果電視已經出咗 Android 嘅確認畫面，畫面會留喺度；但 session 已經冇咗，撳「安裝」只會關閉畫面，唔會裝任何嘢，亦唔會留垃圾。
+- **測試**（Android 14 Google TV 模擬器 + 內置瀏覽器手機尺寸，用自製 8 KB 測試 APK）：
+  - 新裝：電視出「Do you want to install this app?」，撳 Install 後手機顯示已安裝；`dumpsys package` 冇 Active install session。
+  - 更新（有 launcher 圖示嘅 3.0）：手機顯示「✓ Push Test is installed · 3.0」。
+  - 舊版本（v1 蓋 v3）：手機顯示「電視已有較新版本」。
+  - 電視撳 Cancel：「已取消」，冇 session 留低。
+  - 手機撳取消：session 即刻冇咗。
+  - 唔係 APK 嘅檔案：「這不是 app 檔案」。
+  - 關閉手機頁面：session 即刻 abandon。
+  - 上載中斷（講 1 MB 只送 5 KB 就斷線）：`body cut short`，session 即刻冇咗。
+  - 上載完之後 2 分鐘冇問進度：watchdog 記錄「phone page gone」，session abandon。
+  - 單元測試 32 個全部通過，Lint 0 error。
+
+### GitHub app 訂閱（2026-12-13，Kenneth 要求）
+- **要求**：喺手機「更多」訂閱任何 GitHub project，同 Glass Pro Launcher 自己嘅更新聯動：有新版本就好似自己更新咁，喺電視「設定」多一行。方便冇內置更新嘅 app（例如 SmartTube），亦唔使開 app 都知有更新。手機介紹寫明兩種用途：冇內置更新嘅 app，同埋唔常開、所以自己嘅更新檢查唔會行嘅 app（Kenneth 補充）。重點：點樣由已安裝嘅 app 搵到啱嘅 repo，同點樣喺一個 release 嘅好多個 APK 揀啱嗰個。
+- **儲存**：`files/github.json`，只有主進程（home screen）寫；`:web` 進程只讀，改嘢就送 `ACTION_DO`（`ghFollow`／`ghAsset`／`ghUnfollow`／`ghCheck`／`ghInstall`）俾 `HomeActivity.fromPhone`。最多 30 個。
+- **搵 repo**：手機列出自己裝嘅 app（非系統 app）；內置一張表（SmartTube、NewPipe、Jellyfin、Moonlight、Just Player、Obtainium、Termux）同 `io.github.owner.repo`／`com.github.owner.repo` 包名會自動填（★）。亦可以打 `owner/repo` 或者貼 github.com 連結。
+- **揀檔案**（`GitHubApps.pickAsset`／`score`）：
+  - 只揀 `.apk`；跳過 draft 同 prerelease。
+  - 檔名講明其他處理器（arm64-v8a／aarch64／armeabi-v7a／x86_64／x86 等，長嘅寫法先比對，`x86_64` 唔會當 `x86`）而電視跑唔到嘅：永遠唔揀。
+  - 電視自己嘅處理器（`Build.SUPPORTED_ABIS` 排第一）> 次選處理器 > universal > 冇講處理器；有 tv／leanback 加分，mobile／phone、debug、unsigned 扣分。
+  - 手機可以改揀另一個檔案；揀咗之後，檔名入面嘅版本號變成萬用字元（`patternFor`，`v7a`、`arm64` 唔當版本），之後每個 release 都揀同一款。
+- **驗證**：訂閱或者改檔案時，電視下載嗰個檔案一次（`cache/gh-verify.apk`），用 `getPackageArchiveInfo` 比對包名同簽名，之後即刻刪除。結果：ok（已驗證）、other_app（唔係同一個 app）、other_key（簽名唔同）、noapk、norepo、failed。空間唔夠（少過檔案 + 200 MB）就下次先驗證。
+- **檢查**：同 Glass Pro Launcher 每日更新一齊（`Updater.enabled`；關咗就只會喺撳「檢查」時檢查），失敗一個鐘後再試。用 `If-None-Match` ETag，冇變嘅 release 唔計 GitHub 每個鐘 60 次限額。版本比較：tag 入面第一組數字 vs 已安裝 versionName（`Updater.compare`）；冇數字嘅 tag 只會喺 Glass Pro Launcher 自己裝過一次之後，用「上次裝嘅 tag」比較。
+- **電視**：有更新 → 設定按鈕有藍點、出一次通知、設定頂部多一行「將 *app* 更新至 *版本*」（Glass Pro Launcher 自己嘅更新之下）。「更新」選單會顯示追蹤緊幾多個 app。
+- **安裝（零垃圾）**：下載直接寫入 `PackageInstaller` session，`setAppPackageName(pkg)`，所以 Android 會拒絕另一個 app、另一個簽名或者舊版本；結果由 `GitHubApps$Result` 收，電視出通知。主進程開機時 `cleanUp` 會刪 `gh-verify.apk` 同 abandon 未 commit 嘅更新 session。
+- **API**：`GET /api/github`（訂閱清單 + 可以訂閱嘅 app）、`POST /api/github/follow {pkg, repo}`、`/asset {pkg, asset}`、`/unfollow {pkg}`、`/check`、`/install {pkg}`。手機改完會每 0.7–1.5 秒讀返清單，直到電視做完。
+- **測試**（Android 14 Google TV 模擬器 x86 + 內置瀏覽器手機尺寸，真 GitHub：TeamNewPipe/NewPipe v0.29.3）：
+  - 打 `SmartTube`：手機顯示「不是 GitHub repository」。
+  - 測試 app 跟 NewPipe repo：揀咗 `NewPipe_v0.29.3.apk`（兩個 APK 揀第一個），下載驗證後顯示「發佈檔案是另一個 app」；`cache` 冇留低檔案。
+  - 用 NewPipe 包名、另一條 key 簽嘅假 app：手機自動填 ★ TeamNewPipe/NewPipe；驗證後顯示「由其他人簽署」；電視設定**冇**出更新行。
+  - 「立即檢查」：兩個 app 約 50 ms 內用 ETag 答完，狀態保留。
+  - 改揀 `NewPipe_v0.29.3_apksigner31.apk`：學到規則 `NewPipe_<版本>_apksigner31.apk`。
+  - 移除：即刻喺清單消失。重裝 Glass Pro Launcher 之後清單仲喺度，`dumpsys package` 冇 Active install session。
+  - 電視「更新」選單顯示「GitHub apps followed: 1」，焦點喺「Check daily」。
+  - 真更新（Kenneth 批准下載官方 NewPipe v0.29.2 落模擬器）：手機自動填 ★、驗證通過（verified）、顯示「0.29.3 is ready · the TV has 0.29.2」；電視設定掣有藍點，頂部出「Update NewPipe to 0.29.3」。
+    - 撳落去：「Downloading NewPipe 0.29.3 · 100%」，跟住 Android「Do you want to update this app?」。
+    - 撳 Cancel：「NewPipe: update cancelled」，仍然係 0.29.2，冇 session 留低。
+    - 喺手機撳「Install 0.29.3 on the TV」再撳 Update：裝到 0.29.3，記低 `installedTag`，冇 session 留低。
+    - 修正：裝完之後藍點冇消失（app 更新時而家會重新計藍點）。
+    - 修正：用手裝返舊版之後唔會再提更新（有版本數字時而家只比數字）；裝返 0.29.2 後藍點同設定行即刻返嚟，再更新出「✓ NewPipe updated to 0.29.3」，藍點消失。
+  - 單元測試 34 個全部通過（新增揀檔案、repo 同版本規則），Lint 0 error。
+
+### 「更多」分頁次序（2026-12-13，Kenneth 要求「ADB shell 應該擺前啲，備份應該擺最後」）
+- Kenneth 補充：語言、螢幕保護程式、更新唔應該擺咁前，電視都好易整到。
+- 中途試過（Kenneth 要求更新同 GitHub 連結擺第 4、5）：ADB Shell、GitHub app、Push APK、更新、GitHub 連結、語言、螢幕保護程式、備份。
+- 最後定案（Kenneth：「跟你嘅次序」）：ADB Shell、Push APK、GitHub app、更新、語言、螢幕保護程式、GitHub 連結、備份。
+
+### 時鐘日期大小（2026-12-13）
+- 手機頁「顯示」分頁新增「時鐘和日期」卡：60%–100%，每格 5%，預設 100%。存喺 `advanced.properties` 嘅 `clockSize`；壞值返 100。
+- 電視只改時間嘅字體大細（`applyDockStyle`）。`alignClock` 每次排版後重新量字：數字頂同右邊掣頂對齊、左邊同最右掣到邊嘅距離一樣，日期用縮放對齊時間闊度，所以位置同對齊唔變。透明玻璃嘅陰影跟大細縮。
+- 測試：1080p 同 4K（3840×2160，密度 640）60%／80%／100%，左邊同頂都冇走位。
+
+### Dock app 數量（2026-12-13，Kenneth 揀 4–6）
+- 手機頁「顯示」→ Dock 卡新增「Dock 的 app 數量」：4（標準）、5、6。存 `dockApps`；壞值返 4。
+- 一行嘅闊度唔變（4 個標準格），格仔縮成 4/n，比例同間距跟住縮（`Tiles.size`）；下面 App 格每行一樣數量，直行同 Dock 對齊。焦點框、捲動、行高、上下左右、搬位全部跟 `columns`。
+- 玻璃帶闊度同底邊不變（細 Dock 縮放、光暈、App 格都以佢做準），高度減少同格仔一樣多；app 名同 Dock 行跟住向下移，所以間距不變。
+- 加多：App 格頭幾個 app 補上 Dock，同時寫入 `dock.txt`／`order.txt`（全新安裝時 Dock 只係預設值，都會寫）。減少：`AppLoader` 將放唔落嘅 Dock app 排喺 App 格最前（`dock.txt` 保留，再加返就會返去）。
+- 測試：1080p 4／5／6 個，配 Dock 60%／100%；6 → 4 多出嘅 app 排最前；4K 4 同 6 個，配最細設定。4K 嗰張 App 格後面有塊灰底，4 個時一樣有，唔係呢次改動造成。
+
+### GitHub 訂閱：改名、獨立一頁、Beta 版（2026-12-13，Kenneth 要求）
+- **改名**：「GitHub app」改做「GitHub 訂閱」／英文「GitHub Subscriptions」（11 種語言）。介紹：「即使從不打開，訂閱的 GitHub app 也會保持最新，包括沒有更新功能的 app。」唔再提 SmartTube／NewPipe。
+- **獨立一頁**：「更多」分頁只有一張摘要卡（標題、介紹、「已訂閱 N 個」／有更新／已是最新，同「管理訂閱 ›」）。撳入去係另一頁：頂有「‹ 返回」、立即檢查；每個 app 一行，撳開先見 repository、版本、檔案同「取消訂閱」，有更新時「安裝」掣唔使撳開都見到；「訂閱新 app」係最底另一張卡。用 `history.pushState`，所以手機返回手勢都會返去「更多」；轉分頁亦會離開。
+- **取消星星（Kenneth：「加咗星星個啲其實好唔準」）**：刪走自動填 repository 同 ★（`GitHubApps.suggest` 同內置對照表）；可以訂閱嘅 app 只按名排序，repository 欄留空。
+- **Beta 版（Kenneth：SmartTube 裝咗 beta 唔準）**：以前一律跳過 pre-release。而家每個訂閱有「版本」：只要正式版／包括 Beta 版。
+  - 冇喺手機揀過就自動決定（`GitHubApps.wantsBeta`）：包名有 beta／alpha／nightly／canary（`dev` 唔計，因為好多包名用 `dev.` 開頭），或者已安裝版本名有 beta／alpha／rc／pre／preview／nightly／canary／dev，或者已安裝版本比最新正式版仲新 → 包括 Beta 版；否則只要正式版。
+  - 包括 Beta 版時揀最新嗰個 release（正式或 pre-release），檔名有 beta 嘅檔案加 3 分；只要正式版時，檔名有 beta 嘅扣 3 分。一次讀 30 個 release（以前 10 個），pre-release 多都搵到正式版。
+  - 已安裝版本變咗（例如自己裝咗 beta）就唔用 ETag，重新讀一次。手機改「版本」會好似改檔案咁重新驗證。
+  - API：`POST /api/github/channel {pkg, channel: "stable"|"beta"}` → `ghChannel`。`GET /api/github` 每個訂閱多咗 `beta`（今次用緊邊個）同 `channelChosen`。
+- **電視「更新」頁頂（Kenneth 指定）**：三行：「更新」、「• Glass Pro Launcher 4.0」、「• GitHub 訂閱：5 個 App」（英文「• GitHub Subscriptions: 5 Applications」，1 個時單數；用 plurals）。冇訂閱就冇第三行。
+- **設定選單次序**：Glass Pro Launcher 自己嘅更新永遠排第一，GitHub 訂閱嘅更新緊接喺下面，中間冇分隔線；成組更新下面先有一條線，再到「系統設定」。
+- **版本號**：顯示時唔寫最尾嘅「.0」（`Updater.shown`：3.2.0 → 3.2、4.0.0 → 4.0、3.2.1 唔變），用喺電視「更新」頁、設定「更新至…」、通知、手機頁。內部 versionName 同 release tag 仍然係 4.0.0，比較版本要用完整號碼。CHANGELOG 標題亦改成 4.0、3.2 等。
+- **版本 4.0**（Kenneth 要求）：versionCode 17、versionName 4.0.0。
+
+### 右上角 5 粒掣跟時鐘縮（2026-12-13，Kenneth：「好」）
+- 掣縮嘅幅度係時鐘嘅一半：`1 - (1 - 時鐘) / 2`，時鐘 60% → 掣 80%，90% → 95%。以右上角做中心縮，同屏幕右邊同頂嘅距離唔變。
+- 焦點框、下面嘅提示字同設定／QR 選單位置跟住縮放計（`pillX`／`pillY`）。
+- 測試（1080p 模擬器）：時鐘 100／80／60%，掣大細、焦點框、設定選單都啱位。4K 未測（Kenneth 叫停，自己喺電視測）。
+- 另外：`WebTest.burstOfRequestsAllAnswered`（24 個同時連線）今日喺呢部電腦固定失敗（ConnectException），伺服器同測試今次冇改過，之前一直過，似係 Windows 網絡環境問題。
+
+### 閒置淡出：秒數同時鐘日期（2026-12-13，Kenneth 要求）
+- 手機「顯示」→ Dock 卡，揀咗「淡出」先見到兩個新選擇：
+  - **淡出時間**：5、10（標準）、20、30、60 秒（`fadeSeconds`，壞值返 10）。唔用滑桿，固定選擇夠用。
+  - **時鐘和日期**：保留（預設）／一齊淡出（`fadeClock` = on／off）。一齊淡出時，整個 `header`（時鐘 + 日期）跟 Dock 同掣一齊淡走，只剩背景；任何掣都會全部叫返。對 OLED 電視都少啲烙印。
+- 原本嘅選擇改名：「10 秒後淡出」→「淡出」，說明改成「按任何按鈕即可全部叫回。」（11 種語言）。
+- 時鐘同 Dock 用同一個秒數。螢幕保護程式照舊。淡出中途喺手機改「時鐘和日期」會即刻跟住變。
+- 版本照舊係 4.0（Kenneth：「照keep 4.0」）。
+
+### 效能優化：影片背景、毛玻璃、等級（2026-12-13，Kenneth：「全部都做」）
+- **實測（優化前，Kenneth 部 Fire TV：AFTDEC012E、MediaTek、Android 11、1.8 GB、4K 60Hz、介面 1080p；強制 high、4K H.265 147 MB 背景）**：
+  - 靜止 30 秒：0% 遲格、每格 5 ms、GPU 約 23 ms；硬件解碼（c2.mtk.hevc.decoder），CPU 約 25%。
+  - 撳掣（左右交替）30 秒：透明玻璃 16% 遲格、CPU 15%；毛玻璃跟影片 31% 遲格、Glass Pro Launcher CPU 70%。記憶體約 264 MB（畫面 186 MB），全機剩約 600 MB。
+- **影片改用 SurfaceView**（`Look.startVideo`）：影片由電視嘅影片硬件直接顯示喺視窗下面，GPU 唔使每格重畫成個畫面（TextureView 就要）。`videoHolder` 用 translationZ −1 排喺相片下面；第一格畫出（`MEDIA_INFO_VIDEO_RENDERING_START`）先收起相片，所以返主畫面時先見第一格相，唔會黑一下。置中裁切：SurfaceView 放大到蓋滿畫面再置中，`setFixedSize` 用影片像素。離開主畫面（onStop）照舊放低播放器。
+- **毛玻璃跟影片（CPU 版）**：用 `PixelCopy`（Android 8+，喺自己條 thread）抄畫面上見到嗰部分（`visibleRect`），唔再喺主 thread `getBitmap`；每秒 10 次（以前 15）；撳掣後 0.7 秒內唔做；Dock 淡走咗就唔做。Android 7.1（API 25）冇裁切版 PixelCopy，改用相片嘅模糊。GPU 版（Android 12+）亦改用 PixelCopy。
+- **等級只管效果**：`Limits.forDevice(hevc4k)` 取代 `forTier`：所有電視影片 60 秒、150 MB、H.264／H.265，有 4K 硬件解碼先可以 4K；相片 20 MB。每段影片照舊喺電視試播（`VideoCheck`），空間照舊檢查。
+- **量度**：只計撳掣後 2 秒內畫嘅格（`lastKeyAt`）；Android 12+ GPU 時間超過一格亦當遲。記憶體只係最低要求：high 改為 1.5 GB 以上、Android 9 以上（以前 2.5 GB）。第一次估計（`classify`）照舊。
+- **手動等級太吃力提示**：`tier.properties` 記低 `lastLate`（最近一個量度窗嘅遲格 %）同 `lateTier`；手機頁喺手動等級、同一等級、≥10% 時顯示「在這個等級下，你用遙控時有 N% 的畫面遲了。選「自動」可能會更流暢。」等級說明亦改寫（11 種語言）。
+- **上載提示**：影片上載成功後，4K 片 →「4K 畫面較清晰；1080p 版本則較省記憶體。兩者皆可在這部電視上使用。」（實測後改寫：影片以電視原生解像度顯示，4K 片的確較清，所以只說明取捨，由用戶決定）；超過 31 fps →「主畫面也會每秒重畫這麼多次，24 或 30 fps 會比較輕」。換背景前一直顯示。
+- 焦點動畫：主要原因係 TextureView 令 GPU 每格重畫，改 SurfaceView 後應該解決；裝落電視後再量。
+- 測試：單元測試 38 個（新增：記憶體只係最低要求、lastLate 儲存、Limits 按裝置）。`WebTest.burstOfRequestsAllAnswered` 第一次又失敗（ConnectException），重跑通過。版本照舊 4.0。
+- **實測（優化後，同一部電視同一段片，Kenneth 批准安裝；同樣每 3 秒左／右撳掣 30 秒）**：
+  - SurfaceFlinger：影片 layer `composition=DEVICE`（硬件 overlay），`displayFrame` 3840×2160，即係影片而家以真 4K 顯示，唔再經 1080p 介面縮放。adb 截圖影唔到呢層（背景會係黑色），電視上係正常。
+  - 透明玻璃：>16 ms 嘅格 16% → 9.8%；最慢 1% 46 → 24 ms；Missed Vsync 24 → 0；Frame deadline missed 116 → 0；Glass Pro Launcher CPU 15% → 唔夠 8%（排唔入頭 5）；記憶體 264 → 157 MB（畫面 186 → 75 MB）。
+  - 毛玻璃跟影片（焦點喺 Dock）：CPU 70% → 51%；最慢 1% 61 → 28 ms；Missed Vsync 81 → 0；Frame deadline missed 314 → 0；>16 ms 嘅格仍然約 31%（多數係 16–20 ms，冇錯過畫面更新）。
+  - 毛玻璃、Dock 淡走咗：Glass Pro Launcher 跌出 CPU 頭 4 位（模糊停咗）。
+  - 測完轉返 `glass=clear`，其他設定冇郁。轉設定時用咗「開系統設定再撳 Home」嘅方法，會彈出 Glass Pro Launcher 自己嘅設定選單，唔係新 code 嘅問題。
+- **版本選項改名**（Kenneth：「Betas too 好似好柒」）：「Stable only／Betas too」改為「Stable／Beta」（中文「正式版／Beta 版」），11 種語言。
+- **Settings 更新行簡化**（Kenneth 揀方案一）：拎走「· your TV asks you to confirm」尾巴。Glass Pro Launcher 行：「Installs the update」；GitHub 行：「From GitHub · owner/repo」。撳落去照舊會彈 Android 安裝確認。11 種語言。
+- **毛玻璃底色變淺**（Kenneth：「毛玻璃睇唔到」，批准改淺）：Dock 底色 0x73141417 → 0x40141417，選單 0x991C1C21 → 0x661C1C21；毛玻璃時選單文字加陰影（同透明玻璃一樣，`Look.frost()`）。單元測試 38 個全部通過。只裝咗落模擬器，未裝電視。
+- **GitHub 介紹圖重影**：用 4K Google TV 模擬器（GP_TV_4K，`-gpu host`，NVIDIA RTX 5070）、Kenneth 電視嘅動態背景、設定同 GitHub 訂閱 apps，毛玻璃、high 等級、Dock 光暈全開。docs/ 入面除 banner.png 同 now-playing.jpg（模擬器冇播放中嘅音樂）外全部換新；README 6 種語言嘅圖片說明跟住改（主畫面冇 Now Playing、背景唔再係貓）。另剪咗一條 59 秒介紹片。
+- **README（英文）重新排版**（Kenneth）：頂部主畫面相換成介紹片封面（`docs/intro-poster.jpg`，撳落去開 `docs/intro.mp4`，720p、9 MB、有鋼琴配樂）。「Why Glass Pro Launcher」按重點排：影片背景、毛玻璃、簡潔、自訂、手機設定、唔使電腦、錦鯉、11 種語言；Now Playing、網絡狀態等收入「Also」一行。Credits 下面低調加 Buy Me a Coffee 連結。其他 5 種語言（法、日、韓、簡、繁）都跟咗新排版同 Buy Me a Coffee。README 唔再用嘅 home、move、customize、shortcuts、status、now-playing 六張圖已刪。

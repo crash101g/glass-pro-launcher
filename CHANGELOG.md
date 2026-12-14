@@ -1,9 +1,89 @@
 # Changelog
 
-What changed in each version. From 1.3.0 this is a personal fork: versions are built and installed here (see
+What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
-## 3.2.0 · 2026-12-06
+## 4.0 · 2026-12-13
+
+### Added
+
+- **Push APK** on the phone page's More tab: pick an app file on your phone (`.apk`, or a `.apks` / `.xapk` bundle of
+  split APKs) and the TV shows Android's own "Do you want to install…?" screen. The phone shows the upload, then asks
+  you to choose Install on the TV, then says whether it worked and why not (cancelled, signed by someone else or older
+  than the installed version, not for this TV, not enough space, blocked, or not a working app).
+  **Nothing is left on the TV.** The upload never becomes a file: it streams straight into Android's installer.
+  - Once it's installed, Android clears the install itself.
+  - If it fails or is refused, Glass Pro Launcher gives the install up and Android deletes what it staged.
+  - The same happens if the upload is cut off, the phone page closes, or the page is silent for 2 minutes.
+  - Anything left over by a power cut or a killed process is cleared the next time Glass Pro Launcher starts or the
+    phone page opens.
+
+  One install at a time, up to 1 GB, and only with the QR code's key. The first time, the TV may ask you to allow Glass
+  Pro Launcher to install apps. 11 languages.
+- **GitHub Subscriptions** on the phone page's More tab: subscribed apps from GitHub Releases stay up to date (up to
+  30), even ones you never open or that can't update themselves. Glass Pro Launcher checks them with its own daily
+  update check; a newer release gets the Settings dot, a notice, and an "Update *app* to *version*" row in Settings,
+  under Glass Pro Launcher's own update. Installing streams the download straight into Android's installer (nothing
+  left on the TV), marked as an update of that app only, so Android refuses a different app, key or an older version.
+  - **Its own page**: the More tab only shows how many apps are subscribed and whether any has an update, with a
+    Manage subscriptions button. The page lists one row per app (tap it for the repository, file, versions and
+    Unsubscribe; an Install button shows without opening it), Check now at the top and Subscribe to an app at the
+    bottom. ‹ Back, the phone's back gesture or another tab leaves it.
+  - **Subscribing**: pick one of the apps you installed yourself and paste its `owner/repo` or github.com link.
+  - **Betas**: an app that has a beta installed (its version or package is named as a beta, or it is newer than the
+    newest stable release) gets pre-releases too, and a file named as a beta first; other apps get stable releases
+    only. Change it on the phone under Versions.
+  - **Picking the right file**: only `.apk` files, never one for a processor the TV can't run; this TV's own
+    processor before a universal file, a TV build before a phone one, a release build before a debug one. You can
+    pick another file on the phone; from then on the same file (its name with the version taken out) is used for
+    every release.
+  - **Checking it's the same app**: when you subscribe, pick a file or change Versions, the TV downloads that file
+    once, checks it is the same app signed by the same key as the one installed, and deletes it. A wrong repository or
+    file shows on the phone instead of offering a broken update.
+  - Unchanged releases cost nothing (GitHub ETags), so the 60-an-hour limit isn't reached. With daily checks off,
+    nothing is checked until you tap Check now. 11 languages.
+- **Apps in the dock** on the phone page's Display tab: 4 (standard), 5 or 6. The row stays as wide as before and the
+  tiles get smaller, keeping their shape; every row of the grid below has as many, lined up under the dock's tiles.
+  The glass band keeps its width and bottom edge, and the app name above it moves down with it, so the gaps stay the
+  same. A fuller dock takes the first apps of the grid; a smaller one puts the apps it no longer holds first in the
+  grid. Works with any dock size.
+- **Fade away when idle** has two more choices on the phone page's Display tab once it is on: **Fade after** 5, 10
+  (standard), 20, 30 or 60 seconds, and **Clock and date**: stay, or fade away too, leaving only the background. Any
+  button brings everything back, as before. 11 languages.
+- **Clock and date size** on the phone page's Display tab: 60% to 100% (standard), in steps of 5. Only the size
+  changes: the digits stay level with the top of the buttons on the right, on the same left edge, and the date stays
+  as wide as the time. The five round buttons on the right shrink half as much (the clock at 60%, the
+  buttons at 80%), keeping their top right corner, so they stay in proportion.
+
+### Changed
+
+- **Lighter frosted glass.** The frosted dock and menus have a lighter tint, so the blurred background shows through
+  instead of looking almost black; menu words get a soft shadow so they stay easy to read.
+- **Smoother over a video background.** The video now plays on the TV's own video hardware (a SurfaceView),
+  so the GPU no longer redraws the whole screen for each video frame; on a 1.8 GB Fire TV with a 4K H.265 video,
+  moving the focus came out 16% late before. Live frosted glass copies the frame off the main thread (Android 8 and
+  later), blurs 10 times a second instead of 15, waits while the focus is moving and stops while the dock has faded
+  away (it took 70% of a processor on that TV, with 31% of frames late).
+- **Device level is about effects only.** Video backgrounds no longer depend on it: every TV takes videos up to
+  60 seconds and 150 MB, H.264 or H.265, and 4K on TVs with a 4K hardware decoder; each video is still test-played
+  on the TV first, and the free space is checked. Pictures up to 20 MB everywhere.
+- **Measuring the level**: only frames drawn up to 2 seconds after a button press count (a video alone always looks
+  smooth), and from Android 12 a frame whose GPU work runs long counts as late too. Memory only sets the lowest
+  specs a level may be measured up to: a 1.5 GB TV that keeps running smoothly can now be offered High.
+- With a level picked by hand, the phone page says when it is struggling ("At this level 31% of frames came late
+  while you used the remote").
+- After sending a video, the phone page explains the choices: 4K looks sharper and a 1080p version uses less
+  memory (the video now fills the screen at the TV's own resolution), and 24 or 30 fps is lighter than 60.
+- The phone page's More tab is in a new order: ADB Shell, Push APK and GitHub Subscriptions first, then updates, language and
+  screensaver, then the GitHub link, and the backup last.
+- Version numbers leave off a last ".0": this is Glass Pro Launcher 4.0, not 4.0.0 (3.2.1 stays 3.2.1). On the TV, the
+  phone page and in notices.
+- Settings › Updates starts with "Updates", then "• Glass Pro Launcher 4.0" and "• GitHub Subscriptions: 5
+  Applications" on lines of their own.
+- In Settings, Glass Pro Launcher's own update is always the first row and the GitHub Subscriptions updates follow
+  straight under it, with one line under them all.
+
+## 3.2 · 2026-12-06
 
 ### Added
 
@@ -22,7 +102,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
 
 - The language and screensaver, which shared one "Home screen" card, now have a card each.
 
-## 3.1.0 · 2026-12-06
+## 3.1 · 2026-12-06
 
 ### Added
 
@@ -32,7 +112,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
   a second), and if the GPU blur can't start, high-end TVs fall back to it. Entry-level TVs keep the blurred first
   frame. The phone page's note says which TVs get it, in all 11 languages.
 
-## 3.0.0 · 2026-12-06
+## 3.0 · 2026-12-06
 
 ### Added
 
@@ -94,7 +174,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
   page's server. It now runs as a foreground service while open, and a 4K video's first frame is decoded straight
   at the size kept instead of full size.
 
-## 2.2.0 · 2026-12-04
+## 2.2 · 2026-12-04
 
 ### Added
 
@@ -105,13 +185,13 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
   read (the Wi-Fi name without location access, a device's connection) nothing is shown rather than a guess.
   OK on the buttons still opens the TV's Wi-Fi and Bluetooth settings.
 
-## 2.1.0 · 2026-12-03
+## 2.1 · 2026-12-03
 
 ### Added
 
 - **Hold OK on an app** to open its menu, same as pressing Menu (☰). A short press still opens the app.
 
-## 2.0.0 · 2026-12-02
+## 2.0 · 2026-12-02
 
 ### Added
 
@@ -132,7 +212,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
 
 - The Cast tile and the greeting above the clock.
 
-## 1.5.0 · 2026-12-02
+## 1.5 · 2026-12-02
 
 ### Added
 
@@ -149,7 +229,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
 - The app is now called **Glass Launcher Pro** (Glass Pro Launcher from 2.0.0), with a new banner: a glass tile with **Glass** and a **PRO** badge.
   Its package name is unchanged, so it installs over the old Glass and keeps everything.
 
-## 1.4.0 · 2026-12-02
+## 1.4 · 2026-12-02
 
 ### Added
 
@@ -157,7 +237,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
   and a struck-through Wi-Fi fan with **Offline** when there's no network. It switches by itself when the cable is
   plugged in or pulled out.
 
-## 1.3.0 · 2026-12-02
+## 1.3 · 2026-12-02
 
 ### Added
 
@@ -217,7 +297,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
   Without it, Glass works as before. If Home stops opening Glass, switch **Fire TV Settings › Accessibility › Glass
   Home button** off and on again.
 
-## 1.2.0 · 2026-11-09
+## 1.2 · 2026-11-09
 
 ### Added
 
@@ -250,7 +330,7 @@ What changed in each version. From 1.3.0 this is a personal fork: versions are b
   switched it to Glass. Glass now opens itself at start-up, and also whenever the screen comes on with Amazon's home
   still showing.
 
-## 1.1.0 · 2026-10-25
+## 1.1 · 2026-10-25
 
 The first release with a ready-made APK, so you no longer need to build Glass yourself.
 
