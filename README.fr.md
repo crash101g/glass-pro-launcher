@@ -13,7 +13,7 @@ Sans pubs, sans encombrement, sans ordinateur.
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="Lire la visite guidée de 1 minute de Glass Pro Launcher 4.0" width="900"></a>
+<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Lire la visite guidée de 1 minute de Glass Pro Launcher 4.0" width="900"></a>
 
 <sub>▶ <a href="docs/intro.mp4">Voir la visite guidée de 1 minute</a> (59 s)</sub>
 
@@ -27,7 +27,7 @@ Sans pubs, sans encombrement, sans ordinateur.
       <h3>🎬 Votre propre vidéo derrière vos applis</h3>
       Envoyez une photo ou une courte vidéo (jusqu'en 4K) depuis votre téléphone : elle devient le fond d'écran. Chaque vidéo est d'abord testée sur votre TV, et seules celles qui passent sans saccades sont utilisées. Posez la télécommande : le dock s'efface, il ne reste que l'horloge et votre vidéo. Un appui sur un bouton le fait revenir.
       <br><br>
-      <img src="docs/live-background.gif" alt="Une vidéo en fond : le dock et les boutons s'effacent, l'horloge reste" width="640">
+      <img src="docs/live-background-4.0.gif" alt="Une vidéo en fond : le dock et les boutons s'effacent, l'horloge reste" width="640">
     </td>
   </tr>
   <tr>
@@ -35,21 +35,21 @@ Sans pubs, sans encombrement, sans ordinateur.
       <h3>🪟 Du vrai verre</h3>
       Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU sous Android 12 et plus). Le <b>verre clair</b> laisse voir le fond. Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock.
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="Verre clair et dock réduit sur une vidéo"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="Verre clair et dock réduit sur une vidéo"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Épuré, comme Apple TV</h3>
       De grandes tuiles en verre, un dock discret et une horloge. Ni pubs, ni contenus sponsorisés. Appuyez vers le bas pour voir toutes vos applis bien rangées.
     </td>
-    <td valign="top"><img src="docs/all-apps.jpg" alt="Toutes les applis sous le dock"></td>
+    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Toutes les applis sous le dock"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 À votre goût</h3>
       Appuyez sur Menu sur une appli pour la <b>déplacer</b>, la <b>masquer</b>, la <b>renommer</b> ou lui donner votre propre <b>icône</b>. Les applis dont vous avez rarement besoin vont dans les <b>Raccourcis</b>, derrière le bouton 🔗.
     </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="Le menu d'une appli : Infos, Déplacer, Masquer, Plus"></td>
+    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="Le menu d'une appli : Infos, Déplacer, Masquer, Plus"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -63,7 +63,7 @@ Sans pubs, sans encombrement, sans ordinateur.
       </ul>
       Tout reste sur votre réseau domestique.
     </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="L'onglet Affichage de la page téléphone : style de verre, taille du dock" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="L'onglet Affichage de la page téléphone : style de verre, taille du dock" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,21 +72,21 @@ Sans pubs, sans encombrement, sans ordinateur.
       <br><br>
       <sub>Un VPN n'est activé que pendant la configuration, pour joindre l'adb de la TV elle-même ; rien ne quitte la TV. En cas d'échec, <a href="README.md#get-it">donnez les autorisations depuis un ordinateur</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
+    <td valign="top"><img src="docs/settings-4.0.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 Un étang de koïs en économiseur</h3>
       L'étang suit le vrai ciel de chez vous : soleil, coucher de soleil, brume, pluie et nuit.
     </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="L'étang de koïs la nuit"></td>
+    <td valign="top"><img src="docs/pond-4.0.jpg" alt="L'étang de koïs la nuit"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 Onze langues</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский, quelle que soit la langue de la TV.
     </td>
-    <td valign="top"><img src="docs/language.jpg" alt="Le menu Langue"></td>
+    <td valign="top"><img src="docs/language-4.0.jpg" alt="Le menu Langue"></td>
   </tr>
 </table>
 
@@ -106,6 +106,12 @@ Sans pubs, sans encombrement, sans ordinateur.
 
 Les versions suivantes s'installent depuis **Paramètres › Mises à jour** sur la TV. Pour compiler vous-même ou donner les autorisations depuis un ordinateur, voir la [version anglaise](README.md#get-it).
 
+## ☕ Soutenir Glass Pro Launcher
+
+Glass Pro Launcher est gratuit, sans pubs ni pistage, et je le développe sur mon temps libre. S'il vous plaît, un café m'aide à continuer à l'améliorer. Merci !
+
+<a href="https://buymeacoffee.com/kennethlo1w"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
 ## À essayer aussi : BV Pro
 
 <a href="https://github.com/kennethlo321/bv-pro"><img src="https://raw.githubusercontent.com/kennethlo321/bv-pro/master/icon.png" alt="BV Pro" width="120"></a>
@@ -122,8 +128,6 @@ Glass Pro Launcher s'appuie sur ces projets open source (détails dans la [versi
 [Stickman](https://github.com/MohamedNofal/stickman) (adb sans ordinateur).
 
 Créé par Kenneth avec **[Claude Code](https://claude.com/claude-code)** d'Anthropic.
-
-<sub>☕ Si Glass Pro Launcher vous est utile, vous pouvez <a href="https://buymeacoffee.com/kennethlo1w">m'offrir un café</a>.</sub>
 
 <div align="center">
 <br>

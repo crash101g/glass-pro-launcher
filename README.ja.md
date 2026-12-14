@@ -13,7 +13,7 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="Glass Pro Launcher 4.0 の 1 分紹介を再生" width="900"></a>
+<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Glass Pro Launcher 4.0 の 1 分紹介を再生" width="900"></a>
 
 <sub>▶ <a href="docs/intro.mp4">1 分紹介を見る</a> (59 秒)</sub>
 
@@ -27,7 +27,7 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
       <h3>🎬 自分の動画を背景に</h3>
       スマホから写真や短い動画（最大 4K）を送ると、ホーム画面の背景になります。動画はまずテレビで試し再生し、なめらかに再生できるものだけを使います。リモコンを置いてしばらくすると Dock が消え、時計と動画だけが残ります。ボタンを押せば戻ります。
       <br><br>
-      <img src="docs/live-background.gif" alt="動画が背景：Dock とボタンが消えて時計だけになる" width="640">
+      <img src="docs/live-background-4.0.gif" alt="動画が背景：Dock とボタンが消えて時計だけになる" width="640">
     </td>
   </tr>
   <tr>
@@ -35,21 +35,21 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
       <h3>🪟 本物のガラス</h3>
       <b>すりガラス</b>は後ろの動画をリアルタイムでぼかします（Android 12 以降は GPU で処理）。<b>クリアガラス</b>は背景が透けて見えます。Dock と時計は小さくでき、Dock には 4、5、6 個のアプリを置けます。
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="動画背景の上のクリアガラスと小さめの Dock"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="動画背景の上のクリアガラスと小さめの Dock"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Apple TV のようにすっきり</h3>
       大きなガラスのタイル、静かな Dock と時計。広告もおすすめ枠もありません。下を押すと、すべてのアプリが整然と並びます。
     </td>
-    <td valign="top"><img src="docs/all-apps.jpg" alt="Dock の下にすべてのアプリ"></td>
+    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Dock の下にすべてのアプリ"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 自分好みに</h3>
       アプリでメニューを押すと、<b>移動</b>、<b>非表示</b>、<b>名前の変更</b>、自分の<b>アイコン</b>への変更ができます。たまにしか使わないアプリは 🔗 ボタンの<b>ショートカット</b>へ。
     </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="アプリのメニュー：アプリ情報、移動、非表示、その他"></td>
+    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="アプリのメニュー：アプリ情報、移動、非表示、その他"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -63,7 +63,7 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
       </ul>
       すべて家のネットワーク内で完結します。
     </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="スマホ設定ページの表示タブ：ガラスの種類、Dock のサイズ" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="スマホ設定ページの表示タブ：ガラスの種類、Dock のサイズ" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,21 +72,21 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
       <br><br>
       <sub>設定中だけ VPN を使い、テレビ自身の adb に接続します。データはテレビの外に出ません。うまくいかない場合は<a href="README.md#get-it">パソコンから権限を設定</a>してください。</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
+    <td valign="top"><img src="docs/settings-4.0.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 鯉の池のスクリーンセーバー</h3>
       池はあなたの地域の本当の空に合わせて変わります：晴れ、夕暮れ、霧、雨、夜。
     </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="夜の鯉の池のスクリーンセーバー"></td>
+    <td valign="top"><img src="docs/pond-4.0.jpg" alt="夜の鯉の池のスクリーンセーバー"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 11 言語</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский。テレビの言語設定に関係なく選べます。
     </td>
-    <td valign="top"><img src="docs/language.jpg" alt="言語メニュー"></td>
+    <td valign="top"><img src="docs/language-4.0.jpg" alt="言語メニュー"></td>
   </tr>
 </table>
 
@@ -106,6 +106,12 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
 
 新しいバージョンはテレビの **設定 › アップデート** からインストールできます。自分でビルドする方法やパソコンから権限を設定する方法は [英語版](README.md#get-it) をご覧ください。
 
+## ☕ Glass Pro Launcher を応援する
+
+Glass Pro Launcher は無料で、広告もトラッキングもありません。自分の時間を使って作っています。気に入ってもらえたら、コーヒー 1 杯の応援が今後の改善の力になります。ありがとうございます！
+
+<a href="https://buymeacoffee.com/kennethlo1w"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
 ## おすすめ：BV Pro
 
 <a href="https://github.com/kennethlo321/bv-pro"><img src="https://raw.githubusercontent.com/kennethlo321/bv-pro/master/icon.png" alt="BV Pro" width="120"></a>
@@ -121,8 +127,6 @@ Glass Pro Launcher は次のオープンソースプロジェクトをもとに�
 [Stickman](https://github.com/MohamedNofal/stickman)（パソコン不要の adb）。
 
 Kenneth と Anthropic の **[Claude Code](https://claude.com/claude-code)** で作りました。
-
-<sub>☕ Glass Pro Launcher が役に立ったら、<a href="https://buymeacoffee.com/kennethlo1w">コーヒーをおごって</a>いただけるとうれしいです。</sub>
 
 <div align="center">
 <br>

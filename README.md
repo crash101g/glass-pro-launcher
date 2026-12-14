@@ -20,7 +20,7 @@ No ads, no clutter, no computer needed.
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="Play the 1-minute tour of Glass Pro Launcher 4.0" width="900"></a>
+<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Play the 1-minute tour of Glass Pro Launcher 4.0" width="900"></a>
 
 <sub>▶ <a href="docs/intro.mp4">Watch the 1-minute tour</a> (59 s)</sub>
 
@@ -36,7 +36,7 @@ No ads, no clutter, no computer needed.
       test-played on your TV first, so only ones it plays smoothly are used. Leave the remote alone and the dock fades
       away, leaving just the clock and your video; any button brings it back.
       <br><br>
-      <img src="docs/live-background.gif" alt="A video as the background: the dock and buttons fade away, leaving the clock" width="640">
+      <img src="docs/live-background-4.0.gif" alt="A video as the background: the dock and buttons fade away, leaving the clock" width="640">
     </td>
   </tr>
   <tr>
@@ -46,14 +46,14 @@ No ads, no clutter, no computer needed.
       <b>Clear</b> glass lets the background show through. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
       the dock.
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="Clear glass and a smaller dock over a video background"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="Clear glass and a smaller dock over a video background"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Clean, like Apple TV</h3>
       Big glassy tiles, a quiet dock and a clock. No sponsored rows, no ads. Press down for every app in a tidy grid.
     </td>
-    <td valign="top"><img src="docs/all-apps.jpg" alt="Every app in a grid under the dock"></td>
+    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Every app in a grid under the dock"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -61,7 +61,7 @@ No ads, no clutter, no computer needed.
       Press Menu on any app to <b>move</b> it, <b>hide</b> it, <b>rename</b> it or give it your own <b>icon</b>.
       Apps you only need now and then go in <b>Shortcuts</b>, behind the 🔗 button.
     </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="An app's menu: App Info, Move, Hide, More"></td>
+    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="An app's menu: App Info, Move, Hide, More"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -75,7 +75,7 @@ No ads, no clutter, no computer needed.
       </ul>
       It all stays on your home network.
     </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="The phone page's Display tab: glass style, dock size slider" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="The phone page's Display tab: glass style, dock size slider" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -86,14 +86,14 @@ No ads, no clutter, no computer needed.
       <sub>Setup turns on a VPN only while it runs, just to reach the TV's own adb; nothing leaves the TV. If it
       fails, give the permissions <a href="#get-it">from a computer</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
+    <td valign="top"><img src="docs/settings-4.0.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 Koi pond screensaver</h3>
       The pond follows the real sky where you are: sun, sunset, mist, rain and night.
     </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="The koi pond screensaver at night"></td>
+    <td valign="top"><img src="docs/pond-4.0.jpg" alt="The koi pond screensaver at night"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -101,7 +101,7 @@ No ads, no clutter, no computer needed.
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano and Русский,
       whatever the TV is set to.
     </td>
-    <td valign="top"><img src="docs/language.jpg" alt="The Language menu"></td>
+    <td valign="top"><img src="docs/language-4.0.jpg" alt="The Language menu"></td>
   </tr>
 </table>
 
@@ -236,6 +236,12 @@ Git Bash and needs Python. Packages are disabled, not removed.
 
 </details>
 
+## ☕ Support Glass Pro Launcher
+
+Glass Pro Launcher is free, with no ads and no tracking, and I build it in my own time. If you enjoy it, a coffee helps me keep improving it. Thank you!
+
+<a href="https://buymeacoffee.com/kennethlo1w"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
 ## Also try: BV Pro
 
 <a href="https://github.com/kennethlo321/bv-pro"><img src="https://raw.githubusercontent.com/kennethlo321/bv-pro/master/icon.png" alt="BV Pro" width="120"></a>
@@ -269,8 +275,6 @@ Glass Pro Launcher stands on other people's open-source work. Please go give the
 - Icons based on Google's **Material Icons**, Apache License 2.0.
 - Built by Kenneth together with **[Claude Code](https://claude.com/claude-code)** by Anthropic, which wrote and
   tested much of the code, the translations and this README on a real Fire TV.
-
-<sub>☕ If Glass Pro Launcher is useful to you, you can <a href="https://buymeacoffee.com/kennethlo1w">buy me a coffee</a>.</sub>
 
 <div align="center">
 <br>

@@ -13,7 +13,7 @@
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="播放 Glass Pro Launcher 4.0 一分鐘介紹" width="900"></a>
+<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="播放 Glass Pro Launcher 4.0 一分鐘介紹" width="900"></a>
 
 <sub>▶ <a href="docs/intro.mp4">觀看一分鐘介紹</a> (59 秒)</sub>
 
@@ -27,7 +27,7 @@
       <h3>🎬 用你自己的影片做背景</h3>
       在手機選一張相片或一段短片（最高 4K），就會變成主畫面背景。每段影片都會先在電視試播，只用播得順的。放下遙控一會兒，Dock 會淡出，只留下時鐘和你的影片；按任何按鈕就回來。
       <br><br>
-      <img src="docs/live-background.gif" alt="影片做背景：Dock 和按鈕淡出，只剩時鐘" width="640">
+      <img src="docs/live-background-4.0.gif" alt="影片做背景：Dock 和按鈕淡出，只剩時鐘" width="640">
     </td>
   </tr>
   <tr>
@@ -35,21 +35,21 @@
       <h3>🪟 真正的玻璃</h3>
       <b>毛玻璃</b>即時模糊後面的影片，Android 12 以上由 GPU 處理。<b>透明玻璃</b>讓背景透出來。Dock 和時鐘可以縮小，Dock 可放 4、5 或 6 個應用程式。
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="影片背景上的透明玻璃和較小的 Dock"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="影片背景上的透明玻璃和較小的 Dock"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ 像 Apple TV 一樣簡潔</h3>
       大玻璃圖塊、安靜的 Dock 和時鐘。沒有推廣內容，沒有廣告。按下，所有應用程式整齊排列。
     </td>
-    <td valign="top"><img src="docs/all-apps.jpg" alt="Dock 下面的所有應用程式"></td>
+    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Dock 下面的所有應用程式"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 隨你喜歡</h3>
       在任何應用程式按 Menu，就可以<b>移動</b>、<b>隱藏</b>、<b>改名</b>或換上自己的<b>圖示</b>。偶爾才用的應用程式可放進 🔗 按鈕後面的<b>捷徑</b>。
     </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="應用程式選單：應用程式資訊、移動、隱藏、更多"></td>
+    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="應用程式選單：應用程式資訊、移動、隱藏、更多"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -63,7 +63,7 @@
       </ul>
       全部只在你家的網絡內進行。
     </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="手機設定頁的顯示分頁：玻璃樣式、Dock 大小" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="手機設定頁的顯示分頁：玻璃樣式、Dock 大小" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,21 +72,21 @@
       <br><br>
       <sub>設定期間只會暫時開啟 VPN，用來連接電視自己的 adb，資料不會離開電視。如果失敗，可以<a href="README.md#get-it">用電腦設定權限</a>。</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="設定選單，ADB Shell 旁邊有綠點"></td>
+    <td valign="top"><img src="docs/settings-4.0.jpg" alt="設定選單，ADB Shell 旁邊有綠點"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 錦鯉池螢幕保護</h3>
       錦鯉池跟著你所在地的真實天空變化：晴天、日落、霧、雨和夜晚。
     </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="夜晚的錦鯉池螢幕保護"></td>
+    <td valign="top"><img src="docs/pond-4.0.jpg" alt="夜晚的錦鯉池螢幕保護"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 11 種語言</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский，不受電視語言影響。
     </td>
-    <td valign="top"><img src="docs/language.jpg" alt="語言選單"></td>
+    <td valign="top"><img src="docs/language-4.0.jpg" alt="語言選單"></td>
   </tr>
 </table>
 
@@ -106,6 +106,12 @@
 
 之後的新版本可在電視上的**設定 › 更新**安裝。自行編譯或用電腦設定權限，請看[英文版說明](README.md#get-it)。
 
+## ☕ 支持 Glass Pro Launcher
+
+Glass Pro Launcher 完全免費，沒有廣告，也沒有追蹤，是我用自己的時間製作的。如果你喜歡，請我喝杯咖啡，可以幫助我繼續改進它。謝謝！
+
+<a href="https://buymeacoffee.com/kennethlo1w"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
 ## 推薦：BV Pro
 
 <a href="https://github.com/kennethlo321/bv-pro"><img src="https://raw.githubusercontent.com/kennethlo321/bv-pro/master/icon.png" alt="BV Pro" width="120"></a>
@@ -121,8 +127,6 @@ Glass Pro Launcher 建基於以下開源項目，詳情見[英文版](README.md#
 [Stickman](https://github.com/MohamedNofal/stickman)（免電腦 adb）。
 
 由 Kenneth 與 Anthropic 的 **[Claude Code](https://claude.com/claude-code)** 一起製作。
-
-<sub>☕ 如果 Glass Pro Launcher 對你有用，可以<a href="https://buymeacoffee.com/kennethlo1w">請我喝杯咖啡</a>。</sub>
 
 <div align="center">
 <br>

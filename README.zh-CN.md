@@ -13,7 +13,7 @@
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="播放 Glass Pro Launcher 4.0 一分钟介绍" width="900"></a>
+<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="播放 Glass Pro Launcher 4.0 一分钟介绍" width="900"></a>
 
 <sub>▶ <a href="docs/intro.mp4">观看一分钟介绍</a> (59 秒)</sub>
 
@@ -27,7 +27,7 @@
       <h3>🎬 用你自己的视频做背景</h3>
       在手机选一张照片或一段短视频（最高 4K），就会变成主界面背景。每段视频都会先在电视试播，只用播得流畅的。放下遥控器一会儿，Dock 会淡出，只留下时钟和你的视频；按任意按钮就回来。
       <br><br>
-      <img src="docs/live-background.gif" alt="视频做背景：Dock 和按钮淡出，只剩时钟" width="640">
+      <img src="docs/live-background-4.0.gif" alt="视频做背景：Dock 和按钮淡出，只剩时钟" width="640">
     </td>
   </tr>
   <tr>
@@ -35,21 +35,21 @@
       <h3>🪟 真正的玻璃</h3>
       <b>毛玻璃</b>实时模糊后面的视频，Android 12 及以上由 GPU 处理。<b>透明玻璃</b>让背景透出来。Dock 和时钟可以缩小，Dock 可放 4、5 或 6 个应用。
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="视频背景上的透明玻璃和较小的 Dock"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="视频背景上的透明玻璃和较小的 Dock"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ 像 Apple TV 一样简洁</h3>
       大玻璃图块、安静的 Dock 和时钟。没有推广内容，没有广告。按下，所有应用整齐排列。
     </td>
-    <td valign="top"><img src="docs/all-apps.jpg" alt="Dock 下面的所有应用"></td>
+    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Dock 下面的所有应用"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 随你喜欢</h3>
       在任何应用上按 Menu，就可以<b>移动</b>、<b>隐藏</b>、<b>改名</b>或换上自己的<b>图标</b>。偶尔才用的应用可放进 🔗 按钮后面的<b>快捷方式</b>。
     </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="应用菜单：应用信息、移动、隐藏、更多"></td>
+    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="应用菜单：应用信息、移动、隐藏、更多"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -63,7 +63,7 @@
       </ul>
       全部只在你家的网络内进行。
     </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="手机设置页的显示标签：玻璃样式、Dock 大小" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="手机设置页的显示标签：玻璃样式、Dock 大小" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,21 +72,21 @@
       <br><br>
       <sub>设置期间只会临时开启 VPN，用来连接电视自己的 adb，数据不会离开电视。如果失败，可以<a href="README.md#get-it">用电脑设置权限</a>。</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
+    <td valign="top"><img src="docs/settings-4.0.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 锦鲤池屏保</h3>
       锦鲤池跟着你所在地的真实天空变化：晴天、日落、雾、雨和夜晚。
     </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="夜晚的锦鲤池屏保"></td>
+    <td valign="top"><img src="docs/pond-4.0.jpg" alt="夜晚的锦鲤池屏保"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 11 种语言</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский，不受电视语言影响。
     </td>
-    <td valign="top"><img src="docs/language.jpg" alt="语言菜单"></td>
+    <td valign="top"><img src="docs/language-4.0.jpg" alt="语言菜单"></td>
   </tr>
 </table>
 
@@ -106,6 +106,12 @@
 
 之后的新版本可在电视上的**设置 › 更新**安装。自行编译或用电脑设置权限，请看[英文版说明](README.md#get-it)。
 
+## ☕ 支持 Glass Pro Launcher
+
+Glass Pro Launcher 完全免费，没有广告，也没有追踪，是我用自己的时间制作的。如果你喜欢，请我喝杯咖啡，可以帮助我继续改进它。谢谢！
+
+<a href="https://buymeacoffee.com/kennethlo1w"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
 ## 推荐：BV Pro
 
 <a href="https://github.com/kennethlo321/bv-pro"><img src="https://raw.githubusercontent.com/kennethlo321/bv-pro/master/icon.png" alt="BV Pro" width="120"></a>
@@ -121,8 +127,6 @@ Glass Pro Launcher 基于以下开源项目，详情见[英文版](README.md#cre
 [Stickman](https://github.com/MohamedNofal/stickman)（免电脑 adb）。
 
 由 Kenneth 与 Anthropic 的 **[Claude Code](https://claude.com/claude-code)** 一起制作。
-
-<sub>☕ 如果 Glass Pro Launcher 对你有用，可以<a href="https://buymeacoffee.com/kennethlo1w">请我喝杯咖啡</a>。</sub>
 
 <div align="center">
 <br>

@@ -13,7 +13,7 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster.jpg" alt="Glass Pro Launcher 4.0 1분 소개 재생" width="900"></a>
+<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Glass Pro Launcher 4.0 1분 소개 재생" width="900"></a>
 
 <sub>▶ <a href="docs/intro.mp4">1분 소개 보기</a> (59초)</sub>
 
@@ -27,7 +27,7 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
       <h3>🎬 내 동영상을 배경으로</h3>
       휴대폰에서 사진이나 짧은 동영상(최대 4K)을 보내면 홈 화면 배경이 됩니다. 동영상은 먼저 TV에서 시험 재생해 부드럽게 재생되는 것만 사용합니다. 리모컨을 잠시 놓아두면 Dock이 사라지고 시계와 동영상만 남습니다. 아무 버튼이나 누르면 돌아옵니다.
       <br><br>
-      <img src="docs/live-background.gif" alt="동영상 배경: Dock과 버튼이 사라져 시계만 남음" width="640">
+      <img src="docs/live-background-4.0.gif" alt="동영상 배경: Dock과 버튼이 사라져 시계만 남음" width="640">
     </td>
   </tr>
   <tr>
@@ -35,21 +35,21 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
       <h3>🪟 진짜 유리</h3>
       <b>젖빛 유리</b>는 뒤의 동영상을 실시간으로 흐리게 합니다(Android 12 이상은 GPU가 처리). <b>투명 유리</b>는 배경이 비쳐 보입니다. Dock과 시계를 작게 할 수 있고, Dock에 앱을 4, 5, 6개 둘 수 있습니다.
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass.jpg" alt="동영상 배경 위의 투명 유리와 작아진 Dock"></td>
+    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="동영상 배경 위의 투명 유리와 작아진 Dock"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Apple TV처럼 깔끔하게</h3>
       큼직한 유리 타일, 조용한 Dock과 시계. 광고도 추천 줄도 없습니다. 아래를 누르면 모든 앱이 깔끔하게 정렬됩니다.
     </td>
-    <td valign="top"><img src="docs/all-apps.jpg" alt="Dock 아래의 모든 앱"></td>
+    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Dock 아래의 모든 앱"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 내 마음대로</h3>
       앱에서 메뉴를 누르면 <b>이동</b>, <b>숨기기</b>, <b>이름 바꾸기</b>, 나만의 <b>아이콘</b> 지정을 할 수 있습니다. 가끔 쓰는 앱은 🔗 버튼 뒤의 <b>바로가기</b>에 넣으세요.
     </td>
-    <td valign="top"><img src="docs/app-menu.jpg" alt="앱 메뉴: 앱 정보, 이동, 숨기기, 더 보기"></td>
+    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="앱 메뉴: 앱 정보, 이동, 숨기기, 더 보기"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -63,7 +63,7 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
       </ul>
       모두 집 네트워크 안에서만 이루어집니다.
     </td>
-    <td valign="top"><img src="docs/phone-settings.jpg" alt="휴대폰 설정 페이지의 디스플레이 탭: 유리 스타일, Dock 크기" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="휴대폰 설정 페이지의 디스플레이 탭: 유리 스타일, Dock 크기" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,21 +72,21 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
       <br><br>
       <sub>설정하는 동안에만 VPN을 켜서 TV 자체의 adb에 연결합니다. 데이터는 TV 밖으로 나가지 않습니다. 실패하면 <a href="README.md#get-it">컴퓨터로 권한을 설정</a>하세요.</sub>
     </td>
-    <td valign="top"><img src="docs/settings.jpg" alt="ADB Shell 옆에 초록 점이 있는 설정 메뉴"></td>
+    <td valign="top"><img src="docs/settings-4.0.jpg" alt="ADB Shell 옆에 초록 점이 있는 설정 메뉴"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 잉어 연못 화면 보호기</h3>
       연못은 사는 곳의 실제 하늘을 따라 바뀝니다: 맑음, 노을, 안개, 비, 밤.
     </td>
-    <td valign="top"><img src="docs/pond.jpg" alt="밤의 잉어 연못 화면 보호기"></td>
+    <td valign="top"><img src="docs/pond-4.0.jpg" alt="밤의 잉어 연못 화면 보호기"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 11개 언어</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский. TV 언어 설정과 상관없이 고를 수 있습니다.
     </td>
-    <td valign="top"><img src="docs/language.jpg" alt="언어 메뉴"></td>
+    <td valign="top"><img src="docs/language-4.0.jpg" alt="언어 메뉴"></td>
   </tr>
 </table>
 
@@ -106,6 +106,12 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
 
 새 버전은 TV의 **설정 › 업데이트**에서 설치할 수 있습니다. 직접 빌드하거나 컴퓨터로 권한을 설정하는 방법은 [영어 버전](README.md#get-it)을 참고하세요.
 
+## ☕ Glass Pro Launcher 후원하기
+
+Glass Pro Launcher는 무료이며 광고도 추적도 없습니다. 제 시간을 들여 만들고 있습니다. 마음에 드셨다면 커피 한 잔이 앞으로의 개선에 큰 힘이 됩니다. 감사합니다!
+
+<a href="https://buymeacoffee.com/kennethlo1w"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
 ## 추천: BV Pro
 
 <a href="https://github.com/kennethlo321/bv-pro"><img src="https://raw.githubusercontent.com/kennethlo321/bv-pro/master/icon.png" alt="BV Pro" width="120"></a>
@@ -121,8 +127,6 @@ Glass Pro Launcher는 다음 오픈 소스 프로젝트를 바탕으로 만들�
 [Stickman](https://github.com/MohamedNofal/stickman)(컴퓨터 없는 adb).
 
 Kenneth와 Anthropic의 <b><a href="https://claude.com/claude-code">Claude Code</a></b>가 함께 만들었습니다.
-
-<sub>☕ Glass Pro Launcher가 도움이 되었다면 <a href="https://buymeacoffee.com/kennethlo1w">커피 한 잔</a> 사 주세요.</sub>
 
 <div align="center">
 <br>
