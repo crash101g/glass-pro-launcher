@@ -705,3 +705,4 @@ Glass Pro Launcher 係主畫面；佢開唔到，用家連設定都入唔到。�
 - **GitHub 介紹圖重影**：用 4K Google TV 模擬器（GP_TV_4K，`-gpu host`，NVIDIA RTX 5070）、Kenneth 電視嘅動態背景、設定同 GitHub 訂閱 apps，毛玻璃、high 等級、Dock 光暈全開。docs/ 入面除 banner.png 同 now-playing.jpg（模擬器冇播放中嘅音樂）外全部換新；README 6 種語言嘅圖片說明跟住改（主畫面冇 Now Playing、背景唔再係貓）。另剪咗一條 59 秒介紹片。
 - **README（英文）重新排版**（Kenneth）：頂部主畫面相換成介紹片封面（`docs/intro-poster.jpg`，撳落去開 `docs/intro.mp4`，720p、9 MB、有鋼琴配樂）。「Why Glass Pro Launcher」按重點排：影片背景、毛玻璃、簡潔、自訂、手機設定、唔使電腦、錦鯉、11 種語言；Now Playing、網絡狀態等收入「Also」一行。Credits 下面低調加 Buy Me a Coffee 連結。其他 5 種語言（法、日、韓、簡、繁）都跟咗新排版同 Buy Me a Coffee。README 唔再用嘅 home、move、customize、shortcuts、status、now-playing 六張圖已刪。
 - **README 跟進**（Kenneth）：GitHub 快取令新圖顯示成舊圖，圖片改名加 `-4.0`（例如 `clear-glass-4.0.jpg`）。Buy Me a Coffee 由 Credits 下面細字改成獨立一段「☕ Support Glass Pro Launcher」（喺 BV Pro 之前，有官方黃色掣），6 種語言。
+- **介紹片直接播**：GitHub 檔案頁播唔到 9 MB 嘅片，改用 Kenneth 喺 issue #1 上載得到嘅 `user-attachments` 連結，6 種語言 README 頂部直接播。`docs/intro.mp4` 同封面圖唔再用，已刪。Release notes 嘅片連結都改咗。

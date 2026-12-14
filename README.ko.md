@@ -13,9 +13,7 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Glass Pro Launcher 4.0 1분 소개 재생" width="900"></a>
-
-<sub>▶ <a href="docs/intro.mp4">1분 소개 보기</a> (59초)</sub>
+https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 </div>
 

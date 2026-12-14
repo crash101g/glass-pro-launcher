@@ -20,9 +20,7 @@ No ads, no clutter, no computer needed.
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Play the 1-minute tour of Glass Pro Launcher 4.0" width="900"></a>
-
-<sub>▶ <a href="docs/intro.mp4">Watch the 1-minute tour</a> (59 s)</sub>
+https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 </div>
 

@@ -13,9 +13,7 @@
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="播放 Glass Pro Launcher 4.0 一分鐘介紹" width="900"></a>
-
-<sub>▶ <a href="docs/intro.mp4">觀看一分鐘介紹</a> (59 秒)</sub>
+https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 </div>
 

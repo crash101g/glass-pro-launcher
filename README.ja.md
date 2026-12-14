@@ -13,9 +13,7 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Glass Pro Launcher 4.0 の 1 分紹介を再生" width="900"></a>
-
-<sub>▶ <a href="docs/intro.mp4">1 分紹介を見る</a> (59 秒)</sub>
+https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 </div>
 

@@ -13,9 +13,7 @@ Sans pubs, sans encombrement, sans ordinateur.
 
 <br>
 
-<a href="docs/intro.mp4"><img src="docs/intro-poster-4.0.jpg" alt="Lire la visite guidée de 1 minute de Glass Pro Launcher 4.0" width="900"></a>
-
-<sub>▶ <a href="docs/intro.mp4">Voir la visite guidée de 1 minute</a> (59 s)</sub>
+https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 </div>
 
