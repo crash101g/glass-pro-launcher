@@ -94,7 +94,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 1. **Sur la TV :** Paramètres › Ma Fire TV › À propos, cliquez 7 fois sur le nom. Dans les Options pour les développeurs,
    activez **Débogage ADB** et **Installer des applis inconnues** pour Downloader.
-2. **Installez l'APK :** prenez **Downloader** dans l'Appstore et ouvrez-y cette adresse :
+2. **Installez l'APK :** prenez **Downloader** dans l'Appstore et saisissez le code **7175518**, ou cette adresse :
 
    ```
    https://github.com/kennethlo321/glass-pro-launcher/releases/latest/download/GlassProLauncher.apk

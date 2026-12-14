@@ -111,7 +111,7 @@ Glass Pro Launcher · ⬆️ updates itself from GitHub · 🛡️ falls back to
 
 1. **On the TV:** Settings › My Fire TV › About, click the name 7 times. In Developer Options turn on
    **ADB debugging** (Glass Pro Launcher uses it to set itself up) and **Install unknown apps** for Downloader.
-2. **Install the APK.** Get **Downloader** from the Appstore and open this address in it:
+2. **Install the APK.** Get **Downloader** from the Appstore and enter the code **7175518**, or this address:
 
    ```
    https://github.com/kennethlo321/glass-pro-launcher/releases/latest/download/GlassProLauncher.apk

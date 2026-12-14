@@ -94,7 +94,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 1. **テレビで:** 設定 › My Fire TV › バージョン情報 で、名前を 7 回クリック。開発者オプションで
    **ADB デバッグ** と、Downloader の **不明なアプリのインストール** をオンにします。
-2. **APK をインストール:** アプリストアから **Downloader** を入れて、次のアドレスを開きます。
+2. **APK をインストール:** アプリストアから **Downloader** を入れて、コード **7175518** か、次のアドレスを入力します。
 
    ```
    https://github.com/kennethlo321/glass-pro-launcher/releases/latest/download/GlassProLauncher.apk

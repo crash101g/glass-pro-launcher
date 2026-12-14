@@ -94,7 +94,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 1. **在電視上：** 設定 › My Fire TV › About，連按名稱 7 次。在 Developer Options 開啟 **ADB debugging** 和
    Downloader 的 **Install unknown apps**。
-2. **安裝 APK：** 從 Appstore 下載 **Downloader**，輸入以下網址：
+2. **安裝 APK：** 從 Appstore 下載 **Downloader**，輸入代碼 **7175518**，或以下網址：
 
    ```
    https://github.com/kennethlo321/glass-pro-launcher/releases/latest/download/GlassProLauncher.apk

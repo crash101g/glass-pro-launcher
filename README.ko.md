@@ -94,7 +94,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
 
 1. **TV에서:** 설정 › My Fire TV › 정보에서 이름을 7번 클릭합니다. 개발자 옵션에서 **ADB 디버깅**과
    Downloader의 **출처를 알 수 없는 앱 설치**를 켭니다.
-2. **APK 설치:** 앱스토어에서 **Downloader**를 설치하고 다음 주소를 엽니다.
+2. **APK 설치:** 앱스토어에서 **Downloader**를 설치하고 코드 **7175518** 또는 다음 주소를 입력합니다.
 
    ```
    https://github.com/kennethlo321/glass-pro-launcher/releases/latest/download/GlassProLauncher.apk
