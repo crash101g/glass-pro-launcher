@@ -154,7 +154,7 @@ public class HomeActivity extends Activity {
         @Override public AdbShell adb() { return adbShell; }
         @Override public void checkForUpdate(boolean asked) { HomeActivity.this.checkForUpdate(asked); }
         @Override public void installUpdate(Updater.Release update) { HomeActivity.this.installUpdate(update); }
-        @Override public void installGitHub(GitHubApps.Sub app) { HomeActivity.this.installGitHub(app); }
+        @Override public void installGitHub(GitHubApps.Sub app) { confirmGitHub(app); } // its release notes first
         @Override public void updateDotChanged() { showUpdateDot(); }
     });
 
@@ -217,6 +217,7 @@ public class HomeActivity extends Activity {
         safeModeReverted = SafeMode.onStart(getFilesDir(), System.currentTimeMillis());
         HomeButtonService.ensureRunning(this);
         AdbShell.allowListenerOnOldAndroid(this);
+        HomeKeeper.start(this);
         setContentView(R.layout.activity_home);
         density = getResources().getDisplayMetrics().density;
         layoutConfig = new android.content.res.Configuration(getResources().getConfiguration());
@@ -370,8 +371,14 @@ public class HomeActivity extends Activity {
         String version = Updater.currentVersion(this), last = prefs.getString("lastVersion", null);
         if (!version.equals(last)) { // the first start after an update says so
             prefs.edit().putString("lastVersion", version).apply();
-            if (last != null) main.postDelayed(() -> notice(getString(R.string.notice_updated_to, Updater.shown(version))), 600);
+            if (last != null && ReleaseNotes.showAfterUpdate(this) && ReleaseNotes.whatsNew(this, version) != null) {
+                prefs.edit().putString("whatsNewFor", version).apply(); // shown once the home screen has settled
+            } else if (last != null) {
+                main.postDelayed(() -> notice(getString(R.string.notice_updated_to, Updater.shown(version))), 600);
+            }
         }
+        main.removeCallbacks(showWhatsNew);
+        if (prefs.getString("whatsNewFor", null) != null) main.postDelayed(showWhatsNew, WHATS_NEW_AFTER_MS);
     }
 
     // ---------------------------------------------------------------- updates (Settings › Updates)
@@ -440,6 +447,77 @@ public class HomeActivity extends Activity {
         return s.version != null ? s.version : s.tag;
     }
 
+    // ---------------------------------------------------------------- release notes (the centred glass panel)
+
+    /**
+     * After Glass Pro Launcher updates: its CHANGELOG section for the new version, once, in the middle of the
+     * screen. Waits for the home screen to settle (at boot, Fire OS 6's home keeper may still be bringing it to the
+     * front), and for any menu, move or notice to finish. Settings › Updates turns it off.
+     */
+    private static final long WHATS_NEW_AFTER_MS = 3000, WHATS_NEW_RETRY_MS = 2000;
+    private final Runnable showWhatsNew = new Runnable() {
+        @Override public void run() {
+            if (stopped) return; // onResume asks again
+            String version = prefs.getString("whatsNewFor", null);
+            if (version == null) return;
+            if (menuOpen || moving || noticeShowing) {
+                main.postDelayed(this, WHATS_NEW_RETRY_MS);
+                return;
+            }
+            prefs.edit().remove("whatsNewFor").apply();
+            String notes = ReleaseNotes.whatsNew(HomeActivity.this, version);
+            if (notes == null) return;
+            List<MenuItem> items = new ArrayList<>();
+            items.add(MenuItem.title(getString(R.string.whats_new_title, Updater.shown(version))));
+            items.add(MenuItem.paragraph(ReleaseNotes.render(HomeActivity.this, ReleaseNotes.parse(notes))));
+            items.add(MenuItem.divider());
+            int ok = items.size(); // focus starts on OK, so a stray press doesn't switch it off
+            items.add(new MenuItem(getString(R.string.whats_new_ok), () -> {}));
+            items.add(new MenuItem(getString(R.string.whats_new_never), () -> {
+                ReleaseNotes.setShowAfterUpdate(HomeActivity.this, false); // back on from the phone page (More)
+                notice(getString(R.string.notice_whats_new_off));
+            }));
+            openCentered(items, ok);
+        }
+    };
+
+    /** The centred glass panel; selectRow is the row focus starts on. */
+    private void openCentered(List<MenuItem> items, int selectRow) {
+        centerNext = true;
+        openMenu(pills[topIdx], items);
+        menuIdx = selectRow;
+        updateMenuSelection();
+    }
+
+    /**
+     * Settings › "Update app to version": the release's notes from GitHub first, with Update and Not now (focus on
+     * Not now, so a stray OK doesn't start a download).
+     */
+    private void confirmGitHub(GitHubApps.Sub app) {
+        String name = GitHubApps.label(this, app.pkg), version = versionText(app);
+        notice(getString(R.string.gh_notes_loading));
+        io.execute(() -> {
+            String body = GitHubApps.releaseNotes(app.repo, app.tag);
+            main.post(() -> {
+                if (stopped) return;
+                if (noticeShowing) {
+                    main.removeCallbacks(endNotice);
+                    endNotice.run();
+                }
+                List<ReleaseNotes.Line> lines = ReleaseNotes.parse(body);
+                List<MenuItem> items = new ArrayList<>();
+                items.add(MenuItem.title(getString(R.string.gh_update_to, name, version)));
+                items.add(MenuItem.caption(getString(R.string.gh_update_detail, app.repo)));
+                items.add(MenuItem.paragraph(body == null ? getString(R.string.gh_notes_failed)
+                        : lines.isEmpty() ? getString(R.string.gh_notes_none) : ReleaseNotes.render(this, lines)));
+                items.add(MenuItem.divider());
+                items.add(new MenuItem(getString(R.string.gh_notes_install), () -> installGitHub(app)));
+                items.add(new MenuItem(getString(R.string.gh_notes_later), () -> {}));
+                openCentered(items, items.size() - 1);
+            });
+        });
+    }
+
     private void installGitHub(GitHubApps.Sub app) {
         String name = GitHubApps.label(this, app.pkg), version = versionText(app);
         notice(getString(R.string.notice_gh_downloading, name, version));
@@ -486,6 +564,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        main.removeCallbacks(showWhatsNew);
         main.removeCallbacks(okLongPress); // OK's release may never reach us now
         okHeld = false;
         okLongPressed = false;
@@ -497,6 +576,19 @@ public class HomeActivity extends Activity {
                 .putInt("topIdx", topIdx);
         if (gridIdx < gridApps.size()) e.putString("gridPkg", gridApps.get(gridIdx).packageName);
         e.apply();
+        HomeCover.snapshot((android.view.ViewGroup) root, page, glow, wallpaper, findViewById(R.id.videoHolder)); // Fire OS 6: what covers Amazon's home after Home
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        HomeCover.glassResumed();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) HomeCover.glassFocused();
     }
 
     @Override
@@ -1035,6 +1127,8 @@ public class HomeActivity extends Activity {
     private void openMenu(View anchor, List<MenuItem> items, boolean peek) {
         menuEntries = items;
         menuBack = null;
+        boolean center = centerNext;
+        centerNext = false;
         boolean refresh = menuRefresh && menuOpen && inputsMenu.getVisibility() == View.VISIBLE;
         menuRefresh = false;
         qrOpen = false; // openQrPanel sets it again for its own menu
@@ -1048,8 +1142,12 @@ public class HomeActivity extends Activity {
         inputsMenu.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
         LayoutInflater inflater = LayoutInflater.from(this);
         menuIdx = -1;
+        scrollIdx = -1;
+        scrollView = null;
+        scrollHint = null;
         boolean panel = false;
         for (MenuItem item : items) panel |= item.picture != null;
+        panel |= center;
         for (int i = 0; i < items.size(); i++) {
             MenuItem item = items.get(i);
             if (item.label == null) { // divider
@@ -1078,6 +1176,13 @@ public class HomeActivity extends Activity {
             TextView row = (TextView) inflater.inflate(R.layout.item_input, inputsMenu, false);
             row.setTypeface(Fonts.outfit(this, item.action == null ? 300 : 400));
             if (look.clear() || look.frost()) row.setShadowLayer(dp(4), 0, dp(1), 0xB3000000); // see-through or light frosted menu: keep the words readable
+            if (item.title) {
+                row.setTypeface(Fonts.outfit(this, 500));
+                row.setTextSize(22);
+            } else if (item.paragraph) {
+                row.setTextSize(15);
+                row.setLineSpacing(dp(3), 1f);
+            }
             if (item.caption) {
                 row.setTypeface(Fonts.outfit(this, 500));
                 row.setTextSize(17);
@@ -1122,13 +1227,56 @@ public class HomeActivity extends Activity {
                 row.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
                 row.setMinHeight((int) dp(item.caption ? 30 : 42));
                 row.setPadding(row.getPaddingLeft(), (int) dp(item.caption ? 4 : 8), row.getPaddingRight(), (int) dp(item.caption ? 4 : 8));
+                if (item.paragraph) { // release notes: as many lines as fit on the screen; longer ones scroll
+                    int max = Math.max(4, (int) ((root.getHeight() - dp(CENTER_CHROME_DP)) / row.getLineHeight()));
+                    row.setMaxLines(Integer.MAX_VALUE);
+                    int width = (int) dp(CENTER_PANEL_DP) - inputsMenu.getPaddingLeft() - inputsMenu.getPaddingRight()
+                            - row.getPaddingLeft() - row.getPaddingRight();
+                    CharSequence text = row.getText();
+                    android.text.StaticLayout layout = android.text.StaticLayout.Builder
+                            .obtain(text, 0, text.length(), row.getPaint(), Math.max(1, width))
+                            .setLineSpacing(row.getLineSpacingExtra(), row.getLineSpacingMultiplier()).build();
+                    if (layout.getLineCount() > max) {
+                        // Up from the buttons selects the text; Up and Down then scroll it. A "↓" and a faded
+                        // bottom edge say there's more
+                        int textTop = row.getPaddingTop(), textBottom = row.getPaddingBottom();
+                        row.setPadding(row.getPaddingLeft(), 0, row.getPaddingRight(), (int) dp(8));
+                        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+                        scroll.setFocusable(false);
+                        scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+                        scroll.setVerticalScrollBarEnabled(false);
+                        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                        scroll.setVerticalFadingEdgeEnabled(true);
+                        scroll.setFadingEdgeLength((int) dp(48));
+                        scroll.addView(row, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                        // The "↓" sits in its own strip under the text, so it never covers a word
+                        LinearLayout box = new LinearLayout(this);
+                        box.setOrientation(LinearLayout.VERTICAL);
+                        box.setPadding(0, textTop, 0, 0);
+                        box.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                                (int) (max * row.getLineHeight() + dp(8))));
+                        TextView more = new TextView(this);
+                        more.setText("↓");
+                        more.setTextSize(18);
+                        more.setTextColor(0xCCFFFFFF);
+                        more.setTypeface(Fonts.outfit(this, 500));
+                        more.setGravity(Gravity.CENTER_HORIZONTAL);
+                        more.setPadding(0, 0, 0, Math.max(0, textBottom - (int) dp(6)));
+                        box.addView(more, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                        scrollIdx = i;
+                        scrollView = scroll;
+                        scrollHint = more;
+                        inputsMenu.addView(box);
+                        continue;
+                    }
+                }
             }
             if (item.action != null && menuIdx < 0) menuIdx = i; // status lines and captions aren't selectable
             inputsMenu.addView(row);
         }
         updateMenuSelection();
 
-        inputsMenu.measure(panel ? View.MeasureSpec.makeMeasureSpec((int) dp(QR_PANEL_DP), View.MeasureSpec.EXACTLY)
+        inputsMenu.measure(panel ? View.MeasureSpec.makeMeasureSpec((int) dp(center ? CENTER_PANEL_DP : QR_PANEL_DP), View.MeasureSpec.EXACTLY)
                 : View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         // Lock the width to the content: a divider (a plain View) would otherwise stretch the menu
         // across the whole screen in the real layout pass
@@ -1146,7 +1294,10 @@ public class HomeActivity extends Activity {
         float inDock = anchor.getParent() == dockRow ? dockScale : inBar; // the compact dock is drawn smaller
         float anchorW = anchor.getWidth() * anchor.getScaleX() * inDock, anchorH = anchor.getHeight() * anchor.getScaleY() * inDock;
         float y = anchorY + anchorH + dp(12);
-        if (panel) {
+        if (center) { // What's new, release notes: the middle of the screen
+            x = (root.getWidth() - menuW) / 2f;
+            y = (root.getHeight() - menuH) / 2f;
+        } else if (panel) {
             // The QR panel stays under its pill, nudged up as far as it needs to fit on screen
             y = Math.max(dp(16), Math.min(y, root.getHeight() - menuH - dp(16)));
         } else if (y + menuH > root.getHeight() - dp(16)) {
@@ -1236,20 +1387,60 @@ public class HomeActivity extends Activity {
                 .withEndAction(() -> inputsMenu.setVisibility(View.GONE)).start();
     }
 
+    /** Release notes too long for the panel: their row (selectable, scrolls), the text and its "↓", else -1 / null. */
+    private int scrollIdx = -1;
+    private android.widget.ScrollView scrollView;
+    private View scrollHint;
+    /** How far one Up / Down scrolls the notes, in lines. */
+    private static final int SCROLL_LINES = 4;
+
+    private boolean selectable(int i) {
+        return menuEntries.get(i).action != null || i == scrollIdx;
+    }
+
+    /** Scrolls the release notes by lines (negative: up). Returns false when already at that end. */
+    private boolean scrollNotes(int lines) {
+        android.widget.ScrollView s = scrollView;
+        if (s == null || s.getChildCount() == 0) return false;
+        TextView t = (TextView) s.getChildAt(0);
+        int max = Math.max(0, t.getHeight() - s.getHeight());
+        int from = s.getScrollY();
+        int to = Math.max(0, Math.min(max, from + lines * t.getLineHeight()));
+        if (to == from) return false;
+        s.smoothScrollTo(0, to);
+        if (scrollHint != null) scrollHint.setVisibility(to >= max ? View.INVISIBLE : View.VISIBLE);
+        return true;
+    }
+
+    /** Lines in one page of the notes, for OK on them. */
+    private int notesPage() {
+        TextView t = (TextView) scrollView.getChildAt(0);
+        return Math.max(1, scrollView.getHeight() / Math.max(1, t.getLineHeight()) - 1);
+    }
+
     private void menuKey(int key) {
         switch (key) {
             case KeyEvent.KEYCODE_DPAD_UP: // status lines (no action) are skipped
-                for (int i = menuIdx - 1; i >= 0; i--) if (menuEntries.get(i).action != null) { menuIdx = i; break; }
+                if (menuIdx == scrollIdx && menuIdx >= 0) {
+                    scrollNotes(-SCROLL_LINES);
+                    break;
+                }
+                for (int i = menuIdx - 1; i >= 0; i--) if (selectable(i)) { menuIdx = i; break; }
                 updateMenuSelection();
                 break;
             case KeyEvent.KEYCODE_DPAD_DOWN:
-                for (int i = menuIdx + 1; i < menuEntries.size(); i++) if (menuEntries.get(i).action != null) { menuIdx = i; break; }
+                if (menuIdx == scrollIdx && menuIdx >= 0 && scrollNotes(SCROLL_LINES)) break; // at the end: on to the buttons
+                for (int i = menuIdx + 1; i < menuEntries.size(); i++) if (selectable(i)) { menuIdx = i; break; }
                 updateMenuSelection();
                 break;
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
+                if (menuIdx == scrollIdx && menuIdx >= 0) { // OK on the notes: a page further down
+                    scrollNotes(notesPage());
+                    break;
+                }
                 closeMenu();
                 if (menuIdx < 0) break; // a status-only menu (Wi-Fi, Bluetooth): nothing to run
                 menuEntries.get(menuIdx).action.run();
@@ -1270,7 +1461,7 @@ public class HomeActivity extends Activity {
     private void updateMenuSelection() {
         for (int i = 0; i < inputsMenu.getChildCount(); i++) {
             View child = inputsMenu.getChildAt(i);
-            if (!(child instanceof TextView)) continue; // dividers keep their own colour
+            if (!(child instanceof TextView) && i != scrollIdx) continue; // dividers keep their own colour
             child.setBackgroundResource(i == menuIdx ? R.drawable.menu_row_selected : 0);
         }
     }
@@ -2201,6 +2392,10 @@ public class HomeActivity extends Activity {
     // ---------------------------------------------------------------- Advanced Settings (QR pill, phone page)
 
     private static final int QR_DP = 200, QR_PANEL_DP = 300;
+    /** The centred panel (What's new, release notes): its width, and the room its title, buttons and margins take. */
+    private static final int CENTER_PANEL_DP = 640, CENTER_CHROME_DP = 230;
+    /** The next openMenu draws the centred panel (see openCentered). */
+    private boolean centerNext;
     /** The QR panel is the open menu: phone-page news (started, phone connected) redraws it. */
     private boolean qrOpen;
     /** The next openMenu replaces the open menu's rows in place (no fade): a refresh, not a new menu. */

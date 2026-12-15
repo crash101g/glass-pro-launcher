@@ -111,6 +111,15 @@
     <string name="updates_daily">"매일 확인"</string>
     <string name="updates_off">"끄기"</string>
     <string name="updates_check_now">"지금 확인"</string>
+    <string name="whats_new_title">"Glass Pro Launcher %s의 새로운 기능"</string>
+    <string name="whats_new_ok">"확인"</string>
+    <string name="whats_new_never">"다시 표시 안 함"</string>
+    <string name="notice_whats_new_off">"새로운 기능을 더 이상 표시하지 않습니다. 휴대폰(더보기)에서 다시 켤 수 있습니다."</string>
+    <string name="gh_notes_loading">"릴리스 노트를 불러오는 중…"</string>
+    <string name="gh_notes_install">"업데이트"</string>
+    <string name="gh_notes_later">"나중에"</string>
+    <string name="gh_notes_none">"이 릴리스에는 노트가 없습니다."</string>
+    <string name="gh_notes_failed">"릴리스 노트를 불러올 수 없습니다. 연결을 확인하세요."</string>
     <string name="notice_updates_daily">"✓  Glass Pro Launcher가 매일 새 버전을 확인합니다"</string>
     <string name="notice_updates_off">"✓  자동 확인을 껐습니다"</string>
     <string name="notice_updated_to">"✓  Glass Pro Launcher %s(으)로 업데이트됨"</string>

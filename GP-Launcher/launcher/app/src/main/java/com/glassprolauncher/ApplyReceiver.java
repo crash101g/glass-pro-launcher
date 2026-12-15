@@ -26,6 +26,7 @@ public class ApplyReceiver extends BroadcastReceiver {
             for (int c : SCREENSAVER_CHOICES) {
                 if (c == minutes) HomeButtonService.setScreensaverMinutes(context, minutes);
             }
+            if (intent.hasExtra("whatsNew")) ReleaseNotes.setShowAfterUpdate(context, intent.getBooleanExtra("whatsNew", true));
             if (intent.hasExtra("updates")) {
                 Updater.setEnabled(context, intent.getBooleanExtra("updates", true));
                 what = "updates"; // the home screen shows or hides its update dot, and checks if switched on

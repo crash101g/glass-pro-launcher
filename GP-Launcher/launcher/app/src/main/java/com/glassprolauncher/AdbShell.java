@@ -51,7 +51,8 @@ final class AdbShell {
     /** The first time Glass opens after being installed: set it up by itself. Asked once; Settings › ADB Shell repeats it. */
     /**
      * What setUp gives Glass is all in place now, however it got there (this setup, or adb from a
-     * computer): the Home button service on, Now Playing access, and the settings permission.
+     * computer): the Home button service on (on Fire OS 6, which never binds it, usage access for HomeKeeper
+     * instead), Now Playing access, and the settings permission.
      */
     static boolean isSetUp(android.content.Context context) {
         String pkg = context.getPackageName();
@@ -60,8 +61,9 @@ final class AdbShell {
         String listeners = android.provider.Settings.Secure.getString(cr, "enabled_notification_listeners");
         return context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS)
                         == android.content.pm.PackageManager.PERMISSION_GRANTED
-                && listed(services, new android.content.ComponentName(pkg, HomeButtonService.class.getName()))
-                && android.provider.Settings.Secure.getInt(cr, android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1
+                && ((listed(services, new android.content.ComponentName(pkg, HomeButtonService.class.getName()))
+                        && android.provider.Settings.Secure.getInt(cr, android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1)
+                    || HomeKeeper.wanted(context))
                 && listed(listeners, new android.content.ComponentName(pkg, MediaListener.class.getName()));
     }
 
@@ -119,6 +121,11 @@ final class AdbShell {
                 + " && pm grant " + pkg + " android.permission.READ_EXTERNAL_STORAGE"
                 // Settings › Update installs straight away instead of first sending you to "unknown apps"
                 + " && appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow"
+                // Fire OS 6 never binds the Home button service: HomeKeeper watches the screen in front instead
+                // (7.1 keeps app-op changes in memory for 30 minutes; write them now, or pulling the plug loses it),
+                // and may draw over Amazon's home for the moment after Home (HomeCover)
+                + " && { [ \"$(getprop ro.build.version.sdk)\" -gt 25 ] || { appops set " + pkg + " GET_USAGE_STATS allow"
+                + " && appops set " + pkg + " SYSTEM_ALERT_WINDOW allow && appops write-settings; }; }"
                 // The Bluetooth pill's on / off icon: a runtime permission from Android 12, nothing to grant before
                 + " && { [ \"$(getprop ro.build.version.sdk)\" -lt 31 ] || pm grant " + pkg + " android.permission.BLUETOOTH_CONNECT; }"
                 // "cmd notification" only exists from Android 8.1; on 7.1 (Fire OS 6) it prints "No shell command
@@ -142,6 +149,7 @@ final class AdbShell {
                         return;
                     }
                     host.notice(activity.getString(ok ? R.string.notice_adb_setup_done : R.string.notice_adb_setup_failed));
+                    if (ok) HomeKeeper.start(activity);
                     if (ok) host.reloadApps();
                 }));
     }

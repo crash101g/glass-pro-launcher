@@ -870,6 +870,9 @@
       el('div', { class: 'choices' },
         choice(u.daily, t('updates_daily'), null, () => setPref({ updates: 'daily' })),
         choice(!u.daily, t('updates_manual'), null, () => setPref({ updates: 'off' }))),
+      // the TV's "What's new" panel after an update; its "Don't show again" switches this off
+      el('label', { class: 'switch' }, el('span', { text: t('updates_whats_new') }),
+        el('input', { type: 'checkbox', checked: u.whatsNew !== false, onchange: e => setPref({ whatsNew: e.target.checked }) })),
       el('div', { class: 'row', style: 'margin-top:12px' }, checkBtn));
   }
 

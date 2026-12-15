@@ -239,6 +239,7 @@ final class WebApi implements HttpServer.Handler {
         SharedPreferences home = prefs("home");
         JSONObject updates = new JSONObject();
         updates.put("daily", home.getBoolean("updateChecks", true));
+        updates.put("whatsNew", home.getBoolean("whatsNew", true)); // ReleaseNotes.showAfterUpdate
         String newer = home.getString("updateVersion", null);
         boolean isNewer = newer != null && Updater.compare(newer, Updater.currentVersion(context)) > 0;
         updates.put("available", isNewer ? Updater.shown(newer) : JSONObject.NULL);
@@ -535,6 +536,11 @@ final class WebApi implements HttpServer.Handler {
             String u = body.optString("updates", "");
             if (!u.equals("daily") && !u.equals("off")) return error(422, "updates");
             apply.putExtra("updates", u.equals("daily"));
+        }
+        if (body.has("whatsNew")) {
+            Object w = body.opt("whatsNew");
+            if (!(w instanceof Boolean)) return error(422, "whatsNew");
+            apply.putExtra("whatsNew", (Boolean) w);
         }
         context.sendBroadcast(apply);
         return ok(new JSONObject());

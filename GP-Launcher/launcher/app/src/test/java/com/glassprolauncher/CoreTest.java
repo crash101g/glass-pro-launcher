@@ -519,6 +519,85 @@ public class CoreTest {
         assertFalse(GitHubApps.isNewer("build-20261213120000999", "20261212", null));
     }
 
+    // ---------------------------------------------------------------- release notes (What's new, GitHub)
+
+    @Test
+    public void whatsNewPicksTheVersionsSection() {
+        String log = "# Changelog\n\nIntro.\n\n## 4.2 · 2026-12-15\n\n### Fixed\n\n- One\n  wrapped\n\n## 4.1 · 2026-12-15\n\n- Old\n\n## 4.0.1\n\n- Patch\n";
+        assertEquals("### Fixed\n\n- One\n  wrapped", ReleaseNotes.section(log, "4.2.0"));
+        assertEquals("- Old", ReleaseNotes.section(log, "4.1.0"));
+        assertEquals("- Patch", ReleaseNotes.section(log, "4.0.1"));
+        assertNull(ReleaseNotes.section(log, "9.9.0"));
+        assertNull(ReleaseNotes.section(null, "4.2.0"));
+    }
+
+    @Test
+    public void releaseNotesBecomePlainLines() {
+        List<ReleaseNotes.Line> lines = ReleaseNotes.parse("## What's Changed\r\n"
+                + "* Fix **Home** by @someone in https://github.com/a/b/pull/1\r\n"
+                + "  - nested [link](https://x.y) and `code`\r\n"
+                + "  continued\n\n"
+                + "A paragraph\nthat wraps\n\n\n"
+                + "![shot](https://x.y/a.png)\n<details><summary>More</summary>\n"
+                + "```\nlog output\n```\n"
+                + "| a | b |\n|---|---|\n| 1 | 2 |\n---\n");
+        assertEquals(ReleaseNotes.HEADING, lines.get(0).kind);
+        assertEquals("What's Changed", lines.get(0).text);
+        assertEquals(ReleaseNotes.BULLET, lines.get(1).kind);
+        assertEquals(0, lines.get(1).level);
+        assertEquals("Fix **Home** by @someone in https://github.com/a/b/pull/1", lines.get(1).text);
+        assertEquals(1, lines.get(2).level);
+        assertEquals("nested link and code continued", lines.get(2).text); // a wrapped line joins its item
+        assertEquals(ReleaseNotes.BLANK, lines.get(3).kind);
+        assertEquals("A paragraph that wraps", lines.get(4).text);
+        assertEquals(ReleaseNotes.BLANK, lines.get(5).kind); // three blank lines: one
+        assertEquals("More", lines.get(6).text); // the picture and the HTML tags are gone, the code block too
+        assertEquals("a · b", lines.get(7).text); // table rows read as text, one a line, the rule left out
+        assertEquals("1 · 2", lines.get(8).text);
+        assertEquals(9, lines.size()); // nothing blank at the end
+        assertTrue(ReleaseNotes.parse("").isEmpty());
+        assertTrue(ReleaseNotes.parse(null).isEmpty());
+        assertTrue(ReleaseNotes.parse("\n\n<!-- a\ncomment -->\n").isEmpty());
+        // a badge: a picture inside a link leaves nothing behind, nor does a link with no text
+        assertEquals("app.apk · report", ReleaseNotes.inline("app.apk · [![ok](https://x.y/b.svg)](https://x.y/r) report"));
+        assertEquals("a b", ReleaseNotes.inline("a [](https://x.y) b"));
+        assertEquals("**Update app to version** in Settings", ReleaseNotes.inline("**Update *app* to *version*** in Settings"));
+        assertEquals("app.apk · Report", ReleaseNotes.parse("| app.apk | [![ok](https://x.y/b.svg)](https://x.y/r) | Report |").get(0).text);
+    }
+
+    // ---------------------------------------------------------------- Fire OS 6 home keeper
+
+    @Test
+    public void keeperBringsGlassBackOnlyForTheStockHome() {
+        String own = "com.glassprolauncher", amazon = "com.amazon.tv.launcher";
+        java.util.Set<String> none = Collections.emptySet();
+        boolean[] visiting = {false};
+        // Amazon's home: back to Glass; its Settings (same package) and other screens are left alone
+        assertEquals(HomeKeeper.OPEN_GLASS, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, visiting));
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(amazon, amazon + ".settings.MainSettingsActivity", own, null, none, visiting));
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(amazon, amazon + ".ui.SearchActivity", own, null, none, visiting));
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide("com.netflix.ninja", "com.netflix.ninja.MainActivity", own, null, none, visiting));
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(null, null, own, null, none, visiting));
+
+        // A visit from the System Home tile stays until another app or Fire OS Settings opens
+        visiting[0] = true;
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, visiting));
+        assertTrue(visiting[0]);
+        HomeKeeper.decide(own, own + ".HomeActivity", own, null, none, visiting); // Glass itself doesn't end it
+        assertTrue(visiting[0]);
+        HomeKeeper.decide("com.netflix.ninja", "com.netflix.ninja.MainActivity", own, null, none, visiting);
+        assertFalse(visiting[0]);
+        visiting[0] = true;
+        HomeKeeper.decide(amazon, amazon + ".settings.MainSettingsActivity", own, null, none, visiting);
+        assertFalse(visiting[0]);
+
+        // Other TVs: their stock launcher's home screen, matched by class
+        java.util.Set<String> tvHome = Collections.singleton("com.google.android.leanbacklauncher.MainActivity");
+        String tv = "com.google.android.leanbacklauncher";
+        assertEquals(HomeKeeper.OPEN_GLASS, HomeKeeper.decide(tv, tv + ".MainActivity", own, tv, tvHome, visiting));
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(tv, tv + ".SettingsActivity", own, tv, tvHome, visiting));
+    }
+
     @SuppressWarnings("unused")
     private static List<Long> list(Long... v) {
         return Arrays.asList(v);

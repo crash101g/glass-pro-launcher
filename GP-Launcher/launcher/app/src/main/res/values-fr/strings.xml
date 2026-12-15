@@ -111,6 +111,15 @@
     <string name="updates_daily">"Vérifier chaque jour"</string>
     <string name="updates_off">"Désactivé"</string>
     <string name="updates_check_now">"Vérifier maintenant"</string>
+    <string name="whats_new_title">"Nouveautés de Glass Pro Launcher %s"</string>
+    <string name="whats_new_ok">"OK"</string>
+    <string name="whats_new_never">"Ne plus afficher"</string>
+    <string name="notice_whats_new_off">"Les nouveautés ne s\'afficheront plus. Réactivez-les depuis votre téléphone (Plus)."</string>
+    <string name="gh_notes_loading">"Chargement des notes de version…"</string>
+    <string name="gh_notes_install">"Mettre à jour"</string>
+    <string name="gh_notes_later">"Plus tard"</string>
+    <string name="gh_notes_none">"Cette version n'a pas de notes."</string>
+    <string name="gh_notes_failed">"Impossible de charger les notes de version. Vérifiez la connexion."</string>
     <string name="notice_updates_daily">"✓  Glass Pro Launcher vérifie les nouvelles versions chaque jour"</string>
     <string name="notice_updates_off">"✓  Vérifications automatiques désactivées"</string>
     <string name="notice_updated_to">"✓  Mis à jour vers Glass Pro Launcher %s"</string>

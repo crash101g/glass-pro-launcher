@@ -30,6 +30,16 @@
     <permission android:name="com.glassprolauncher.permission.INTERNAL" android:protectionLevel="signature" />
     <uses-permission android:name="com.glassprolauncher.permission.INTERNAL" />
 
+    <!-- Fire OS 6 (Android 7.1) only: Amazon never binds the Home button service there, so HomeKeeper watches
+         which screen is in front (usage access, granted over adb by setup) and moves Glass back on top.
+         Only on Android 7.1 (Fire OS 6): Android 8+, Fire OS 7, 8 and newer TVs never get them -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" android:maxSdkVersion="25"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" android:maxSdkVersion="25" />
+    <!-- Covers Amazon's home with a picture of Glass for the moment after Home (HomeCover); setup grants the app-op -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" android:maxSdkVersion="25" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" android:maxSdkVersion="25" />
+
     <queries>
         <!-- The TV's own home screen, for the Original Home tile -->
         <intent>
@@ -161,6 +171,15 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/home_button_service" />
         </service>
+
+        <!-- Fire OS 6: stands in for the Home button service (see the permissions above) -->
+        <service android:name=".HomeKeeper" android:exported="false" android:enabled="@bool/fire_os6_keeper" />
+
+        <receiver android:name=".BootReceiver" android:exported="true" android:enabled="@bool/fire_os6_keeper">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Advanced Settings: the small web server for the phone page (QR pill). Its own process, so
              uploads and picture work never slow the home screen, and a fault there can't take it down -->

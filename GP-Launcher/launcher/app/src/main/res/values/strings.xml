@@ -124,6 +124,15 @@
     <string name="updates_daily">"Check daily"</string>
     <string name="updates_off">"Off"</string>
     <string name="updates_check_now">"Check now"</string>
+    <string name="whats_new_title">"What's new in Glass Pro Launcher %s"</string>
+    <string name="whats_new_ok">"OK"</string>
+    <string name="whats_new_never">"Don\'t show again"</string>
+    <string name="notice_whats_new_off">"What\'s new won\'t show again. Turn it back on from your phone (More)."</string>
+    <string name="gh_notes_loading">"Loading the release notes…"</string>
+    <string name="gh_notes_install">"Update"</string>
+    <string name="gh_notes_later">"Not now"</string>
+    <string name="gh_notes_none">"This release has no notes."</string>
+    <string name="gh_notes_failed">"Couldn't load the release notes. Check the connection."</string>
     <string name="notice_updates_daily">"✓  Glass Pro Launcher checks for new versions daily"</string>
     <string name="notice_updates_off">"✓  Automatic checks are off"</string>
     <string name="notice_updated_to">"✓  Updated to Glass Pro Launcher %s"</string>

@@ -15,5 +15,8 @@ public class MediaListener extends NotificationListenerService {
     @Override
     public void onListenerConnected() {
         HomeButtonService.ensureRunning(this);
+        // Fire OS 6: Android binds this listener before it launches the home screen at boot, the
+        // earliest Glass can run there, so the keeper is already watching when Amazon's home comes up
+        HomeKeeper.start(this);
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Fire OS 6 / Android 7.1 home keeper stays off from Android 8 (see values/config.xml) -->
+    <bool name="fire_os6_keeper">false</bool>
+</resources>

@@ -3,6 +3,30 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.2 · 2026-12-15
+
+### Added
+
+- **What's new.** After an update, the first time Glass Pro Launcher opens it shows what changed, once, in a glass
+  panel in the middle of the screen. **Don't show again** in the panel turns it off; the phone page's **More** tab
+  turns it back on. Long notes scroll: press Up into the text, then Up and Down.
+- **Release notes before updating a GitHub app.** Choosing **Update *app* to *version*** in Settings first shows that
+  release's notes from GitHub, with **Update** and **Not now** (focus starts on Not now). Updating from the phone page
+  skips this.
+
+### Fixed
+
+- **Fire OS 6: Home now opens Glass Pro Launcher.** Fire OS 6.7 never turns on other apps' accessibility services, so
+  the Home button service never ran there. On Fire OS 6 (Android 7.1) Glass Pro Launcher now watches for the Amazon
+  home screen and brings itself back: about 1 second after power-on, and in about a quarter of a second after Home
+  (it moves its own screen forward in a way Android 7.1's 5-second hold after Home doesn't stop). Fire TV Settings
+  and the **System Home** tile are left alone, and Home brings Glass Pro Launcher back from either, as on Fire OS 8.
+  For that moment after Home, a blurred picture of Glass Pro Launcher's background (a video background's first
+  frame) covers the screen, so Amazon's home isn't seen at all.
+  Run **Settings › ADB Shell › Set up permissions again** once.
+  Fire OS 7, Fire OS 8 and other TVs are unchanged.
+- On Fire OS 6 the koi pond doesn't start by itself after the idle time (that needs the Home button service).
+
 ## 4.1 · 2026-12-15
 
 ### Fixed

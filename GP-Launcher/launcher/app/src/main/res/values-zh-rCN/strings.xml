@@ -111,6 +111,15 @@
     <string name="updates_daily">"每天检查"</string>
     <string name="updates_off">"关闭"</string>
     <string name="updates_check_now">"立即检查"</string>
+    <string name="whats_new_title">"Glass Pro Launcher %s 新功能"</string>
+    <string name="whats_new_ok">"好"</string>
+    <string name="whats_new_never">"不再显示"</string>
+    <string name="notice_whats_new_off">"以后不会再显示新功能。可在手机（更多）重新开启。"</string>
+    <string name="gh_notes_loading">"正在加载更新说明…"</string>
+    <string name="gh_notes_install">"更新"</string>
+    <string name="gh_notes_later">"以后再说"</string>
+    <string name="gh_notes_none">"此版本没有更新说明。"</string>
+    <string name="gh_notes_failed">"无法加载更新说明，请检查网络。"</string>
     <string name="notice_updates_daily">"✓  Glass Pro Launcher 会每天检查新版本"</string>
     <string name="notice_updates_off">"✓  已关闭自动检查"</string>
     <string name="notice_updated_to">"✓  已更新到 Glass Pro Launcher %s"</string>

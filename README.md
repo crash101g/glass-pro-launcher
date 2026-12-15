@@ -122,7 +122,8 @@ Glass Pro Launcher · ⬆️ updates itself from GitHub · 🛡️ falls back to
 3. **Open Glass Pro Launcher**, accept the VPN request (it only lasts while setup runs) and tick **Always allow**. Done: press Home.
    If that fails, use the computer commands below.
 
-Later versions install from **Settings › Updates** on the TV.
+Later versions install from **Settings › Updates** on the TV. After an update it shows what's new once; a followed
+GitHub app shows its release notes before it updates.
 
 <details>
 <summary><b>Build it yourself instead</b></summary>
@@ -174,6 +175,8 @@ adb -s 192.168.1.50:5555 shell appops set com.glassprolauncher REQUEST_INSTALL_P
 | Location | Shows your Wi-Fi network's name |
 | Photos and media | Change Icon reads pictures from Downloads |
 | Install apps | Settings › Update installs new versions of Glass Pro Launcher |
+| Usage access (Fire OS 6 only) | Brings Glass Pro Launcher back after Home: Fire OS 6 never runs the Home button service |
+| Draw over other apps (Fire OS 6 only) | Covers Amazon's home for the moment after Home, until Glass Pro Launcher is back |
 
 Settings › ADB Shell shows a green dot once Glass Pro Launcher has them all.
 
@@ -214,7 +217,8 @@ Git Bash and needs Python. Packages are disabled, not removed.
 ## Undo
 
 - **Just for now:** the **System Home** tile opens the stock home.
-- **Turn Glass Pro Launcher off:** Settings › Accessibility › Glass Pro Launcher Home button › Off.
+- **Turn Glass Pro Launcher off:** Settings › Accessibility › Glass Pro Launcher Home button › Off. On Fire OS 6, uninstall
+  it, or over ADB: `adb shell appops set com.glassprolauncher GET_USAGE_STATS ignore`.
 - **Undo a debloat:** [`firestick-restore.ps1`](firestick-restore.ps1) (Windows) or
   [`GP-Launcher/restore.sh`](GP-Launcher/restore.sh).
 

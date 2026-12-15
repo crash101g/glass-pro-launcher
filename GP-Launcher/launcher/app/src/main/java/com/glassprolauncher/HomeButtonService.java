@@ -41,6 +41,11 @@ public class HomeButtonService extends AccessibilityService {
     /** A service that connects this soon after boot was racing Amazon's home to the screen. */
     private static final long BOOT_WINDOW = 3 * 60_000L;
     private static HomeButtonService running;
+
+    /** The Home button service is connected (Fire OS 6 never connects it: HomeKeeper stands in there). */
+    static boolean isRunning() {
+        return running != null;
+    }
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long lastLaunch;
     /** Amazon's home screen was the last screen to come up (the redirect may have missed it). */
@@ -74,7 +79,7 @@ public class HomeButtonService extends AccessibilityService {
      * doesn't always reach the key filter, and without the second way out the visit never ended.
      * In memory only, so a restart always brings Glass back.
      */
-    private static volatile boolean visitingFireHome;
+    static volatile boolean visitingFireHome;
 
     /** Home screens that are only there for boot or setup, never the TV's real home. */
     private static final java.util.Set<String> NOT_A_HOME = new java.util.HashSet<>(java.util.Arrays.asList(

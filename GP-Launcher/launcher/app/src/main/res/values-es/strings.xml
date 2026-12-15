@@ -119,6 +119,15 @@
     <string name="updates_daily">"Buscar cada día"</string>
     <string name="updates_off">"Desactivado"</string>
     <string name="updates_check_now">"Buscar ahora"</string>
+    <string name="whats_new_title">"Novedades de Glass Pro Launcher %s"</string>
+    <string name="whats_new_ok">"Aceptar"</string>
+    <string name="whats_new_never">"No volver a mostrar"</string>
+    <string name="notice_whats_new_off">"Las novedades no se volverán a mostrar. Actívalas de nuevo desde el móvil (Más)."</string>
+    <string name="gh_notes_loading">"Cargando las notas de la versión…"</string>
+    <string name="gh_notes_install">"Actualizar"</string>
+    <string name="gh_notes_later">"Ahora no"</string>
+    <string name="gh_notes_none">"Esta versión no tiene notas."</string>
+    <string name="gh_notes_failed">"No se pudieron cargar las notas. Comprueba la conexión."</string>
     <string name="notice_updates_daily">"✓  Glass Pro Launcher busca versiones nuevas cada día"</string>
     <string name="notice_updates_off">"✓  La búsqueda automática está desactivada"</string>
     <string name="notice_updated_to">"✓  Actualizado a Glass Pro Launcher %s"</string>

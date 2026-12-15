@@ -119,6 +119,15 @@
     <string name="updates_daily">"Проверять ежедневно"</string>
     <string name="updates_off">"Выкл."</string>
     <string name="updates_check_now">"Проверить сейчас"</string>
+    <string name="whats_new_title">"Что нового в Glass Pro Launcher %s"</string>
+    <string name="whats_new_ok">"ОК"</string>
+    <string name="whats_new_never">"Больше не показывать"</string>
+    <string name="notice_whats_new_off">"Что нового больше не будет показываться. Включить снова можно на телефоне (Ещё)."</string>
+    <string name="gh_notes_loading">"Загрузка описания версии…"</string>
+    <string name="gh_notes_install">"Обновить"</string>
+    <string name="gh_notes_later">"Не сейчас"</string>
+    <string name="gh_notes_none">"У этой версии нет описания."</string>
+    <string name="gh_notes_failed">"Не удалось загрузить описание. Проверьте подключение."</string>
     <string name="notice_updates_daily">"✓  Glass Pro Launcher ищет новые версии каждый день"</string>
     <string name="notice_updates_off">"✓  Автопроверка выключена"</string>
     <string name="notice_updated_to">"✓  Обновлено до Glass Pro Launcher %s"</string>

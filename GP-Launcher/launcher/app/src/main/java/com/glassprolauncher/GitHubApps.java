@@ -576,6 +576,29 @@ final class GitHubApps {
 
     // ---------------------------------------------------------------- network
 
+    /**
+     * The release notes (Markdown) of one release, for the TV's panel before updating: "" when it has none, null
+     * when GitHub can't be reached. Blocking.
+     */
+    static String releaseNotes(String repo, String tag) {
+        if (repo == null || tag == null) return null;
+        try {
+            HttpURLConnection c = open("https://api.github.com/repos/" + repo + "/releases/tags/"
+                    + java.net.URLEncoder.encode(tag, "UTF-8").replace("+", "%20"));
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(8000);
+            if (c.getResponseCode() != 200) return null;
+            JSONObject rel;
+            try (InputStream in = c.getInputStream()) {
+                rel = new JSONObject(new String(readAll(in, 1 << 20), StandardCharsets.UTF_8));
+            }
+            return rel.isNull("body") ? "" : rel.optString("body", "");
+        } catch (Exception e) {
+            Log.w(TAG, "release notes " + repo + " failed: " + e);
+            return null;
+        }
+    }
+
     private static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10_000);

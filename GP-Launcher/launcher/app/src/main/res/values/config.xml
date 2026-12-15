@@ -1,4 +1,7 @@
 ﻿<resources>
+    <!-- Fire OS 6 / Android 7.1 home keeper (HomeKeeper, BootReceiver): on here, off from Android 8 (values-v26) -->
+    <bool name="fire_os6_keeper">true</bool>
+
     <!-- Dock apps, left to right. Missing or disabled packages are skipped.
          Overridable without rebuilding: ./configure.sh dock pkg1 pkg2 pkg3 pkg4 -->
     <string-array name="dock_packages">

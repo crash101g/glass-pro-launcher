@@ -119,6 +119,15 @@
     <string name="updates_daily">"Täglich prüfen"</string>
     <string name="updates_off">"Aus"</string>
     <string name="updates_check_now">"Jetzt prüfen"</string>
+    <string name="whats_new_title">"Neu in Glass Pro Launcher %s"</string>
+    <string name="whats_new_ok">"OK"</string>
+    <string name="whats_new_never">"Nicht mehr anzeigen"</string>
+    <string name="notice_whats_new_off">"Neuerungen werden nicht mehr angezeigt. Am Handy (Mehr) wieder einschalten."</string>
+    <string name="gh_notes_loading">"Versionshinweise werden geladen…"</string>
+    <string name="gh_notes_install">"Aktualisieren"</string>
+    <string name="gh_notes_later">"Später"</string>
+    <string name="gh_notes_none">"Diese Version hat keine Hinweise."</string>
+    <string name="gh_notes_failed">"Versionshinweise konnten nicht geladen werden. Verbindung prüfen."</string>
     <string name="notice_updates_daily">"✓  Glass Pro Launcher sucht täglich nach neuen Versionen"</string>
     <string name="notice_updates_off">"✓  Automatische Prüfung ist aus"</string>
     <string name="notice_updated_to">"✓  Auf Glass Pro Launcher %s aktualisiert"</string>
