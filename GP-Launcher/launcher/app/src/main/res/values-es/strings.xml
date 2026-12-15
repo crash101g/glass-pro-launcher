@@ -77,7 +77,8 @@
     <string name="screensaver_after">"Tras %d minutos"</string>
     <string name="screensaver_preview">"▶  Ver ahora"</string>
     <string name="notice_screensaver_off">"✓  Salvapantallas desactivado"</string>
-    <string name="notice_screensaver_on">"✓  Estanque koi tras %d minutos de inactividad"</string>
+    <string name="screensaver_early">"Estanque koi antes del salvapantallas de la TV (%d min)"</string>
+    <string name="screensaver_tv_first">"El salvapantallas de la TV empieza tras %d min, así que el estanque koi aparece justo antes. Para usar el tiempo que elijas aquí, desactiva el salvapantallas de la TV. En Fire TV: Configuración › Pantalla y sonidos › Salvapantallas › Hora de inicio › Nunca."</string>
     <string name="hidden_none">"Ninguna oculta"</string>
     <string name="hidden_some">"Muestra las apps que has ocultado"</string>
     <string name="hidden_caption">"Apps ocultas · OK la vuelve a mostrar"</string>

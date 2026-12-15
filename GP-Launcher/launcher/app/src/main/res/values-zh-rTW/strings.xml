@@ -70,7 +70,8 @@
     <string name="screensaver_after">"%d 分鐘後"</string>
     <string name="screensaver_preview">"▶  立即預覽"</string>
     <string name="notice_screensaver_off">"✓  已關閉螢幕保護"</string>
-    <string name="notice_screensaver_on">"✓  閒置 %d 分鐘後顯示錦鯉池"</string>
+    <string name="screensaver_early">"閒置 %d 分鐘後顯示錦鯉池，早於電視內建的螢幕保護程式"</string>
+    <string name="screensaver_tv_first">"電視內建的螢幕保護程式會在閒置 %d 分鐘後啟動，所以錦鯉池會在它之前顯示。如要使用這裡選擇的時間，請關閉電視的螢幕保護程式。Fire TV：設定 › 顯示與音效 › 螢幕保護程式 › 啟動時間 › 永不。"</string>
     <string name="hidden_none">"沒有隱藏的應用程式"</string>
     <string name="hidden_some">"顯示你隱藏了的應用程式"</string>
     <string name="hidden_caption">"已隱藏的應用程式 · 按 OK 重新顯示"</string>

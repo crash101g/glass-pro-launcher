@@ -727,7 +727,7 @@ Glass Pro Launcher 係主畫面；佢開唔到，用家連設定都入唔到。�
   - Home 10 次 + 重測 3 次全部成功：每次約 5.4–5.7 秒。原因係原裝 Android 撳 Home 會 `stopAppSwitches` 5 秒，`moveTaskToFront` 會被擋（log：「Task to front request … stopped」）。有啲 Fire OS 6 機都有呢個限制（Ragnarok93 Insignia 電視實測約 5 秒）。
   - **改用 `AppTask.moveToFront()`**（Kenneth：「我唔想用戶為咗我哋長開adb 同vpn」→ 研究唔使 shell 助手嘅做法 →「要」）：AOSP 7.1.2 嘅 `AppTaskImpl.moveToFront` 先 `clearCallingIdentity` 再行 `moveTaskToFrontLocked`，所以 app-switch 檢查以為係系統自己（pid == MY_PID）而放行。7.1.2_r39、8.1.0_r81 都係咁，9.0 先改做傳返 app 身份。7.1 呢條路冇鎖 AMS（`synchronized (this)`），所以只喺 UsageStats 見到 Amazon 主頁已經喺前面先叫，唔會同佢開緊時撞。Android 7.1.1 TV 模擬器實測 Home 5 次：由 Home 開始計 0.11–0.28 秒返到嚟（stock home 出現後 0.08–0.22 秒），冇「stopped」log。Amazon 有冇自己改呢條路，要真 Fire OS 6 機先知；唔得就同以前一樣 5 秒後返。
   - Fire TV Settings 唔會俾彈走；冇 crash。
-- **限制**：Fire OS 6 冇無障礙就收唔到按鍵，錦鯉屏保唔會自動開。
+- **限制**：Fire OS 6 冇無障礙就收唔到按鍵，錦鯉屏保唔會自動開。 （之後已改：見「錦鯉池：Fire OS 6 自動開」）
 - **版本 4.2**：versionCode 19、versionName 4.2.0。未上 GitHub。
 
 ### 4.2：電視彈「有咩新」同 GitHub release notes（2026-12-15，Kenneth：「我想彈電視喎 有個同launcher set好一樣玻璃框彈喺置中位置」「淨係英文changelog/github上面個語言就夠」）
@@ -739,3 +739,14 @@ Glass Pro Launcher 係主畫面；佢開唔到，用家連設定都入唔到。�
 - **開關**（Kenneth 揀「2 + 3」，2026-12-15）：電視 Settings › Updates 唔加嘢（放 Check now 上面或者下面都格格不入）。彈窗有「OK」（預設焦點）同「Don't show again」，撳咗出提示話可以喺手機開返；手機頁「更多 › 更新」有「更新後在電視顯示新功能」開關（預設開，`/api/prefs` `whatsNew`）。按鈕、提示同開關 11 種語言；內容照原文。
 - **模擬器（Android 14 Google TV 1080p）實測**：裝 4.1 再裝 4.2 → 3 秒後彈「What's new in Glass Pro Launcher 4.2」；Demo App（0.1）扮跟 yuliskov/SmartTube → Settings 有更新 → 彈 32.97 嘅 release notes，Back 關、冇開始下載；開關正常；冇 crash。修咗兩個顯示問題：空文字連結（VirusTotal badge）、表格空格多出嘅「·」。
 - **大小**：APK 內容大約多 26 KB（程式 8 KB、CHANGELOG 同字串 18 KB）。
+
+### 錦鯉池：Fire OS 6 自動開、早過電視屏保（2026-12-15，Kenneth：「試下」「A+C囉」）
+
+- **Fire OS 6 閒置計時**：無障礙服務唔行就冇按鍵事件，所以 HomeKeeper 用 `Debug.dumpService("power")` 讀 `mLastUserActivityTime`（開機後毫秒）同 `mWakefulness`。要 DUMP 權限（`pm grant` 得，manifest `maxSdkVersion 25`），Set up permissions 喺 sdk ≤ 25 加咗。夠鐘、`Awake`、錦鯉池未開、冇播緊嘢就開；未夠鐘就等到夠鐘（最多 60 秒再睇一次，因為中途可能改咗設定）。無障礙服務有行就照舊由佢計，HomeKeeper 唔理。
+- **C：早過電視自己嘅屏保**：Secure `screensaver_enabled` 同 `screensaver_activate_on_sleep` 開咗，電視會喺 `screen_off_timeout` 開自己嘅屏保（Fire TV「Start Time」就係呢個；Never 係好大嘅數）。如果佢早過揀咗嘅分鐘，錦鯉池提早 5 秒開，最快 30 秒。所有 Android 版本都適用（`HomeButtonService.pondDelay`）。
+- **A：講俾用戶知**：Settings 嘅 Screensaver 一行變成「Koi pond before the TV's own screensaver (N min)」；Screensaver 選單底加一段說明同 Fire TV 改 Never 嘅路徑。說明段喺細選單入面自動換行（340dp），唔會撐闊選單。11 種語言；「min」唔使分單複數。
+- **測試**（Android 7.1.1 TV 模擬器，無障礙冇行，扮 Fire OS 6）：
+  - 揀 2 分鐘、電視屏保 Never：最後一下掣後 ~120 秒開錦鯉池。
+  - 電視屏保 1 分鐘（`screen_off_timeout 60000`、`activate_on_sleep 1`）：~55 秒開錦鯉池，比電視早 5 秒。
+  - 選單提示正常；單元測試加咗 `pondDelay` 同 power dump 解析。
+- **已知限制**：錦鯉池保持亮屏 `screen_off_timeout` 咁耐之後放手，之後電視自己嘅屏保可能接手。

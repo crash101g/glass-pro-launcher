@@ -49,6 +49,12 @@ final class Advanced {
     int fadeSeconds = FADE_DEFAULT;
     /** With the idle fade: the clock and date fade away too (otherwise they stay). */
     boolean fadeClock;
+    /** Compact: no big clock and date; the top bar folds into one small glass pill showing the time. */
+    boolean compact;
+    /** Compact: seconds without a key press before the buttons fold back into the time pill. */
+    int foldSeconds = FADE_DEFAULT;
+    /** Compact: the time pill and the buttons line up with the dock's right edge (off: the usual place). */
+    boolean alignDock = true;
     /** When the phone page last changed something (safe mode looks at this). */
     long changedAt;
 
@@ -65,6 +71,9 @@ final class Advanced {
         a.dockApps = number(p.getProperty("dockApps"), DOCK_APPS_MIN, Advanced::validDockApps);
         a.fadeSeconds = number(p.getProperty("fadeSeconds"), FADE_DEFAULT, Advanced::validFadeSeconds);
         a.fadeClock = "on".equals(trim(p.getProperty("fadeClock")));
+        a.compact = "on".equals(trim(p.getProperty("compact")));
+        a.foldSeconds = number(p.getProperty("foldSeconds"), FADE_DEFAULT, Advanced::validFadeSeconds);
+        a.alignDock = !"off".equals(trim(p.getProperty("alignDock")));
         a.glow = pick(p.getProperty("glow"), a.glow, GLOW_AUTO, GLOW_ON, GLOW_OFF);
         a.quality = pick(p.getProperty("quality"), a.quality, QUALITY_NATIVE, QUALITY_SAVER);
         a.tier = pick(p.getProperty("tier"), a.tier, TIER_AUTO, DeviceTier.ENTRY, DeviceTier.MID, DeviceTier.HIGH);
@@ -89,6 +98,9 @@ final class Advanced {
         p.setProperty("dockApps", String.valueOf(dockApps));
         p.setProperty("fadeSeconds", String.valueOf(fadeSeconds));
         p.setProperty("fadeClock", fadeClock ? "on" : "off");
+        p.setProperty("compact", compact ? "on" : "off");
+        p.setProperty("foldSeconds", String.valueOf(foldSeconds));
+        p.setProperty("alignDock", alignDock ? "on" : "off");
         p.setProperty("changedAt", String.valueOf(changedAt));
         return p;
     }

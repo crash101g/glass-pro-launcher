@@ -185,6 +185,44 @@
                 <ImageView style="@style/IconPillIcon" android:src="@drawable/ic_qr" />
             </FrameLayout>
         </LinearLayout>
+
+        <!-- Compact clock: the time in one glass pill, just wider than the time, where the top bar folds away
+             (its right edge on the bar's). Going up opens the buttons out of it (HomeActivity.unfoldBar) -->
+        <FrameLayout
+            android:id="@+id/timePill"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="42dp"
+            android:layout_marginEnd="60dp"
+            android:background="@drawable/pill_bg"
+            android:minWidth="40dp"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp"
+            android:visibility="gone">
+
+            <TextClock
+                android:id="@+id/timePillClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:includeFontPadding="false"
+                android:textColor="#F2FFFFFF"
+                android:textSize="19sp" />
+
+            <!-- An update is waiting: the same dot as on the Settings button -->
+            <View
+                android:id="@+id/timePillDot"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="-11dp"
+                android:background="@drawable/update_dot"
+                android:visibility="gone" />
+        </FrameLayout>
     </FrameLayout>
 
     <LinearLayout

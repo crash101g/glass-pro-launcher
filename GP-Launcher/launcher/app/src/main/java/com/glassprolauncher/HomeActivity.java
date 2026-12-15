@@ -1,5 +1,8 @@
 package com.glassprolauncher;
 
+import android.animation.Animator;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
@@ -49,7 +52,9 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.ViewConfiguration;
 import android.view.ViewTreeObserver;
+import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -89,6 +94,9 @@ public class HomeActivity extends Activity {
     private static final int NEUTRAL_GLOW = 0xFF8E8E9E;
 
     private View root, page, band, glow, pillRow;
+    /** Compact clock: the time in one glass pill where the top bar folds away, and its update dot. */
+    private View timePill, timePillDot;
+    private TextView timePillClock;
     private View[] pills;
     private GlassHighlight highlight;
     private View header;
@@ -241,6 +249,10 @@ public class HomeActivity extends Activity {
         inputsMenu = findViewById(R.id.inputsMenu);
         wallpaper = findViewById(R.id.wallpaper);
         pillRow = findViewById(R.id.pills);
+        timePill = findViewById(R.id.timePill);
+        timePillDot = findViewById(R.id.timePillDot);
+        timePillClock = findViewById(R.id.timePillClock);
+        timePillClock.setTypeface(Fonts.outfit(this, 400));
         pills = new View[] {findViewById(R.id.pillMedia), findViewById(R.id.pillWifi), findViewById(R.id.pillBluetooth),
                 findViewById(R.id.pillShortcuts), findViewById(R.id.pillSettings), findViewById(R.id.pillQr)};
         mediaText = findViewById(R.id.mediaText);
@@ -290,6 +302,7 @@ public class HomeActivity extends Activity {
         look.addFrostPanel(band, 30, 0x40141417, 0x1FFFFFFF, 1, 0x1F000000);
         look.addFrostPanel(inputsMenu, 20, 0x661C1C21, 0x33FFFFFF, 1, 0x59000000); // clear: a light tint, text gets a shadow
         for (View pill : pills) look.addFrostPanel(pill, 20, 0x26FFFFFF, 0x1FFFFFFF, 1, 0x33000000);
+        look.addFrostPanel(timePill, 20, 0x26FFFFFF, 0x1FFFFFFF, 1, 0x33000000);
         IntentFilter web = new IntentFilter(WebService.ACTION_STATE);
         web.addAction(WebService.ACTION_CHANGED);
         web.addAction(WebService.ACTION_DO);
@@ -323,6 +336,9 @@ public class HomeActivity extends Activity {
         View.OnLayoutChangeListener relayoutDock = (v, l, t, r, b, ol, ot, or, ob) -> layoutDock();
         page.addOnLayoutChangeListener(relayoutDock);
         dockTitle.addOnLayoutChangeListener(relayoutDock); // its margin follows the app name's first letter
+        band.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { // compact clock lines up with it
+            if (l != ol || r != or) main.post(() -> alignBar(false));
+        });
 
         zone = prefs.getInt("zone", DOCK) == GRID ? GRID : DOCK;
         dockIdx = prefs.getInt("dockIdx", 0);
@@ -538,6 +554,7 @@ public class HomeActivity extends Activity {
     private void showUpdateDot() {
         boolean any = Updater.available(this) != null || !GitHubApps.updates(this).isEmpty();
         findViewById(R.id.updateDot).setVisibility(any ? View.VISIBLE : View.GONE);
+        timePillDot.setVisibility(any ? View.VISIBLE : View.GONE); // compact clock, buttons folded away: on the time
     }
 
     /** A failed update install comes back here with why. True if the intent was that. */
@@ -559,6 +576,13 @@ public class HomeActivity extends Activity {
         stopMedia();
         look.onStop();
         main.removeCallbacks(dockIdle);
+        main.removeCallbacks(foldIdle);
+        // Compact clock: back home, the buttons are folded away and the focus on the dock
+        if (compact && !barFolded) {
+            main.removeCallbacks(dwellUnfold);
+            if (zone == TOP && !dockApps.isEmpty()) zone = DOCK;
+            foldBar(false);
+        }
     }
 
     @Override
@@ -743,6 +767,15 @@ public class HomeActivity extends Activity {
         }
         if (moving) {
             moveKey(key);
+            return true;
+        }
+        if (barFolded && zone == TOP && key != KeyEvent.KEYCODE_DPAD_DOWN && key != KeyEvent.KEYCODE_BACK
+                && key != KeyEvent.KEYCODE_MENU) {
+            // On the time pill (compact clock): OK, Left or Right open the buttons now, without the rest;
+            // Left lands on the first, OK and Right on the last (the one nearest the pill)
+            if (event.getRepeatCount() == 0 && key != KeyEvent.KEYCODE_DPAD_UP) {
+                openBar(key == KeyEvent.KEYCODE_DPAD_LEFT ? firstPill() : pills.length - 1);
+            }
             return true;
         }
         switch (key) {
@@ -961,6 +994,9 @@ public class HomeActivity extends Activity {
     // ---------------------------------------------------------------- focus visuals
 
     private void applyFocus(boolean animate) {
+        // Compact clock: resting on the time pill opens the buttons out of it (OK, Left or Right at once)
+        main.removeCallbacks(dwellUnfold);
+        if (barFolded && zone == TOP) main.postDelayed(dwellUnfold, UNFOLD_DWELL_MS);
         main.post(this::updatePeek); // after this pass has placed everything the peek hangs from
         for (int i = 0; i < dockRow.getChildCount(); i++) {
             Tiles.setFocused(dockRow.getChildAt(i), zone == DOCK && i == dockIdx, animate);
@@ -1006,6 +1042,13 @@ public class HomeActivity extends Activity {
 
     private void moveHighlight() {
         float l, t, w, h;
+        if (zone == TOP && barFolded) { // compact clock: the time pill, before the buttons open out of it
+            float pad = dp(4);
+            w = timePill.getWidth() + 2 * pad;
+            h = timePill.getHeight() + 2 * pad;
+            highlight.moveTo(timePill.getLeft() - pad, timePill.getTop() - pad, w, h, h / 2f);
+            return;
+        }
         if (zone == TOP) {
             View p = pills[topIdx];
             float s = pillScale, pad = dp(4);
@@ -1125,6 +1168,7 @@ public class HomeActivity extends Activity {
      * keys, so the arrows and OK still act on the pill.
      */
     private void openMenu(View anchor, List<MenuItem> items, boolean peek) {
+        if (barFolded && anchor.getParent() == pillRow) unfoldBar(); // a button's menu: show the button
         menuEntries = items;
         menuBack = null;
         boolean center = centerNext;
@@ -1182,6 +1226,13 @@ public class HomeActivity extends Activity {
             } else if (item.paragraph) {
                 row.setTextSize(15);
                 row.setLineSpacing(dp(3), 1f);
+                if (!panel) { // a note under a settings menu: wraps instead of stretching the menu off the screen
+                    row.setSingleLine(false);
+                    row.setMaxWidth((int) dp(NOTE_DP));
+                    row.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    row.setPadding(row.getPaddingLeft(), (int) dp(6), row.getPaddingRight(), (int) dp(10));
+                    row.setTextColor(0xB3FFFFFF);
+                }
             }
             if (item.caption) {
                 row.setTypeface(Fonts.outfit(this, 500));
@@ -1294,7 +1345,10 @@ public class HomeActivity extends Activity {
         float inDock = anchor.getParent() == dockRow ? dockScale : inBar; // the compact dock is drawn smaller
         float anchorW = anchor.getWidth() * anchor.getScaleX() * inDock, anchorH = anchor.getHeight() * anchor.getScaleY() * inDock;
         float y = anchorY + anchorH + dp(12);
-        if (center) { // What's new, release notes: the middle of the screen
+        // What's new, release notes: the home screen behind fades out, so the panel (clear glass most of all)
+        // sits on the background alone instead of over the clock and the tiles
+        showPage(!center);
+        if (center) { // the middle of the screen
             x = (root.getWidth() - menuW) / 2f;
             y = (root.getHeight() - menuH) / 2f;
         } else if (panel) {
@@ -1328,6 +1382,7 @@ public class HomeActivity extends Activity {
         if (peek) return;
         menuOpen = true;
         // One focus at a time: the item that opened the menu fades its highlight while the menu is up
+        if (highlightIn != null) highlightIn.cancel(); // not back in over the menu after a quick unfold
         highlight.animate().alpha(0f).setDuration(150).start();
         updateHintBar();
     }
@@ -1336,16 +1391,28 @@ public class HomeActivity extends Activity {
     private static final long PEEK_DWELL_MS = 500;
     /** The pill waiting out PEEK_DWELL_MS, or -1. */
     private int pendingPeek = -1;
+    /** Not before this (uptime): the time pill is still opening into the buttons. */
+    private long peekNotBefore;
     private final Runnable showPendingPeek = () -> {
         int pill = pendingPeek;
         pendingPeek = -1;
         if (pill != wantedPeek()) return; // focus moved on meanwhile
+        long wait = peekNotBefore - android.os.SystemClock.uptimeMillis();
+        if (wait > 0) { // the buttons are still popping out of the time pill (compact clock)
+            pendingPeek = pill;
+            main.postDelayed(this::retryPeek, wait);
+            return;
+        }
         if (pill == PILL_WIFI) showNetworkPeek();
         else if (pill == PILL_BLUETOOTH) showBluetoothPeek();
     };
 
+    private void retryPeek() {
+        showPendingPeek.run();
+    }
+
     private int wantedPeek() {
-        return !menuOpen && !moving && !stopped && zone == TOP
+        return !menuOpen && !moving && !stopped && zone == TOP && !barFolded
                 && (topIdx == PILL_WIFI || topIdx == PILL_BLUETOOTH) ? topIdx : -1;
     }
 
@@ -1377,10 +1444,18 @@ public class HomeActivity extends Activity {
                 .withEndAction(() -> { if (peekPill < 0 && !menuOpen) inputsMenu.setVisibility(View.GONE); }).start();
     }
 
+    /** Fades the home screen (clock, top bar, dock, grid) out behind the centred panel, or back in. */
+    private void showPage(boolean show) {
+        float to = show ? 1f : 0f;
+        page.animate().cancel();
+        if (page.getAlpha() != to) page.animate().alpha(to).setDuration(180).setInterpolator(ease).start();
+    }
+
     private void closeMenu() {
         if (!menuOpen) return;
         menuOpen = false;
         qrOpen = false;
+        showPage(true);
         highlight.animate().alpha(1f).setDuration(150).start();
         updateHintBar();
         inputsMenu.animate().alpha(0f).setDuration(120)
@@ -1523,6 +1598,10 @@ public class HomeActivity extends Activity {
             if (dockAway) header.animate().alpha(fadeClock ? 0f : 1f).setDuration(400).setInterpolator(ease).start();
         }
         if (!hideDockWhenIdle && dockAway) showDock(true);
+        foldIdleMs = adv.foldSeconds * 1000L;
+        setCompact(adv.compact);
+        alignDock = adv.alignDock;
+        alignBar(false); // the dock size or the clock style may have changed
         restartDockIdle();
 
         // Clock and date size: only the time's text size changes. alignClock (run on the new layout)
@@ -1531,7 +1610,7 @@ public class HomeActivity extends Activity {
         float clockScale = adv.clockSize / 100f;
         float clockPx = clockTextPx * clockScale;
         if (clock.getTextSize() != clockPx) clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, clockPx);
-        float bar = 1f - (1f - clockScale) / 2f;
+        float bar = compact ? 1f : 1f - (1f - clockScale) / 2f; // compact: no big clock to match
         if (bar != pillScale) {
             pillScale = bar;
             pillRow.setPivotX(pillRow.getWidth());
@@ -1545,8 +1624,8 @@ public class HomeActivity extends Activity {
         // Clear glass: the panels hardly dim the background, so text and the focus frame get a shadow
         boolean clear = look.clear();
         highlight.setShaded(clear);
-        for (TextView text : new TextView[] {dockTitle, clock, date}) {
-            float k = text == clock ? clockScale : 1; // a smaller clock, a smaller shadow (the date is scaled as a view)
+        for (TextView text : new TextView[] {dockTitle, clock, date, timePillClock}) {
+            float k = text == clock ? clockScale : text == timePillClock ? 0.5f : 1; // a smaller clock, a smaller shadow (the date is scaled as a view)
             if (clear) text.setShadowLayer(dp(6) * k, 0, dp(1) * k, 0x99000000); // drawn past the text's box: header and page don't clip children
             else text.setShadowLayer(0, 0, 0, 0);
         }
@@ -1683,15 +1762,22 @@ public class HomeActivity extends Activity {
     private void restartDockIdle() {
         main.removeCallbacks(dockIdle);
         if (hideDockWhenIdle && !stopped) main.postDelayed(dockIdle, dockIdleMs);
+        main.removeCallbacks(foldIdle);
+        if (compact && !barFolded && !stopped) main.postDelayed(foldIdle, foldIdleMs);
     }
 
     /** The dock, its name, glow, focus frame and the top-bar buttons fade out; the clock and date too if set. */
     private void hideDock() {
         dockAway = true;
         look.setPanelsHidden(true); // no live blur while nothing frosted shows
+        alignBar(true); // compact clock: the time pill slides into the corner
         hidePeek(); // a Wi-Fi / Bluetooth status peek goes with the focus frame
-        for (View v : fadeClock ? new View[] {band, dockRow, dockTitle, highlight, glow, pillRow, header}
-                : new View[] {band, dockRow, dockTitle, highlight, glow, pillRow}) {
+        // The top bar as it shows now: its buttons, or folded into the time pill (compact clock), which, like
+        // the big clock, goes only if the clock is set to fade too
+        View bar = barFolded ? (fadeClock ? timePill : null) : pillRow;
+        View time = compact ? null : fadeClock ? header : null;
+        for (View v : new View[] {band, dockRow, dockTitle, highlight, glow, bar, time}) {
+            if (v == null) continue;
             v.animate().cancel();
             v.animate().alpha(0f).setDuration(700).setInterpolator(ease).start();
         }
@@ -1700,12 +1786,323 @@ public class HomeActivity extends Activity {
     private void showDock(boolean animate) {
         dockAway = false;
         look.setPanelsHidden(false);
-        for (View v : new View[] {band, dockRow, highlight, pillRow, header}) {
+        alignBar(animate);
+        for (View v : new View[] {band, dockRow, highlight, barFolded ? timePill : pillRow, header}) {
             v.animate().cancel();
             if (animate) v.animate().alpha(1f).setDuration(250).setInterpolator(ease).start();
             else v.setAlpha(1f);
         }
         updateDockTitle(animate); // the name and the glow come back at their usual strength
+    }
+
+    // ---------------------------------------------------------------- compact clock: the top bar folds into the time
+
+    /** Compact clock (phone page): no big clock and date; the top bar's buttons fold into a glass pill showing the time. */
+    private boolean compact;
+    /** The buttons are folded away and the time pill shows. */
+    private boolean barFolded;
+    /** How long without a key press before the buttons fold back (the phone page's Fold the buttons back after). */
+    private long foldIdleMs = Advanced.FADE_DEFAULT * 1000L;
+    private AnimatorSet barAnim;
+    /** The focus frame coming back once the buttons have popped out of the time pill. */
+    private ObjectAnimator highlightIn;
+    private final Runnable foldIdle = new Runnable() {
+        @Override public void run() {
+            if (!compact || stopped || barFolded) return;
+            if (menuOpen || moving) {
+                main.postDelayed(this, foldIdleMs); // a menu or the QR panel is up: later
+                return;
+            }
+            // Focus on a button goes down to the dock as they fold away (with no dock, it stays, on the time pill)
+            if (zone == TOP && !dockApps.isEmpty()) {
+                zone = DOCK;
+                applyFocus(true);
+            }
+            foldBar(true);
+            if (zone == TOP) moveHighlight();
+        }
+    };
+
+    /** How long focus rests on the time pill before the buttons open out of it by themselves. */
+    private static final long UNFOLD_DWELL_MS = 1000;
+    private final Runnable dwellUnfold = () -> {
+        if (barFolded && zone == TOP && !menuOpen && !moving && !stopped) openBar(topIdx);
+    };
+
+    /** Opens the buttons out of the time pill with focus on the given one. */
+    private void openBar(int idx) {
+        main.removeCallbacks(dwellUnfold);
+        topIdx = Math.max(firstPill(), Math.min(idx, pills.length - 1));
+        unfoldBar();
+        applyFocus(true);
+    }
+
+    private void setCompact(boolean on) {
+        if (on == compact) return;
+        compact = on;
+        header.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+        timePill.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) {
+            if (zone == TOP && !dockApps.isEmpty()) { // the focus goes down to the dock, the buttons fold away
+                zone = DOCK;
+                applyFocus(false);
+            }
+            foldBar(false);
+            if (zone == TOP) moveHighlight();
+        } else {
+            // Back to the big clock: the buttons where they belong
+            main.removeCallbacks(dwellUnfold);
+            if (barAnim != null) barAnim.cancel();
+            barFolded = false;
+            for (int i = 0; i < bar().getChildCount(); i++) {
+                placeButton(bar().getChildAt(i), 0, 1f);
+                bar().getChildAt(i).setTranslationY(0);
+                bar().getChildAt(i).setRotation(0);
+            }
+            pillRow.setAlpha(dockAway ? 0f : 1f);
+            timePill.setAlpha(0f);
+            if (zone == TOP) moveHighlight();
+        }
+        restartDockIdle();
+    }
+
+    /** The top bar's place from the top right corner (as in the layout), and the time pill's while the dock is away. */
+    private static final float BAR_TOP_DP = 42, BAR_END_DP = 60, CORNER_TOP_DP = 28, CORNER_END_DP = 36;
+    private ValueAnimator pillSlide;
+    /** Compact: line up with the dock (the phone page's Position); off, the bar stays at its usual place. */
+    private boolean alignDock = true;
+
+    /**
+     * Compact clock: the time pill, and the buttons that open out of it, end on the dock's right edge, so
+     * they line up. With the dock faded away there's nothing to line up with: a pill left floating there
+     * looked lost, so it slides into the corner with the fade, and back when the dock returns.
+     * The big clock keeps the bar at its usual place (the clock and date sit against the left side).
+     */
+    private void alignBar(boolean animate) {
+        if (page.getWidth() == 0 || band.getWidth() == 0) return;
+        int top = Math.round(dp(BAR_TOP_DP)), end = Math.round(dp(BAR_END_DP));
+        boolean lineUp = compact && alignDock;
+        if (lineUp) {
+            float cx = page.getWidth() / 2f;
+            float dockRight = cx + (band.getRight() - cx) * homeDockScale; // as on the home view, not grown for the grid
+            end = Math.max(Math.round(dp(CORNER_END_DP)), Math.round(page.getWidth() - dockRight));
+        }
+        setTopEnd(pillRow, top, end);
+        int pillTop = top, pillEnd = end;
+        if (lineUp && barFolded && dockAway) { // in line with nothing: the corner
+            pillTop = Math.round(dp(CORNER_TOP_DP));
+            pillEnd = Math.round(dp(CORNER_END_DP));
+        }
+        ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) timePill.getLayoutParams();
+        if (pillSlide != null) pillSlide.cancel();
+        pillSlide = null;
+        if (p.topMargin == pillTop && p.getMarginEnd() == pillEnd) return;
+        if (!animate || timePill.getVisibility() != View.VISIBLE) {
+            setTopEnd(timePill, pillTop, pillEnd);
+            return;
+        }
+        int fromTop = p.topMargin, fromEnd = p.getMarginEnd(), toTop = pillTop, toEnd = pillEnd;
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(dockAway ? 900 : 380); // out slowly with the fade; back briskly with the dock
+        a.setInterpolator(ease);
+        a.addUpdateListener(v -> {
+            float f = (float) v.getAnimatedValue();
+            setTopEnd(timePill, Math.round(fromTop + (toTop - fromTop) * f), Math.round(fromEnd + (toEnd - fromEnd) * f));
+        });
+        pillSlide = a;
+        a.start();
+    }
+
+    private static void setTopEnd(View v, int top, int end) {
+        ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        if (p.topMargin == top && p.getMarginEnd() == end) return;
+        p.topMargin = top;
+        p.setMarginEnd(end);
+        v.setLayoutParams(p);
+    }
+
+    /** The top bar's buttons, as a group. */
+    private ViewGroup bar() {
+        return (ViewGroup) pillRow;
+    }
+
+    private static void placeButton(View c, float x, float scale) {
+        c.animate().cancel();
+        c.setTranslationX(x);
+        c.setScaleX(scale);
+        c.setScaleY(scale);
+    }
+
+    /** How far a top-bar button's centre is from the time pill's (x, the bar's own coordinates: unscaled in compact). */
+    private float toTimePill(View c) {
+        float pillCentre = pillRow.getWidth() - timePill.getWidth() / 2f; // the pill's right edge is the bar's
+        return pillCentre - (c.getLeft() + c.getWidth() / 2f);
+    }
+
+
+    /** Past the end and back a few times, settling: a jelly wobble (ends exactly at 1). */
+    private static final android.animation.TimeInterpolator JELLY =
+            t -> (float) (1 - Math.exp(-5.5 * t) * Math.cos(3.5 * Math.PI * t));
+
+    private static android.animation.PropertyValuesHolder prop(android.util.Property<View, Float> p, float... v) {
+        return android.animation.PropertyValuesHolder.ofFloat(p, v);
+    }
+
+    /** Up and back down on the way: the button flies in an arc rather than a straight line. */
+    private static android.animation.PropertyValuesHolder arc(float height) {
+        return android.animation.PropertyValuesHolder.ofKeyframe(View.TRANSLATION_Y,
+                android.animation.Keyframe.ofFloat(0f, 0f),
+                android.animation.Keyframe.ofFloat(0.45f, -height),
+                android.animation.Keyframe.ofFloat(1f, 0f));
+    }
+
+    private ObjectAnimator anim(View v, long delay, long duration, android.animation.TimeInterpolator how,
+                                android.animation.PropertyValuesHolder... props) {
+        ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(v, props);
+        a.setStartDelay(delay);
+        a.setDuration(duration);
+        a.setInterpolator(how);
+        return a;
+    }
+
+    private void startBarAnim(List<Animator> parts) {
+        barAnim = new AnimatorSet();
+        barAnim.playTogether(parts);
+        barAnim.start();
+    }
+
+    /**
+     * The buttons are sucked into the time pill along an arc, the farthest first, shrinking as they go;
+     * the pill pops up out of nothing as they land and wobbles like jelly, and the time bounces in.
+     */
+    private void foldBar(boolean animate) {
+        barFolded = true;
+        alignBar(animate); // dock away: the pill goes to the corner
+        main.removeCallbacks(foldIdle);
+        hidePeek();
+        if (barAnim != null) barAnim.cancel();
+        pillRow.animate().cancel();
+        timePill.animate().cancel();
+        float pillAlpha = dockAway && fadeClock ? 0f : 1f;
+        timePill.setPivotX(timePill.getWidth() / 2f);
+        timePill.setPivotY(timePill.getHeight() / 2f);
+        timePillClock.setPivotX(timePillClock.getWidth() / 2f);
+        timePillClock.setPivotY(timePillClock.getHeight() / 2f);
+        if (!animate) {
+            for (int i = 0; i < bar().getChildCount(); i++) {
+                View c = bar().getChildAt(i);
+                placeButton(c, toTimePill(c), 0.2f);
+                c.setRotation(0);
+                c.setTranslationY(0);
+            }
+            pillRow.setAlpha(0f);
+            timePill.setAlpha(pillAlpha);
+            timePill.setScaleX(1f);
+            timePill.setScaleY(1f);
+            timePillClock.setAlpha(1f);
+            timePillClock.setScaleX(1f);
+            timePillClock.setScaleY(1f);
+            look.invalidateFrost();
+            return;
+        }
+        List<Animator> parts = new ArrayList<>();
+        long step = 40, fly = 300, last = 0;
+        int k = 0;
+        for (int i = 0; i < bar().getChildCount(); i++) { // left to right: the farthest first
+            View c = bar().getChildAt(i);
+            c.animate().cancel();
+            if (c.getVisibility() != View.VISIBLE) continue;
+            last = k++ * step;
+            parts.add(anim(c, last, fly, new AccelerateInterpolator(1.8f),
+                    prop(View.TRANSLATION_X, c.getTranslationX(), toTimePill(c)), arc(dp(16)),
+                    prop(View.SCALE_X, c.getScaleX(), 0.2f), prop(View.SCALE_Y, c.getScaleY(), 0.2f),
+                    prop(View.ROTATION, c.getRotation(), 0f)));
+        }
+        long landed = last + fly;
+        parts.add(anim(pillRow, Math.max(0, landed - 110), 110, ease, prop(View.ALPHA, pillRow.getAlpha(), 0f)));
+        // The pill: from a dot where the first button lands, wobbling to its size as the rest pour in
+        timePill.setScaleX(0.2f);
+        timePill.setScaleY(0.2f);
+        timePill.setAlpha(0f);
+        long first = fly - 60;
+        parts.add(anim(timePill, first, 120, ease, prop(View.ALPHA, 0f, pillAlpha)));
+        ObjectAnimator grow = anim(timePill, first, 750, JELLY, prop(View.SCALE_X, 0.2f, 1f), prop(View.SCALE_Y, 0.2f, 1f));
+        grow.addUpdateListener(a -> look.invalidateFrost()); // a frosted pill shows the background at its new size
+        parts.add(grow);
+        // ...and a little gulp as the last one goes in
+        parts.add(anim(timePill, landed, 260, new android.view.animation.CycleInterpolator(1),
+                prop(View.TRANSLATION_Y, 0f, dp(3))));
+        timePillClock.setAlpha(0f);
+        timePillClock.setScaleX(0.4f);
+        timePillClock.setScaleY(0.4f);
+        parts.add(anim(timePillClock, landed - 40, 160, ease, prop(View.ALPHA, 0f, 1f)));
+        parts.add(anim(timePillClock, landed - 40, 520, new OvershootInterpolator(3f),
+                prop(View.SCALE_X, 0.4f, 1f), prop(View.SCALE_Y, 0.4f, 1f)));
+        startBarAnim(parts);
+    }
+
+    /**
+     * The pill squashes down as if taking a deep breath, then bursts like a bubble; the buttons shoot
+     * out of it one by one in a high arc, the nearest first, spinning as they fly, overshoot their places
+     * and wobble to their size like jelly. About a second, slower than the fold, so it can be followed.
+     */
+    private void unfoldBar() {
+        if (!barFolded) return;
+        barFolded = false;
+        if (pillSlide != null) pillSlide.end(); // the pill back in line, where the buttons come out
+        if (barAnim != null) barAnim.cancel();
+        pillRow.animate().cancel();
+        timePill.animate().cancel();
+        timePill.setPivotX(timePill.getWidth() / 2f);
+        timePill.setPivotY(timePill.getHeight() / 2f);
+        timePill.setTranslationY(0);
+        timePillClock.setPivotX(timePillClock.getWidth() / 2f);
+        timePillClock.setPivotY(timePillClock.getHeight() / 2f);
+        List<Animator> parts = new ArrayList<>();
+        long squash = 160;
+        // Breathe in: wider and flatter, the time shrinking away
+        parts.add(anim(timePill, 0, squash, ease, prop(View.SCALE_X, timePill.getScaleX(), 1.18f),
+                prop(View.SCALE_Y, timePill.getScaleY(), 0.74f)));
+        parts.add(anim(timePillClock, 0, squash, ease, prop(View.ALPHA, timePillClock.getAlpha(), 0f),
+                prop(View.SCALE_X, 1f, 0.4f), prop(View.SCALE_Y, 1f, 0.4f)));
+        // Burst: the bubble swells and vanishes
+        parts.add(anim(timePill, squash, 260, ease, prop(View.SCALE_X, 1.18f, 1.75f), prop(View.SCALE_Y, 0.74f, 1.75f),
+                prop(View.ALPHA, timePill.getAlpha(), 0f)));
+        pillRow.setAlpha(0f);
+        if (!dockAway) parts.add(anim(pillRow, squash, 120, ease, prop(View.ALPHA, 0f, 1f)));
+        long step = 75, fly = 620;
+        int k = 0;
+        for (int i = bar().getChildCount() - 1; i >= 0; i--) { // right to left: the nearest first
+            View c = bar().getChildAt(i);
+            if (c.getVisibility() != View.VISIBLE) { // Now Playing with nothing playing: in place, should it show up
+                placeButton(c, 0, 1f);
+                c.setTranslationY(0);
+                c.setRotation(0);
+                continue;
+            }
+            float from = toTimePill(c);
+            placeButton(c, from, 0.15f);
+            c.setTranslationY(0);
+            c.setRotation(-200);
+            long at = squash + k++ * step;
+            parts.add(anim(c, at, fly, new OvershootInterpolator(2.6f), prop(View.TRANSLATION_X, from, 0f)));
+            parts.add(anim(c, at, fly, new android.view.animation.DecelerateInterpolator(), arc(dp(34))));
+            parts.add(anim(c, at, fly, new OvershootInterpolator(1.4f), prop(View.ROTATION, -200f, 0f)));
+            parts.add(anim(c, at, 900, JELLY, prop(View.SCALE_X, 0.15f, 1f), prop(View.SCALE_Y, 0.15f, 1f)));
+        }
+        startBarAnim(parts);
+        // The focus frame waits for the buttons: landing on an empty spot first looked as if they had been
+        // there all along. Wi-Fi / Bluetooth peeks wait too
+        long settled = squash + Math.max(0, k - 1) * step + 520;
+        peekNotBefore = android.os.SystemClock.uptimeMillis() + settled;
+        if (highlightIn != null) highlightIn.cancel();
+        highlight.animate().cancel();
+        highlight.setAlpha(0f);
+        highlightIn = ObjectAnimator.ofFloat(highlight, View.ALPHA, 0f, 1f);
+        highlightIn.setStartDelay(settled);
+        highlightIn.setDuration(200);
+        highlightIn.start();
+        restartDockIdle();
     }
 
     // ---------------------------------------------------------------- move mode
@@ -2394,6 +2791,7 @@ public class HomeActivity extends Activity {
     private static final int QR_DP = 200, QR_PANEL_DP = 300;
     /** The centred panel (What's new, release notes): its width, and the room its title, buttons and margins take. */
     private static final int CENTER_PANEL_DP = 640, CENTER_CHROME_DP = 230;
+    private static final int NOTE_DP = 340; // a note under a settings menu wraps at this width
     /** The next openMenu draws the centred panel (see openCentered). */
     private boolean centerNext;
     /** The QR panel is the open menu: phone-page news (started, phone connected) redraws it. */

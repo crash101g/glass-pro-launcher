@@ -38,6 +38,9 @@
     <uses-permission android:name="android.permission.REORDER_TASKS" android:maxSdkVersion="25" />
     <!-- Covers Amazon's home with a picture of Glass for the moment after Home (HomeCover); setup grants the app-op -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" android:maxSdkVersion="25" />
+    <!-- When the remote was last used (dumpsys power), for the koi pond's idle time (HomeKeeper); setup grants it -->
+    <uses-permission android:name="android.permission.DUMP" android:maxSdkVersion="25"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" android:maxSdkVersion="25" />
 
     <queries>

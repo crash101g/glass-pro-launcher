@@ -70,7 +70,8 @@
     <string name="screensaver_after">"Après %d minutes"</string>
     <string name="screensaver_preview">"▶  Aperçu"</string>
     <string name="notice_screensaver_off">"✓  Économiseur d'écran désactivé"</string>
-    <string name="notice_screensaver_on">"✓  Étang aux koïs après %d minutes d'inactivité"</string>
+    <string name="screensaver_early">"Étang aux koïs avant l'économiseur d'écran de la TV (%d min)"</string>
+    <string name="screensaver_tv_first">"L'économiseur d'écran de la TV démarre après %d min d'inactivité, donc l'étang aux koïs s'affiche juste avant. Pour utiliser la durée choisie ici, désactivez l'économiseur d'écran de la TV. Sur Fire TV : Paramètres › Affichage et sons › Économiseur d'écran › Heure de début › Jamais."</string>
     <string name="hidden_none">"Aucune app masquée"</string>
     <string name="hidden_some">"Afficher les apps que vous avez masquées"</string>
     <string name="hidden_caption">"Apps masquées · OK pour la réafficher"</string>

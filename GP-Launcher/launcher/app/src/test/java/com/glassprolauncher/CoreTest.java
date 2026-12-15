@@ -598,6 +598,27 @@ public class CoreTest {
         assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(tv, tv + ".SettingsActivity", own, tv, tvHome, visiting));
     }
 
+    @Test public void pondStartsBeforeTheTvsOwnScreensaver() {
+        long min = 60_000L;
+        assertEquals(0, HomeButtonService.pondDelay(0, 5 * min)); // off stays off
+        assertEquals(10 * min, HomeButtonService.pondDelay(10, 0)); // no TV screensaver: the chosen time
+        assertEquals(10 * min, HomeButtonService.pondDelay(10, 15 * min)); // it comes later: the chosen time
+        assertEquals(5 * min - 5_000, HomeButtonService.pondDelay(10, 5 * min)); // it comes first: just before it
+        assertEquals(30_000, HomeButtonService.pondDelay(10, 20_000)); // never sooner than 30 s
+    }
+
+    @Test public void powerDumpGivesLastKeyPressAndWakefulness() {
+        String dump = "POWER MANAGER (dumpsys power)\n\nPower Manager State:\n  mDirty=0x0\n  mWakefulness=Awake\n"
+                + "  mLastWakeTime=1000 (5000 ms ago)\n  mLastUserActivityTime=123456 (2000 ms ago)\n";
+        HomeKeeper.PowerState p = HomeKeeper.PowerState.parse(dump);
+        assertNotNull(p);
+        assertEquals(123456, p.lastUserActivity);
+        assertTrue(p.awake);
+        assertFalse(HomeKeeper.PowerState.parse(dump.replace("Awake", "Dreaming")).awake); // the TV's own screensaver
+        assertNull(HomeKeeper.PowerState.parse("no such lines"));
+        assertNull(HomeKeeper.PowerState.parse(null));
+    }
+
     @SuppressWarnings("unused")
     private static List<Long> list(Long... v) {
         return Arrays.asList(v);

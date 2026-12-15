@@ -84,8 +84,7 @@ final class SettingsMenus {
         int languageRow = items.size();
         items.add(new MenuItem(activity.getString(R.string.menu_language), Lang.name(activity), this::openLanguage));
         int screensaverRow = items.size();
-        items.add(new MenuItem(activity.getString(R.string.menu_screensaver), minutes == 0
-                ? activity.getString(R.string.screensaver_off) : activity.getString(R.string.screensaver_idle, minutes),
+        items.add(new MenuItem(activity.getString(R.string.menu_screensaver), screensaverSummary(minutes),
                 this::openScreensaver));
         int hiddenRow = items.size();
         items.add(new MenuItem(activity.getString(R.string.menu_hidden_apps), activity.getString(
@@ -294,13 +293,34 @@ final class SettingsMenus {
         items.add(MenuItem.divider());
         items.add(new MenuItem(inline(activity.getString(R.string.screensaver_preview), '▶',
                 activity.getDrawable(R.drawable.ic_play)), () -> ScreensaverActivity.start(activity)));
+        int tvSaver = tvSaverFirstMinutes(current);
+        if (tvSaver > 0) {
+            // The TV's own screensaver would take over first: the pond starts just before it, and here's why
+            items.add(MenuItem.divider());
+            items.add(MenuItem.paragraph(activity.getString(R.string.screensaver_tv_first, tvSaver)));
+        }
         host.showSettingsMenu(items, () -> open("screensaver"), selected);
     }
 
     private void setScreensaver(int minutes) {
         HomeButtonService.setScreensaverMinutes(activity, minutes);
         host.notice(minutes == 0 ? activity.getString(R.string.notice_screensaver_off)
-                : activity.getString(R.string.notice_screensaver_on, minutes));
+                : "✓  " + screensaverSummary(minutes));
+    }
+
+    /** "Koi pond after 10 minutes idle", or when the TV's own screensaver comes first, that it starts before it. */
+    private String screensaverSummary(int minutes) {
+        if (minutes == 0) return activity.getString(R.string.screensaver_off);
+        int tvSaver = tvSaverFirstMinutes(minutes);
+        return tvSaver > 0 ? activity.getString(R.string.screensaver_early, tvSaver)
+                : activity.getString(R.string.screensaver_idle, minutes);
+    }
+
+    /** The TV's own screensaver's minutes when it starts before the pond would (so the pond goes first); else 0. */
+    private int tvSaverFirstMinutes(int minutes) {
+        long tvSaver = HomeButtonService.tvScreensaverAfter(activity);
+        if (minutes <= 0 || HomeButtonService.pondDelay(minutes, tvSaver) >= minutes * 60_000L) return 0;
+        return (int) Math.max(1, Math.round(tvSaver / 60_000.0));
     }
 
     // ---------------------------------------------------------------- Hidden Apps ›

@@ -3,6 +3,33 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.3 · 2026-12-15
+
+### Added
+
+- **Compact clock.** On the phone page, **Display › Clock and date › Style › Compact** takes away the big clock and
+  date and folds the top bar's buttons into one small glass pill that shows only the time. Go up to it and, after a
+  second's rest (or at once with OK, Left or Right), it bursts and the buttons shoot out of it one by one, spinning in
+  an arc and wobbling into place. Leave them alone for the time you pick (**Fold the buttons back after**, 5 to 60
+  seconds, 10 by default) and they fly back into the pill, the farthest first, and the focus goes down to the dock.
+  An update waiting shows as a dot on the pill. The clock size doesn't apply in compact mode; with the idle fade on,
+  **Time pill** chooses whether the pill fades too. **Position** chooses where the pill and the buttons sit: **Line
+  up with the dock** (the default) ends them on the dock's right edge, and when the dock fades away a pill that stays
+  slides into the top right corner, and back when the dock returns; **Top right** keeps them at the usual place, where
+  they stay.
+- **Koi pond on Fire OS 6.** The koi pond now starts by itself after the idle time on Fire OS 6 too. Fire OS 6 never
+  runs the Home button service, which used to time it, so Glass Pro Launcher now asks Fire OS when the remote was last
+  used. Run **Settings › ADB Shell › Set up permissions again** once.
+- **The koi pond goes before the TV's own screensaver.** If the TV's own screensaver would start before the time you
+  picked, the koi pond starts 5 seconds before it instead (never sooner than 30 seconds), so the TV's screensaver
+  doesn't take over. **Settings › Screensaver** says so, and how to keep your time: on Fire TV, **Settings › Display &
+  Sounds › Screensaver › Start Time › Never**.
+
+### Fixed
+
+- **What's new and release notes no longer sit over the home screen.** While the panel in the middle is open, the
+  clock, the top bar, the dock and the grid fade out behind it, so the text is easy to read, with clear glass too.
+
 ## 4.2 · 2026-12-15
 
 ### Added

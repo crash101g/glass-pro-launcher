@@ -70,7 +70,8 @@
     <string name="screensaver_after">"%d분 후"</string>
     <string name="screensaver_preview">"▶  지금 미리보기"</string>
     <string name="notice_screensaver_off">"✓  화면 보호기 꺼짐"</string>
-    <string name="notice_screensaver_on">"✓  %d분 동안 사용하지 않으면 잉어 연못 표시"</string>
+    <string name="screensaver_early">"%d분 동안 사용하지 않으면 잉어 연못 표시(TV 화면 보호기보다 먼저)"</string>
+    <string name="screensaver_tv_first">"TV 자체 화면 보호기가 %d분 후에 시작되므로 잉어 연못이 그 직전에 표시됩니다. 여기서 고른 시간을 사용하려면 TV 화면 보호기를 끄세요. Fire TV: 설정 › 디스플레이 및 사운드 › 화면 보호기 › 시작 시간 › 사용 안 함."</string>
     <string name="hidden_none">"숨긴 앱 없음"</string>
     <string name="hidden_some">"숨긴 앱 보기"</string>
     <string name="hidden_caption">"숨긴 앱 · OK를 누르면 다시 표시"</string>

@@ -77,7 +77,8 @@
     <string name="screensaver_after">"Nach %d Min."</string>
     <string name="screensaver_preview">"▶  Jetzt ansehen"</string>
     <string name="notice_screensaver_off">"✓  Bildschirmschoner aus"</string>
-    <string name="notice_screensaver_on">"✓  Koi-Teich nach %d Min. Inaktivität"</string>
+    <string name="screensaver_early">"Koi-Teich nach %d Min. Inaktivität, vor dem Bildschirmschoner des Fernsehers"</string>
+    <string name="screensaver_tv_first">"Der Bildschirmschoner des Fernsehers startet nach %d Min., deshalb startet der Koi-Teich kurz davor. Damit die hier gewählte Zeit gilt, schalten Sie den Bildschirmschoner des Fernsehers aus. Fire TV: Einstellungen › Display und Audio › Bildschirmschoner › Startzeit › Nie."</string>
     <string name="hidden_none">"Keine ausgeblendet"</string>
     <string name="hidden_some">"Zeigt die Apps, die du ausgeblendet hast"</string>
     <string name="hidden_caption">"Ausgeblendete Apps · OK zeigt sie wieder"</string>

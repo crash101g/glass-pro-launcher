@@ -82,7 +82,8 @@
     <string name="screensaver_after">"After %d minutes"</string>
     <string name="screensaver_preview">"▶  Preview now"</string>
     <string name="notice_screensaver_off">"✓  Screensaver off"</string>
-    <string name="notice_screensaver_on">"✓  Koi pond after %d minutes idle"</string>
+    <string name="screensaver_early">"Koi pond before the TV's own screensaver (%d min)"</string>
+    <string name="screensaver_tv_first">"The TV's own screensaver starts after %d min idle, so the koi pond starts just before it. To use the time you pick here, turn the TV's screensaver off. On Fire TV: Settings › Display &amp; Sounds › Screensaver › Start Time › Never."</string>
     <string name="hidden_none">"None hidden"</string>
     <string name="hidden_some">"Shows the apps you've hidden"</string>
     <string name="hidden_caption">"Hidden Apps · OK shows it again"</string>

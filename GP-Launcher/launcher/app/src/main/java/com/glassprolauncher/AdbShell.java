@@ -123,9 +123,11 @@ final class AdbShell {
                 + " && appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow"
                 // Fire OS 6 never binds the Home button service: HomeKeeper watches the screen in front instead
                 // (7.1 keeps app-op changes in memory for 30 minutes; write them now, or pulling the plug loses it),
-                // and may draw over Amazon's home for the moment after Home (HomeCover)
+                // and may draw over Amazon's home for the moment after Home (HomeCover). DUMP: when the remote was
+                // last used, for the koi pond's idle time (HomeKeeper)
                 + " && { [ \"$(getprop ro.build.version.sdk)\" -gt 25 ] || { appops set " + pkg + " GET_USAGE_STATS allow"
-                + " && appops set " + pkg + " SYSTEM_ALERT_WINDOW allow && appops write-settings; }; }"
+                + " && appops set " + pkg + " SYSTEM_ALERT_WINDOW allow && appops write-settings"
+                + " && pm grant " + pkg + " android.permission.DUMP; }; }"
                 // The Bluetooth pill's on / off icon: a runtime permission from Android 12, nothing to grant before
                 + " && { [ \"$(getprop ro.build.version.sdk)\" -lt 31 ] || pm grant " + pkg + " android.permission.BLUETOOTH_CONNECT; }"
                 // "cmd notification" only exists from Android 8.1; on 7.1 (Fire OS 6) it prints "No shell command

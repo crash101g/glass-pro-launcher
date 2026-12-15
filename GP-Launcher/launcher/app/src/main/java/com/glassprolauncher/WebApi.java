@@ -221,6 +221,9 @@ final class WebApi implements HttpServer.Handler {
         settings.put("clockSize", adv.clockSize);
         settings.put("fadeSeconds", adv.fadeSeconds);
         settings.put("fadeClock", adv.fadeClock);
+        settings.put("compact", adv.compact);
+        settings.put("foldSeconds", adv.foldSeconds);
+        settings.put("alignDock", adv.alignDock);
         settings.put("dockApps", adv.dockApps);
         settings.put("qualityChoice", specs.uiHeight >= 1440);
         o.put("settings", settings);
@@ -494,7 +497,7 @@ final class WebApi implements HttpServer.Handler {
         synchronized (writeLock) {
             Advanced a = Advanced.load(files);
             Properties p = a.toProperties();
-            for (String key : new String[] {"glass", "glow", "quality", "tier", "dockSize", "dockHide", "clockSize", "dockApps", "fadeSeconds", "fadeClock"}) {
+            for (String key : new String[] {"glass", "glow", "quality", "tier", "dockSize", "dockHide", "clockSize", "dockApps", "fadeSeconds", "fadeClock", "compact", "foldSeconds", "alignDock"}) {
                 if (body.has(key)) p.setProperty(key, body.optString(key, ""));
             }
             Advanced updated = Advanced.fromProperties(p); // unknown values fall back to defaults
@@ -503,6 +506,9 @@ final class WebApi implements HttpServer.Handler {
             if (body.has("clockSize") && !body.optString("clockSize", "").equals(String.valueOf(updated.clockSize))) return error(422, "clockSize");
             if (body.has("fadeSeconds") && !body.optString("fadeSeconds", "").equals(String.valueOf(updated.fadeSeconds))) return error(422, "fadeSeconds");
             if (body.has("fadeClock") && !body.optString("fadeClock", "").equals(updated.fadeClock ? "on" : "off")) return error(422, "fadeClock");
+            if (body.has("compact") && !body.optString("compact", "").equals(updated.compact ? "on" : "off")) return error(422, "compact");
+            if (body.has("foldSeconds") && !body.optString("foldSeconds", "").equals(String.valueOf(updated.foldSeconds))) return error(422, "foldSeconds");
+            if (body.has("alignDock") && !body.optString("alignDock", "").equals(updated.alignDock ? "on" : "off")) return error(422, "alignDock");
             if (body.has("dockApps") && !body.optString("dockApps", "").equals(String.valueOf(updated.dockApps))) return error(422, "dockApps");
             updated.changedAt = System.currentTimeMillis();
             try {

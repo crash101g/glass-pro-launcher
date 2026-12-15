@@ -538,14 +538,15 @@
    * A size, 60% to 100% in steps of 5 (the dock, the clock). The number follows the finger; the TV is
    * only told once the finger lets go, so dragging doesn't send (and redraw the TV for) every step.
    */
-  function sizeSlider(key, size, desc) {
+  function sizeSlider(key, size, desc, disabled) {
     const label = n => n + '%' + (n === 100 ? ' · ' + t('dock_size_full') : '');
     const value = el('b', { class: 'value', text: label(size) });
     const range = el('input', { type: 'range', min: '60', max: '100', step: '5', value: String(size),
+      disabled: disabled ? '' : null,
       'aria-label': t('dock_size'),
       oninput: e => { value.textContent = label(+e.target.value); },
       onchange: e => { const n = +e.target.value; if (n !== size) setSetting({ [key]: n }); } });
-    return el('div', { class: 'slider' }, el('div', { class: 'slider-row' }, range, value),
+    return el('div', { class: 'slider' + (disabled ? ' off' : '') }, el('div', { class: 'slider-row' }, range, value),
       el('p', { class: 'desc', text: t(desc) }));
   }
 
@@ -577,14 +578,29 @@
       s.dockHide === 'idle' ? el('h3', { text: t('fade_after') }) : null,
       s.dockHide === 'idle' ? el('div', { class: 'choices' }, [5, 10, 20, 30, 60].map(n =>
         choice((s.fadeSeconds || 10) === n, t('fade_n', { n }), n === 10 ? t('dock_size_full') : null, () => setSetting({ fadeSeconds: n })))) : null,
-      s.dockHide === 'idle' ? el('h3', { text: t('fade_clock') }) : null,
+      // compact: the same choice is about the time pill, there being no big clock
+      s.dockHide === 'idle' ? el('h3', { text: t(s.compact ? 'fade_pill' : 'fade_clock') }) : null,
       s.dockHide === 'idle' ? el('div', { class: 'choices' },
         choice(!s.fadeClock, t('fade_clock_stay'), null, () => setSetting({ fadeClock: 'off' })),
         choice(!!s.fadeClock, t('fade_clock_fade'), null, () => setSetting({ fadeClock: 'on' }))) : null));
 
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('clock_title') }),
-      sizeSlider('clockSize', s.clockSize || 100, 'clock_size_desc')));
+      el('h3', { text: t('clock_style') }),
+      el('div', { class: 'choices' },
+        choice(!s.compact, t('clock_standard'), t('clock_standard_desc'), () => setSetting({ compact: 'off' })),
+        choice(!!s.compact, t('clock_compact'), t('clock_compact_desc'), () => setSetting({ compact: 'on' }))),
+      // compact: how soon the buttons fold back into the time pill (the same steps as the idle fade)
+      s.compact ? el('h3', { text: t('fold_after') }) : null,
+      s.compact ? el('div', { class: 'choices' }, [5, 10, 20, 30, 60].map(n =>
+        choice((s.foldSeconds || 10) === n, t('fade_n', { n }), n === 10 ? t('dock_size_full') : null, () => setSetting({ foldSeconds: n })))) : null,
+      // compact: the time pill and buttons line up with the dock (and the pill goes to the corner when it fades), or stay put
+      s.compact ? el('h3', { text: t('pill_place') }) : null,
+      s.compact ? el('div', { class: 'choices' },
+        choice(s.alignDock !== false, t('pill_dock'), t('pill_dock_desc'), () => setSetting({ alignDock: 'on' })),
+        choice(s.alignDock === false, t('pill_corner'), t('pill_corner_desc'), () => setSetting({ alignDock: 'off' }))) : null,
+      el('h3', { text: t('dock_size') }),
+      sizeSlider('clockSize', s.clockSize || 100, s.compact ? 'clock_size_off' : 'clock_size_desc', !!s.compact)));
 
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('glow_title') }), el('p', { class: 'desc', text: t('glow_desc') }),

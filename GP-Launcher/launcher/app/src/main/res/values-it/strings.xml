@@ -77,7 +77,8 @@
     <string name="screensaver_after">"Dopo %d minuti"</string>
     <string name="screensaver_preview">"▶  Guarda ora"</string>
     <string name="notice_screensaver_off">"✓  Salvaschermo disattivato"</string>
-    <string name="notice_screensaver_on">"✓  Stagno delle carpe dopo %d minuti di inattività"</string>
+    <string name="screensaver_early">"Stagno delle carpe prima del salvaschermo della TV (%d min)"</string>
+    <string name="screensaver_tv_first">"Il salvaschermo della TV parte dopo %d min, quindi lo stagno delle carpe compare appena prima. Per usare il tempo scelto qui, disattiva il salvaschermo della TV. Su Fire TV: Impostazioni › Display e suoni › Salvaschermo › Ora di inizio › Mai."</string>
     <string name="hidden_none">"Nessuna nascosta"</string>
     <string name="hidden_some">"Mostra le app che hai nascosto"</string>
     <string name="hidden_caption">"App nascoste · OK la mostra di nuovo"</string>

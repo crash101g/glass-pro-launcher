@@ -89,6 +89,7 @@ label.field { display: block; margin: 10px 0 4px; color: var(--muted); font-size
 .slider-row input[type="range"] { flex: 1; min-width: 0; height: 32px; accent-color: var(--accent); }
 .slider-row .value { flex: none; min-width: 7.5em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .slider .desc { margin-top: 4px; }
+.slider.off .slider-row { opacity: 0.45; }
 .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
 .warn { color: #ffcc66; font-size: 13px; margin: 10px 0 0; }
 .bgpreview { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;

@@ -132,6 +132,44 @@ public class HomeButtonService extends AccessibilityService {
         return context.getSharedPreferences("home", MODE_PRIVATE).getInt("screensaverMinutes", 10);
     }
 
+    /** How long before the TV's own screensaver the pond starts, when that would come first. */
+    static final long AHEAD_OF_TV_SAVER = 5_000;
+    /** The pond never starts sooner than this, whatever the TV's own screensaver is set to. */
+    static final long SOONEST_POND = 30_000;
+
+    /**
+     * Idle time before the pond starts, in ms; 0 = off. The chosen minutes, or just before the TV's own
+     * screensaver (Fire TV's, Android's dream) when that is on and would start sooner: it takes over the screen
+     * and the pond could never show. tvSaverAfter is that screensaver's idle time in ms (0 = off or none).
+     */
+    static long pondDelay(int minutes, long tvSaverAfter) {
+        if (minutes <= 0) return 0;
+        long chosen = minutes * 60_000L;
+        if (tvSaverAfter <= 0 || tvSaverAfter - AHEAD_OF_TV_SAVER >= chosen) return chosen;
+        return Math.max(SOONEST_POND, tvSaverAfter - AHEAD_OF_TV_SAVER);
+    }
+
+    static long pondDelay(Context context) {
+        return pondDelay(screensaverMinutes(context), tvScreensaverAfter(context));
+    }
+
+    /**
+     * After how much idle time the TV's own screensaver starts, in ms; 0 = it doesn't. Android starts its dream
+     * (Fire TV's screensaver is one) when the screen would time out, if dreams are on and start on sleep;
+     * Fire TV's screensaver Start Time is that time out (Never: a time out too long to matter).
+     */
+    static long tvScreensaverAfter(Context context) {
+        ContentResolver cr = context.getContentResolver();
+        try {
+            if (Settings.Secure.getInt(cr, "screensaver_enabled", 1) == 0) return 0;
+            if (Settings.Secure.getInt(cr, "screensaver_activate_on_sleep", 1) == 0) return 0;
+            long timeout = Settings.System.getLong(cr, Settings.System.SCREEN_OFF_TIMEOUT, 0);
+            return timeout > 0 && timeout < 24 * 60 * 60_000L ? timeout : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     static void setScreensaverMinutes(Context context, int minutes) {
         context.getSharedPreferences("home", MODE_PRIVATE).edit().putInt("screensaverMinutes", minutes).apply();
         if (running != null) running.armScreensaver();
@@ -280,28 +318,29 @@ public class HomeButtonService extends AccessibilityService {
 
     private void armScreensaver() {
         handler.removeCallbacks(idle);
-        int minutes = screensaverMinutes(this);
-        if (minutes > 0) handler.postDelayed(idle, minutes * 60_000L);
+        long delay = pondDelay(this);
+        if (delay > 0) handler.postDelayed(idle, delay);
     }
 
     /** The idle time has passed: show the pond, unless something is playing or the screen is off. */
     private final Runnable idle = () -> {
         if (pondShowing) return;
-        if (busy()) {
+        if (busy(this, foreground)) {
             handler.postDelayed(this.idle, RECHECK);
             return;
         }
         ScreensaverActivity.start(this);
     };
 
-    private boolean busy() {
-        if (!getSystemService(PowerManager.class).isInteractive()) return true;
+    /** Not a time for the pond: the screen is off, or something is playing or mirrored. Also used by HomeKeeper. */
+    static boolean busy(Context context, String foreground) {
+        if (!context.getSystemService(PowerManager.class).isInteractive()) return true;
         // A mirrored phone or laptop is driven from that device, with no remote keys or media session
-        if (foreground != null && AppLoader.isCastScreen(this, foreground)) return true;
-        if (getSystemService(AudioManager.class).isMusicActive()) return true; // films and music both count
+        if (foreground != null && AppLoader.isCastScreen(context, foreground)) return true;
+        if (context.getSystemService(AudioManager.class).isMusicActive()) return true; // films and music both count
         try {
-            for (MediaController c : getSystemService(MediaSessionManager.class)
-                    .getActiveSessions(new ComponentName(this, MediaListener.class))) {
+            for (MediaController c : context.getSystemService(MediaSessionManager.class)
+                    .getActiveSessions(new ComponentName(context, MediaListener.class))) {
                 PlaybackState state = c.getPlaybackState();
                 // Fire TV's YouTube leaves a session at "playing" with speed 0 after it stops: not playing
                 if (state != null && state.getState() == PlaybackState.STATE_PLAYING

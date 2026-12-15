@@ -70,7 +70,8 @@
     <string name="screensaver_after">"%d 分钟后"</string>
     <string name="screensaver_preview">"▶  立即预览"</string>
     <string name="notice_screensaver_off">"✓  已关闭屏幕保护"</string>
-    <string name="notice_screensaver_on">"✓  闲置 %d 分钟后显示锦鲤池"</string>
+    <string name="screensaver_early">"闲置 %d 分钟后显示锦鲤池，早于电视自带的屏幕保护程序"</string>
+    <string name="screensaver_tv_first">"电视自带的屏幕保护程序会在闲置 %d 分钟后启动，所以锦鲤池会在它之前显示。如要使用这里选择的时间，请关闭电视的屏幕保护程序。Fire TV：设置 › 显示和声音 › 屏幕保护程序 › 启动时间 › 从不。"</string>
     <string name="hidden_none">"没有隐藏的应用"</string>
     <string name="hidden_some">"显示你隐藏的应用"</string>
     <string name="hidden_caption">"已隐藏的应用 · 按 OK 重新显示"</string>

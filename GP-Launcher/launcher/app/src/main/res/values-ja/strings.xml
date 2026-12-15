@@ -70,7 +70,8 @@
     <string name="screensaver_after">"%d 分後"</string>
     <string name="screensaver_preview">"▶  今すぐプレビュー"</string>
     <string name="notice_screensaver_off">"✓  スクリーンセーバーをオフにしました"</string>
-    <string name="notice_screensaver_on">"✓  %d 分間操作がないと鯉の池を表示"</string>
+    <string name="screensaver_early">"%d 分間操作がないと鯉の池を表示（テレビのスクリーンセーバーより先）"</string>
+    <string name="screensaver_tv_first">"テレビ本体のスクリーンセーバーが %d 分で始まるため、鯉の池はその直前に表示されます。ここで選んだ時間を使うには、テレビのスクリーンセーバーをオフにしてください。Fire TV：設定 › ディスプレイとサウンド › スクリーンセーバー › 開始時間 › なし。"</string>
     <string name="hidden_none">"非表示のアプリはありません"</string>
     <string name="hidden_some">"非表示にしたアプリを表示"</string>
     <string name="hidden_caption">"非表示のアプリ · OK で再表示"</string>

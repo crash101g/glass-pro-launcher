@@ -10,6 +10,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -130,7 +131,10 @@ public class HomeKeeper extends Service {
         registerReceiver(packagesChanged, packages, null, handler);
         registerReceiver(homeKey, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), null, handler);
         handler.post(this::openIfBooting);
-        if (getSystemService(PowerManager.class).isInteractive()) handler.post(poll);
+        if (getSystemService(PowerManager.class).isInteractive()) {
+            handler.post(poll);
+            handler.post(idleCheck);
+        }
     }
 
     @Override
@@ -229,6 +233,8 @@ public class HomeKeeper extends Service {
             last = decide(e.getPackageName(), e.getClassName(), getPackageName(), otherHomePkg, otherHomeClasses, visiting);
             stockHomeOnTop = last == OPEN_GLASS || isStockHome(e.getPackageName(), e.getClassName());
             lastPkg = e.getPackageName();
+            foreground = lastPkg;
+            pondShowing = ScreensaverActivity.class.getName().equals(e.getClassName());
         }
         // An app came up instead of Glass (or Fire TV Settings): the Home cover mustn't stay over it
         if (lastPkg != null && !stockHomeOnTop && !lastPkg.equals(getPackageName())
@@ -277,12 +283,110 @@ public class HomeKeeper extends Service {
         @Override
         public void onReceive(Context context, Intent intent) {
             handler.removeCallbacks(poll);
+            handler.removeCallbacks(idleCheck);
             if (!Intent.ACTION_SCREEN_ON.equals(intent.getAction())) return;
             // The TV came on with the stock home still up: nothing new comes to the front, so act now
             if (stockHomeOnTop && !HomeButtonService.visitingFireHome && !HomeButtonService.isRunning()) openGlass();
             handler.post(poll);
+            handler.post(idleCheck);
         }
     };
+
+    // ---------------------------------------------------------------- koi pond after idle time
+
+    /** The pond's idle timer is checked this often when there's nothing better to go on. */
+    private static final long IDLE_RECHECK = 60_000;
+    private String foreground;
+    private boolean pondShowing;
+
+    /**
+     * Fire OS 6: the koi pond after the idle time. HomeButtonService re-arms its timer on every key press, but
+     * it never runs here, so this asks Android's power service when the remote was last used (DUMP, granted
+     * over adb by setup) and waits until the pond is due. Checks only when it's due (or every minute while
+     * the pond can't start), not on every poll. The TV's own screensaver taking over first counts as busy.
+     */
+    private final Runnable idleCheck = new Runnable() {
+        @Override
+        public void run() {
+            handler.removeCallbacks(this);
+            long delay = HomeButtonService.pondDelay(HomeKeeper.this);
+            if (delay <= 0 || HomeButtonService.isRunning()
+                    || checkSelfPermission(android.Manifest.permission.DUMP) != PackageManager.PERMISSION_GRANTED) {
+                handler.postDelayed(this, IDLE_RECHECK); // off, done by the Home button service, or no access
+                return;
+            }
+            PowerState power = PowerState.read(HomeKeeper.this);
+            if (power == null) {
+                handler.postDelayed(this, IDLE_RECHECK);
+                return;
+            }
+            long due = power.lastUserActivity + delay;
+            long now = SystemClock.uptimeMillis();
+            if (now < due) {
+                // At most a minute: the idle time or the TV's own screensaver may be changed meanwhile
+                handler.postDelayed(this, Math.min(due - now + 500, IDLE_RECHECK));
+                return;
+            }
+            if (!power.awake || pondShowing || HomeButtonService.busy(HomeKeeper.this, foreground)) {
+                handler.postDelayed(this, IDLE_RECHECK);
+                return;
+            }
+            pondShowing = true; // until the usage events say otherwise
+            ScreensaverActivity.start(HomeKeeper.this);
+            handler.postDelayed(this, IDLE_RECHECK);
+        }
+    };
+
+    /** What Android's power service says (dumpsys power): when the remote was last used, and whether it's awake. */
+    static final class PowerState {
+        /** SystemClock.uptimeMillis() of the last key press (or other user activity). */
+        final long lastUserActivity;
+        /** Awake, not dreaming (the TV's own screensaver), dozing or asleep. */
+        final boolean awake;
+
+        PowerState(long lastUserActivity, boolean awake) {
+            this.lastUserActivity = lastUserActivity;
+            this.awake = awake;
+        }
+
+        private static final java.util.regex.Pattern LAST_ACTIVITY =
+                java.util.regex.Pattern.compile("mLastUserActivityTime=(\\d+)");
+        private static final java.util.regex.Pattern WAKEFULNESS =
+                java.util.regex.Pattern.compile("mWakefulness=(\\w+)");
+
+        /** Reads the two lines from a dump; null if they aren't there. */
+        static PowerState parse(String dump) {
+            if (dump == null) return null;
+            java.util.regex.Matcher last = LAST_ACTIVITY.matcher(dump);
+            java.util.regex.Matcher wake = WAKEFULNESS.matcher(dump);
+            if (!last.find() || !wake.find()) return null;
+            try {
+                return new PowerState(Long.parseLong(last.group(1)), "Awake".equals(wake.group(1)));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+
+        static PowerState read(Context context) {
+            java.io.File file = new java.io.File(context.getCacheDir(), "power.txt");
+            try {
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+                    if (!android.os.Debug.dumpService("power", out.getFD(), new String[0])) return null;
+                }
+                byte[] bytes = new byte[(int) Math.min(file.length(), 256 * 1024)];
+                try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+                    int n = 0, r;
+                    while (n < bytes.length && (r = in.read(bytes, n, bytes.length - n)) > 0) n += r;
+                    return parse(new String(bytes, 0, n, java.nio.charset.StandardCharsets.UTF_8));
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                return null;
+            } finally {
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+            }
+        }
+    }
 
     /**
      * The Home button itself. Android sends "close system dialogs" with reason "homekey" just before it opens the

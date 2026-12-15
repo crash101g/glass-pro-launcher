@@ -42,7 +42,8 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <h3>🪟 Real glass</h3>
       <b>Frosted</b> panels blur the video behind them live, done by the GPU on Android 12 and later.
       <b>Clear</b> glass lets the background show through. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
-      the dock.
+      the dock. Or go <b>Compact</b>: no big clock, just the time in a small glass pill that bursts into the top-bar
+      buttons when you go up to it, and gathers them back in when you leave them.
     </td>
     <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="Clear glass and a smaller dock over a video background"></td>
   </tr>
@@ -177,6 +178,7 @@ adb -s 192.168.1.50:5555 shell appops set com.glassprolauncher REQUEST_INSTALL_P
 | Install apps | Settings › Update installs new versions of Glass Pro Launcher |
 | Usage access (Fire OS 6 only) | Brings Glass Pro Launcher back after Home: Fire OS 6 never runs the Home button service |
 | Draw over other apps (Fire OS 6 only) | Covers Amazon's home for the moment after Home, until Glass Pro Launcher is back |
+| Dump system state (Fire OS 6 only) | Reads when the remote was last used, to start the koi pond after the idle time |
 
 Settings › ADB Shell shows a green dot once Glass Pro Launcher has them all.
 
@@ -191,8 +193,9 @@ choose **Settings › ADB Shell › Set up permissions again**. Once the dot is 
 
 <br>
 
-In **Fire TV Settings › Display & Sounds › Screensaver**, set **Start Time** to **Never**, then pick the idle time in
-Glass Pro Launcher's **Settings › Screensaver**. *Never* also stops Fire OS sleeping; to keep the usual 15-minute sleep:
+Pick the idle time in Glass Pro Launcher's **Settings › Screensaver**. If the TV's own screensaver would start first,
+the koi pond starts 5 seconds before it. To use your own time, in **Fire TV Settings › Display & Sounds ›
+Screensaver** set **Start Time** to **Never**. *Never* also stops Fire OS sleeping; to keep the usual 15-minute sleep:
 
 ```bash
 adb -s 192.168.1.50:5555 shell settings put system screen_off_timeout 900000

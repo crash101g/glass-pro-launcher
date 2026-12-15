@@ -77,7 +77,8 @@
     <string name="screensaver_after">"Após %d minutos"</string>
     <string name="screensaver_preview">"▶  Ver agora"</string>
     <string name="notice_screensaver_off">"✓  Protetor de tela desligado"</string>
-    <string name="notice_screensaver_on">"✓  Lago de carpas após %d minutos parado"</string>
+    <string name="screensaver_early">"Lago de carpas antes do protetor de tela da TV (%d min)"</string>
+    <string name="screensaver_tv_first">"O protetor de tela da TV começa após %d min, então o lago de carpas aparece logo antes. Para usar o tempo escolhido aqui, desative o protetor de tela da TV. Na Fire TV: Configurações › Tela e sons › Protetor de tela › Hora de início › Nunca."</string>
     <string name="hidden_none">"Nenhum oculto"</string>
     <string name="hidden_some">"Mostra os apps que você ocultou"</string>
     <string name="hidden_caption">"Apps ocultos · OK mostra de novo"</string>
