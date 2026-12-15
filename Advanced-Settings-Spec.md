@@ -706,3 +706,10 @@ Glass Pro Launcher 係主畫面；佢開唔到，用家連設定都入唔到。�
 - **README（英文）重新排版**（Kenneth）：頂部主畫面相換成介紹片封面（`docs/intro-poster.jpg`，撳落去開 `docs/intro.mp4`，720p、9 MB、有鋼琴配樂）。「Why Glass Pro Launcher」按重點排：影片背景、毛玻璃、簡潔、自訂、手機設定、唔使電腦、錦鯉、11 種語言；Now Playing、網絡狀態等收入「Also」一行。Credits 下面低調加 Buy Me a Coffee 連結。其他 5 種語言（法、日、韓、簡、繁）都跟咗新排版同 Buy Me a Coffee。README 唔再用嘅 home、move、customize、shortcuts、status、now-playing 六張圖已刪。
 - **README 跟進**（Kenneth）：GitHub 快取令新圖顯示成舊圖，圖片改名加 `-4.0`（例如 `clear-glass-4.0.jpg`）。Buy Me a Coffee 由 Credits 下面細字改成獨立一段「☕ Support Glass Pro Launcher」（喺 BV Pro 之前，有官方黃色掣），6 種語言。
 - **介紹片直接播**：GitHub 檔案頁播唔到 9 MB 嘅片，改用 Kenneth 喺 issue #1 上載得到嘅 `user-attachments` 連結，6 種語言 README 頂部直接播。`docs/intro.mp4` 同封面圖唔再用，已刪。Release notes 嘅片連結都改咗。
+
+### 4.1：Fire OS 6 嘅 Now Playing 同綠點（2026-12-15，Kenneth：「而家修 發佈4.1」）
+
+- **原因**（Reddit 用家喺 Fire OS 6 報告「設定完成但 ADB Shell 仲係紅點」）：設定用 `cmd notification allow_listener` 開通知存取，但 Android 7.1.2 嘅 `NotificationManagerService` 冇 `onShellCommand`（8.1 先有 `ShellCmd`），而 7.1.2 `Binder.onShellCommand` 預設只印「No shell command implementation.」再回報成功，所以 `&&` 串落去、設定顯示完成，但通知存取冇開。
+- **修正**：設定指令喺 SDK < 27 改用 `settings put secure enabled_notification_listeners`（保留原有名單再加自己，同無障礙服務一樣）；27 或以上照用 `cmd`。另加 `AdbShell.allowListenerOnOldAndroid()`：Android 7.1–8.0 有 WRITE_SECURE_SETTINGS 但未喺名單，就喺開 app 時自己補返，舊用家唔使再做設定。
+- **README（英文）**：加「Setup fails on Fire OS 6?」：Fire OS 6 一次只准一個 ADB 連線（Stickman issue #10），要先斷開電腦、手機 ADB app、Home Assistant，再關開 ADB debugging，再 Set up permissions again。
+- **版本 4.1**：versionCode 18、versionName 4.1.0。

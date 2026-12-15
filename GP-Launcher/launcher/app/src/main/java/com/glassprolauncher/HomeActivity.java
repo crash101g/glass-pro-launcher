@@ -216,6 +216,7 @@ public class HomeActivity extends Activity {
         // Before anything reads the background: a crash loop after a phone-page change puts the defaults back
         safeModeReverted = SafeMode.onStart(getFilesDir(), System.currentTimeMillis());
         HomeButtonService.ensureRunning(this);
+        AdbShell.allowListenerOnOldAndroid(this);
         setContentView(R.layout.activity_home);
         density = getResources().getDisplayMetrics().density;
         layoutConfig = new android.content.res.Configuration(getResources().getConfiguration());

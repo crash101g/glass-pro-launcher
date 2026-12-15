@@ -65,6 +65,27 @@ final class AdbShell {
                 && listed(listeners, new android.content.ComponentName(pkg, MediaListener.class.getName()));
     }
 
+    /**
+     * Android 7.1 – 8.0 (Fire OS 6): turns on Now Playing's notification access when setup missed it. Setups
+     * before 4.1 used "cmd notification", which those versions don't have, and with the secure settings grant
+     * Glass can add itself to the list without adb. Android picks up the change straight away.
+     */
+    static void allowListenerOnOldAndroid(android.content.Context context) {
+        if (android.os.Build.VERSION.SDK_INT >= 27) return;
+        if (context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.ContentResolver cr = context.getContentResolver();
+        android.content.ComponentName me = new android.content.ComponentName(context, MediaListener.class);
+        String list = android.provider.Settings.Secure.getString(cr, "enabled_notification_listeners");
+        if (listed(list, me)) return;
+        String value = list == null || list.isEmpty() || "null".equals(list)
+                ? me.flattenToString() : list + ":" + me.flattenToString();
+        try {
+            android.provider.Settings.Secure.putString(cr, "enabled_notification_listeners", value);
+        } catch (SecurityException ignored) {
+        }
+    }
+
     /** In a ":"-separated settings list, written in full ("pkg/pkg.Cls") or short ("pkg/.Cls"). */
     private static boolean listed(String list, android.content.ComponentName c) {
         if (list == null) return false;
@@ -100,7 +121,13 @@ final class AdbShell {
                 + " && appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow"
                 // The Bluetooth pill's on / off icon: a runtime permission from Android 12, nothing to grant before
                 + " && { [ \"$(getprop ro.build.version.sdk)\" -lt 31 ] || pm grant " + pkg + " android.permission.BLUETOOTH_CONNECT; }"
-                + " && cmd notification allow_listener " + listener
+                // "cmd notification" only exists from Android 8.1; on 7.1 (Fire OS 6) it prints "No shell command
+                // implementation." and still succeeds, so there the list is written directly, like the one below
+                + " && if [ \"$(getprop ro.build.version.sdk)\" -lt 27 ]; then n=$(settings get secure enabled_notification_listeners)"
+                + " && case \"$n\" in *" + listener + "*) ;;"
+                + " ''|null) settings put secure enabled_notification_listeners " + listener + " ;;"
+                + " *) settings put secure enabled_notification_listeners \"$n:" + listener + "\" ;; esac;"
+                + " else cmd notification allow_listener " + listener + "; fi"
                 + " && e=$(settings get secure enabled_accessibility_services)"
                 + " && case \"$e\" in *" + service + "*) ;;"
                 + " ''|null) settings put secure enabled_accessibility_services " + service + " ;;"

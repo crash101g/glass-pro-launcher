@@ -5,7 +5,7 @@ import android.service.notification.NotificationListenerService;
 /**
  * Exists only so Glass can be granted notification access, which is what Android requires
  * before MediaSessionManager.getActiveSessions() lists other apps' players (Now Playing pill).
- * It reads no notifications. Granted over adb:
+ * It reads no notifications. Granted over adb (Android 8.1+; older versions get the secure setting written directly):
  *   cmd notification allow_listener com.glassprolauncher/com.glassprolauncher.MediaListener
  * Android rebinds it (restarting Glass's process) right after the process is killed, unlike the
  * Home button service, so it is also where Glass notices that service is gone and repairs it

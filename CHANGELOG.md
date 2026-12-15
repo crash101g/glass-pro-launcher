@@ -3,6 +3,21 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.1 · 2026-12-15
+
+### Fixed
+
+- **Fire OS 6 (Android 7.1): Now Playing and the green dot.** Setup turned on Now Playing's notification access with
+  a command that only exists from Android 8.1. On Fire OS 6 it did nothing but still reported success, so setup said
+  it was done while Settings › ADB Shell stayed red and Now Playing stayed empty. Setup now writes the setting
+  directly on Android 7.1 – 8.0. If you already ran setup there, there's nothing to do: Glass Pro Launcher fixes it
+  itself the next time it opens.
+
+### Docs
+
+- README: the Downloader code **7175518** in every language, and what to do when setup fails on Fire OS 6 (it allows
+  one ADB connection at a time).
+
 ## 4.0 · 2026-12-13
 
 ### Added

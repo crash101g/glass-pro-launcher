@@ -177,6 +177,10 @@ adb -s 192.168.1.50:5555 shell appops set com.glassprolauncher REQUEST_INSTALL_P
 
 Settings › ADB Shell shows a green dot once Glass Pro Launcher has them all.
 
+**Setup fails on Fire OS 6?** Fire OS 6 allows one ADB connection at a time. Disconnect anything else using the TV's
+ADB (a computer, a phone app like Easy Fire Tools or adbLink, Home Assistant), turn ADB debugging off and on again, then
+choose **Settings › ADB Shell › Set up permissions again**. Once the dot is green you can reconnect the others.
+
 </details>
 
 <details>
