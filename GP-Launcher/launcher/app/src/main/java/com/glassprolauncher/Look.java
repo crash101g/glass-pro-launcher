@@ -46,6 +46,13 @@ final class Look {
     /** Its own thread: decoding a 4K picture must not hold up app loading on Glass's io thread. */
     private final ExecutorService work = Executors.newSingleThreadExecutor();
     private final FrostDrawable.Source frostSource = new FrostDrawable.Source();
+    /** Soft shadows under the panels (mid and high levels). */
+    private final GlassShadows shadows;
+    /** What every panel's sheen and tone read: the screen, the brightness behind it, the light. */
+    private final GlassDrawable.Scene scene = new GlassDrawable.Scene();
+    /** The live frames' brightness is read at most this often (uptime ms of the last read). */
+    private volatile long lumaAt;
+    private static final long LUMA_MS = 250;
     private final float density;
 
     /** The panels that turn frosted, with the background they had before. */
@@ -66,10 +73,9 @@ final class Look {
     /** The dock and buttons have faded away: nothing frosted is showing, so nothing is blurred. */
     private boolean panelsHidden;
     private MediaPlayer player;
-    private Bitmap liveGrab, liveA, liveB;
+    private Bitmap liveA, liveB;
     private boolean liveBusy;
     /** The CPU blur may run live (high tier); otherwise only the GPU one may. */
-    private boolean liveCpuOk;
     /** Android 12+: the GPU blurs the frames (null on older TVs, or if it couldn't start). */
     private GpuBlur gpu;
 
@@ -82,6 +88,8 @@ final class Look {
         this.glow = glow;
         this.density = activity.getResources().getDisplayMetrics().density;
         frostSource.screen = root;
+        scene.screen = root;
+        shadows = root.findViewById(R.id.shadows);
         // The video plays on its own surface under the window; the still stays above it until the first frame
         videoHolder.setTranslationZ(-1f);
     }
@@ -90,6 +98,24 @@ final class Look {
     void noteKey() {
         lastKeyAt = SystemClock.uptimeMillis();
     }
+
+    /**
+     * The focus frame moved (window pixels, its centre): the glass panels' rims catch the light on
+     * the side nearest it.
+     */
+    void setLight(float x, float y) {
+        if (!shineFollows) return; // mid tier: the light stays above, nothing redraws as the frame moves
+        if (scene.hasLight && Math.abs(scene.lightX - x) < 0.5f && Math.abs(scene.lightY - y) < 0.5f) return;
+        scene.lightX = x;
+        scene.lightY = y;
+        scene.hasLight = true;
+        if (!panelsHidden) for (View v : frostViews) if (v.isShown()) v.invalidate();
+    }
+
+    /** This TV's level gives the glass its light and tone (mid and high); entry keeps the plain glass. */
+    private volatile boolean glassExtras; // read by the live blur's threads too
+    /** The light follows the focus frame (high). */
+    private boolean shineFollows;
 
     /** The dock and buttons faded away (or came back): no blur is needed while nothing frosted shows. */
     void setPanelsHidden(boolean hidden) {
@@ -104,6 +130,7 @@ final class Look {
         frostViews.add(v);
         plainBackgrounds.add(v.getBackground());
         frostStyles.add(new float[] {radiusDp, tint, stroke, strokeDp, clearTint});
+        if (shadows != null) shadows.addPanel(v, radiusDp * density);
     }
 
     private static final int CLEAR_STROKE = 0x40FFFFFF;
@@ -112,6 +139,11 @@ final class Look {
     /** Clear glass is showing (the home screen adds shadows to text and the focus frame). */
     boolean clear() {
         return clearOn;
+    }
+
+    /** This TV's level gives the glass its light, tone and colour (mid and high): the focus frame matches it. */
+    boolean glassExtras() {
+        return glassExtras;
     }
 
     /** Frosted glass is showing (menus add a soft shadow to their words: the tint is light). */
@@ -129,15 +161,35 @@ final class Look {
         boolean custom = video != null || picture != null;
 
         glow.setVisibility(adv.glowOn(custom) ? View.VISIBLE : View.INVISIBLE);
-        boolean wantFrost = adv.frostOn(custom);
-        boolean wantClear = adv.clearOn();
+        // Frosted glass over a video needs Android 12+ (Background.frostOverVideo): clear glass instead before that
+        boolean frostBarred = adv.frostOn(custom) && video != null && !Background.frostOverVideo(Build.VERSION.SDK_INT);
+        boolean wantFrost = adv.frostOn(custom) && !frostBarred;
+        boolean wantClear = adv.clearOn() || frostBarred;
         boolean wantLive = wantFrost && video != null && Background.liveFrost(tier, Build.VERSION.SDK_INT);
-        liveCpuOk = Background.cpuLiveFrost(tier);
+        boolean extras = Background.glassExtras(tier), follows = Background.shineFollowsFocus(tier);
+        boolean extrasChanged = extras != glassExtras || follows != shineFollows;
+        glassExtras = extras;
+        shineFollows = follows;
+        if (!follows) scene.hasLight = false; // light from above
+        frostSource.vivid = extras ? Background.vividFilter() : null; // frosted glass's colour, mid and high
+        if (gpu != null) gpu.setFilter(frostSource.vivid);
+        frostSource.refract = Background.frostRefraction(tier);
+        if (shadows != null) shadows.setOn(extras);
+        scene.picture = wallpaper;
+        scene.lens = Background.frostRefraction(tier) && video == null; // clear glass's lens edge: a picture, high level
 
         String key = (video != null ? video.getPath() + video.lastModified() + video.length() : "")
                 + "|" + (picture != null ? picture.getPath() + picture.lastModified() + picture.length() : "")
-                + "|" + adv.quality + "|" + wantFrost + "|" + wantLive + "|" + wantClear;
-        if (!force && key.equals(loadedKey)) return;
+                + "|" + adv.quality + "|" + wantFrost + "|" + wantLive + "|" + wantClear
+                + "|" + extras; // mid and high blur frosted glass less: a new blur (the background reloads)
+        if (!force && key.equals(loadedKey)) {
+            // Only mid <-> high changed: re-dress the glass, without reloading the background (a video would restart)
+            if (extrasChanged) {
+                if (extras && scene.luma == null) measureLuma(Background.still(files), key);
+                applyFrost(frostOn && (frostSource.blur != null || frostSource.gpu != null));
+            }
+            return;
+        }
         loadedKey = key;
 
         stopVideo();
@@ -150,12 +202,22 @@ final class Look {
         boolean saver = Advanced.QUALITY_SAVER.equals(adv.quality) && specs.uiHeight > 1080;
         int decodeW = saver ? Math.min(screenW, 1920) : screenW, decodeH = saver ? Math.min(screenH, 1080) : screenH;
 
+        // A video saved by an older version kept its very first frame even when black (a fade-in): the
+        // frosted glass showed solid black. Look again once, on this thread before the still is read.
+        if (video != null) {
+            File v = video, frame = new File(files, Background.VIDEO_FRAME);
+            int frameW = Math.min(1920, Math.max(640, specs.uiWidth));
+            work.execute(() -> Background.lightenFrame(files, v, frame, frameW));
+        }
+
         // The still: the picture itself, or the video's first frame while the video starts (and if it can't play)
         File still = Background.still(files);
+        scene.luma = null; // the glass's tone: back to neutral until the new background is measured
         if (still == null) {
             wallpaper.setImageDrawable(null);
             wallpaper.setVisibility(View.GONE);
         } else {
+            if (extras) measureLuma(still, key);
             File s = still;
             work.execute(() -> {
                 Bitmap bmp = Background.decode(s, decodeW, decodeH, true);
@@ -167,27 +229,16 @@ final class Look {
                     wallpaper.setImageBitmap(bmp);
                     wallpaper.setColorFilter(Color.argb(Background.DIM_ALPHA, 0, 0, 0), PorterDuff.Mode.SRC_ATOP);
                     wallpaper.setVisibility(bmp == null || videoShowing ? View.GONE : View.VISIBLE);
+                    invalidateFrost(); // clear glass's lens edge shows the new picture
                 });
             });
         }
 
         // The frosted panels' blurred copy (made by the phone page's server; made here if it's missing)
         frostSource.blur = null;
+        frostSource.dim = extras ? Background.FROST_DIM_LIGHT : Background.DIM_ALPHA;
         if (wantFrost) {
-            work.execute(() -> {
-                File blurFile = new File(files, Background.BLUR);
-                try {
-                    if (!blurFile.isFile()) Background.makeBlur(files, screenW, screenH);
-                } catch (Exception ignored) {
-                }
-                Bitmap blur = blurFile.isFile() ? BitmapFactory.decodeFile(blurFile.getPath()) : null;
-                main.post(() -> {
-                    if (!key.equals(loadedKey)) return;
-                    frostSource.blur = blur != null ? blur.copy(Bitmap.Config.ARGB_8888, true) : null;
-                    if (blur != null) blur.recycle();
-                    applyFrost(frostSource.blur != null);
-                });
-            });
+            loadBlur(key, extras, screenW, screenH);
         } else {
             applyFrost(false);
         }
@@ -196,27 +247,82 @@ final class Look {
         videoDim.setVisibility(video != null ? View.VISIBLE : View.GONE);
     }
 
+    /** Loads (or makes) the frosted panels' blur from the still, then dresses the panels. */
+    private void loadBlur(String key, boolean extras, int screenW, int screenH) {
+        File files = activity.getFilesDir();
+        work.execute(() -> {
+            Bitmap made;
+            if (extras) {
+                // Mid and high: a lighter blur, made here from the still (the saved one is for the plain glass)
+                made = Background.blurred(Background.still(files), screenW, screenH, Background.BLUR_RADIUS_LIGHT);
+            } else {
+                File blurFile = new File(files, Background.BLUR);
+                try {
+                    if (!blurFile.isFile()) Background.makeBlur(files, screenW, screenH);
+                } catch (Exception ignored) {
+                }
+                made = blurFile.isFile() ? BitmapFactory.decodeFile(blurFile.getPath()) : null;
+            }
+            // Never black glass: a black picture (nothing better could be had from the video) gives the
+            // glass without the blur instead
+            if (made != null && VideoCheck.dark(made)) made.recycle();
+            Bitmap blur = made != null && !made.isRecycled() ? made : null;
+            main.post(() -> {
+                if (!key.equals(loadedKey)) return;
+                frostSource.blur = blur != null ? blur.copy(Bitmap.Config.ARGB_8888, true) : null;
+                if (blur != null) blur.recycle();
+                applyFrost(frostSource.blur != null);
+            });
+        });
+    }
+
+    /** How bright the background is, for the glass's tone (measured off the main thread). */
+    private void measureLuma(File still, String key) {
+        if (still == null) return;
+        int w = Math.max(1, root.getWidth() > 0 ? root.getWidth() : activity.getResources().getDisplayMetrics().widthPixels);
+        int h = Math.max(1, root.getHeight() > 0 ? root.getHeight() : activity.getResources().getDisplayMetrics().heightPixels);
+        work.execute(() -> {
+            Luma luma = Background.luma(still, w, h);
+            main.post(() -> {
+                if (!key.equals(loadedKey) || luma == null || !glassExtras) return;
+                scene.luma = luma;
+                invalidateFrost();
+            });
+        });
+    }
+
     private void applyFrost(boolean on) {
         for (int i = 0; i < frostViews.size(); i++) {
             View v = frostViews.get(i);
             float[] s = frostStyles.get(i);
+            Drawable base;
+            int glass;
             if (on) {
-                v.setBackground(new FrostDrawable(v, frostSource, s[0] * density, (int) s[1], (int) s[2], s[3] * density));
+                base = new FrostDrawable(v, frostSource, s[0] * density, (int) s[1], (int) s[2], s[3] * density);
+                glass = Luma.FROST;
             } else if (clearOn && (int) s[4] != 0) {
                 GradientDrawable g = new GradientDrawable();
                 g.setCornerRadius(s[0] * density);
                 g.setColor((int) s[4]);
                 g.setStroke(Math.max(1, Math.round(s[3] * density)), CLEAR_STROKE);
-                v.setBackground(g);
+                base = g;
+                glass = Luma.CLEAR;
             } else {
-                v.setBackground(plainBackgrounds.get(i));
+                base = plainBackgrounds.get(i);
+                glass = Luma.BASIC;
             }
+            // Mid and high levels: the light and the tone on top of the glass's own background
+            v.setBackground(base == null || !glassExtras ? base : new GlassDrawable(v, scene, base, glass, s[0] * density, density));
         }
     }
 
-    /** Panels moved (the page slid, a menu opened): their frosted part must follow. */
+    /**
+     * Panels moved (the page slid, a menu opened): what's behind them changed, so their frosted part,
+     * their tone and where their rim catches the light must follow.
+     */
     void invalidateFrost() {
-        if (!frostOn || frostSource.blur == null && frostSource.gpu == null) return;
+        // Entry level with no frost showing: nothing on the glass depends on what's behind it (as in 4.5)
+        if (!glassExtras && (!frostOn || frostSource.blur == null && frostSource.gpu == null)) return;
         for (View v : frostViews) v.invalidate();
     }
 
@@ -352,34 +458,34 @@ final class Look {
 
     // ---------------------------------------------------------------- live frost (video background)
 
-    /**
-     * CPU: 10 blurs a second is plenty for a soft background, and keeps an Android 11 TV's processor
-     * free for the home screen. GPU: the blur is nearly free, so 30.
-     */
-    private static final long LIVE_FRAME_MS = 100, GPU_FRAME_MS = 33;
+    /** The GPU blur is nearly free: 30 a second. */
+    private static final long GPU_FRAME_MS = 33;
     /** After a button press the live blur waits this long: the focus frame moves first. */
     private static final long QUIET_AFTER_KEY_MS = 700;
 
     private final Runnable liveTick = new Runnable() {
         @Override public void run() {
             if (!liveFrost || videoView == null || player == null) return;
-            boolean gpuOn = gpu != null && Build.VERSION.SDK_INT >= 31;
-            main.postDelayed(this, gpuOn ? GPU_FRAME_MS : LIVE_FRAME_MS);
+            if (gpu == null || Build.VERSION.SDK_INT < 31) return;
+            main.postDelayed(this, GPU_FRAME_MS);
             // Nothing frosted showing, or the focus is moving: skip this frame (the last blur stays)
             if (panelsHidden || SystemClock.uptimeMillis() - lastKeyAt < QUIET_AFTER_KEY_MS) return;
-            if (Build.VERSION.SDK_INT < 26 || liveBusy || visibleRect == null || copyThread == null) return;
-            Bitmap target = gpuOn ? (gpuShowing == liveA ? liveB : liveA) : liveGrab;
+            if (liveBusy || visibleRect == null || copyThread == null) return;
+            Bitmap target = gpuShowing == liveA ? liveB : liveA;
             if (target == null) return;
             liveBusy = true;
             Handler copyHandler = new Handler(copyThread.getLooper());
             try {
                 PixelCopy.request(videoView, visibleRect, target, result -> {
-                    if (result != PixelCopy.SUCCESS) {
+                    if (result != PixelCopy.SUCCESS || VideoCheck.dark(target)) { // a black copy (some TVs can't copy some videos): the last blur stays
                         main.post(() -> liveBusy = false);
                         return;
                     }
-                    if (gpuOn) main.post(() -> gpuFrame(target));
-                    else cpuFrame(target);
+                    Luma luma = frameLuma(target);
+                    main.post(() -> {
+                        if (luma != null && liveFrost) scene.luma = luma;
+                        gpuFrame(target);
+                    });
                 }, copyHandler);
             } catch (RuntimeException e) {
                 liveBusy = false;
@@ -387,22 +493,19 @@ final class Look {
         }
     };
 
-    /** CPU blur of the copied frame, on the work thread; then shown on the main thread. Called on the copy thread. */
-    private void cpuFrame(Bitmap grab) {
-        int w = grab.getWidth(), h = grab.getHeight();
-        int[] px = new int[w * h];
-        grab.getPixels(px, 0, w, 0, 0, w, h);
-        work.execute(() -> {
-            Background.blur(px, w, h, Background.BLUR_RADIUS, Background.BLUR_PASSES);
-            main.post(() -> {
-                liveBusy = false;
-                Bitmap target = frostSource.blur == liveA ? liveB : liveA;
-                if (!liveFrost || target == null || target.isRecycled()) return;
-                target.setPixels(px, 0, w, 0, 0, w, h);
-                frostSource.blur = target;
-                invalidateFrost();
-            });
-        });
+    /** The brightness of a copied video frame, for the glass's tone: at most every LUMA_MS (null otherwise). Copy thread. */
+    private Luma frameLuma(Bitmap frame) {
+        long now = SystemClock.uptimeMillis();
+        if (!glassExtras || now - lumaAt < LUMA_MS) return null;
+        lumaAt = now;
+        try {
+            int w = frame.getWidth(), h = frame.getHeight();
+            int[] px = new int[w * h];
+            frame.getPixels(px, 0, w, 0, 0, w, h);
+            return Luma.of(px, w, h);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** The GPU blurs the copied frame (two buffers, so it never reads one while it's being written). */
@@ -427,18 +530,14 @@ final class Look {
         int h = Math.max(1, Math.round(w * (float) Math.max(1, root.getHeight()) / Math.max(1, root.getWidth())));
         if (Build.VERSION.SDK_INT >= 31 && Background.gpuBlur(Build.VERSION.SDK_INT)) {
             try {
-                gpu = new GpuBlur(Background.gpuBlurRadius());
+                gpu = new GpuBlur(Background.gpuBlurRadius(blurRadius()));
+                gpu.setFilter(frostSource.vivid);
             } catch (RuntimeException | LinkageError e) {
-                gpu = null; // falls back to the CPU blur where the tier allows it
+                gpu = null;
             }
         }
-        if (gpu == null && !liveCpuOk) return; // stays on the still's blur
-        if (Build.VERSION.SDK_INT < 26) { // copying a cropped frame needs Android 8
-            gpu = null;
-            return;
-        }
+        if (gpu == null) return; // stays on the still's blur
         try {
-            if (gpu == null) liveGrab = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             liveA = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             liveB = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         } catch (OutOfMemoryError e) {
@@ -450,6 +549,11 @@ final class Look {
         main.post(liveTick);
     }
 
+    /** How much frosted glass blurs: less on mid and high levels. */
+    private int blurRadius() {
+        return glassExtras ? Background.BLUR_RADIUS_LIGHT : Background.BLUR_RADIUS;
+    }
+
     private void stopLive() {
         main.removeCallbacks(liveTick);
         boolean wasGpu = frostSource.gpu != null;
@@ -457,7 +561,6 @@ final class Look {
         gpu = null;
         gpuShowing = null;
         // the bitmaps are dropped, not recycled: a frame may still be drawing with one
-        liveGrab = null;
         liveA = null;
         liveB = null;
         liveBusy = false;

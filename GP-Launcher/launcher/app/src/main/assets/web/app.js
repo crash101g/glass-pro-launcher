@@ -768,14 +768,18 @@
   function renderDisplay(main) {
     const s = S.settings, d = S.device;
     const custom = S.background !== 'default';
+    // Before Android 12 frosted glass can't follow a video: the TV shows clear glass, and frost can't be picked
+    const frostBarred = S.background === 'video' && d.frostVideo === false;
+    const glass = frostBarred && s.glass === 'frost' ? 'clear' : s.glass;
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('glass_title') }),
       el('div', { class: 'choices' },
-        choice(s.glass === 'basic', t('glass_basic'), t('glass_basic_desc'), () => setSetting({ glass: 'basic' })),
-        choice(s.glass === 'frost', t('glass_frost'), t('glass_frost_desc'), () => setSetting({ glass: 'frost' })),
-        choice(s.glass === 'clear', t('glass_clear'), t('glass_clear_desc'), () => setSetting({ glass: 'clear' }))),
+        choice(glass === 'basic', t('glass_basic'), t('glass_basic_desc'), () => setSetting({ glass: 'basic' })),
+        choice(glass === 'frost', t('glass_frost'), t('glass_frost_desc'), () => setSetting({ glass: 'frost' }), frostBarred),
+        choice(glass === 'clear', t('glass_clear'), t('glass_clear_desc'), () => setSetting({ glass: 'clear' }))),
       !custom ? el('p', { class: 'note', text: t('glass_frost_need_bg') }) : null,
-      custom && S.background === 'video' && s.glass === 'frost' && !d.liveFrost ? el('p', { class: 'note', text: t('glass_frost_still') }) : null));
+      frostBarred ? el('p', { class: 'note', text: t('glass_frost_video_old') }) : null,
+      custom && !frostBarred && S.background === 'video' && glass === 'frost' && !d.liveFrost ? el('p', { class: 'note', text: t('glass_frost_still') }) : null));
 
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('dock_title') }), el('p', { class: 'desc', text: t('dock_desc') }),
@@ -847,7 +851,7 @@
         } })) : null,
       el('div', { class: 'choices' },
         choice(s.tier === 'auto', t('tier_auto', { tier: tierName(auto) }), null, () => setSetting({ tier: 'auto' })),
-        ...tiers.map(x => choice(s.tier === x, tierName(x), null, () => setSetting({ tier: x })))),
+        ...tiers.map(x => choice(s.tier === x, tierName(x), t('tier_' + x + '_desc'), () => setSetting({ tier: x })))),
       s.tier !== 'auto' && d.lastLate >= 10 ? el('p', { class: 'warn', text: t('tier_struggling', { p: d.lastLate }) })
         : s.tier !== 'auto' && tiers.indexOf(s.tier) > tiers.indexOf(auto) ? el('p', { class: 'warn', text: t('tier_manual_warn') }) : null));
   }

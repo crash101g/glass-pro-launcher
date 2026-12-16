@@ -40,8 +40,12 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 Real glass</h3>
-      <b>Frosted</b> panels blur the video behind them live, done by the GPU on Android 12 and later.
-      <b>Clear</b> glass lets the background show through. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
+      <b>Frosted</b> panels blur the video behind them live, done by the GPU on Android 12 and later (before that, a video background gets Clear glass).
+      <b>Clear</b> glass lets the background show through. The glass has a bright bevel that catches the light on the side nearest the focus frame;
+      over a picture, clear glass's edges bend it like a lens, with faint colour fringes (Quality effects). Also,
+      frosted glass is lighter, less blurred and keeps the colours vivid, bends what's behind it at its edges like thick glass (Quality effects)
+      and darkens a little over a bright background (lightens over a very dark one), so the words stay
+      readable; clear glass stays fully see-through. The panels cast a soft shadow and have a little depth, and the focus frame matches, with the same bevel. These need the Effects setting (Advanced Settings) at Balanced or Quality. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
       the dock. Or go <b>Compact</b>: no big clock, just the time in a small glass pill that bursts into the top-bar
       buttons when you go up to it, and gathers them back in when you leave them. The buttons' menus pop out with the
       same bounce and reach down to the dock's glass (the app name above it fades out while they're open), scrolling

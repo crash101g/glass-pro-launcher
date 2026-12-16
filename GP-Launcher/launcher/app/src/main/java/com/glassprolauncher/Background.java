@@ -26,6 +26,11 @@ final class Background {
     /** The blurred copy's width; the screen-sized picture is shrunk to this before blurring. */
     static final int BLUR_WIDTH = 256;
     static final int BLUR_RADIUS = 6, BLUR_PASSES = 3;
+    /**
+     * Mid and high levels: frosted glass blurs half as much and is dimmed less, so it's lighter and you can
+     * still tell what's behind it, as glass on iOS (the tone keeps words readable over a bright background).
+     */
+    static final int BLUR_RADIUS_LIGHT = 3, FROST_DIM_LIGHT = 0x38;
     /** The dim laid over a picture so white text stays readable (the same as before). */
     static final int DIM_ALPHA = 115;
 
@@ -56,9 +61,52 @@ final class Background {
         return video(filesDir) != null && frame.isFile() ? frame : null;
     }
 
+    /**
+     * If the video's saved frame is black (a fade-in's first frame, or a video the TV's thumbnail maker
+     * can't read), saves a better one and drops the frosted glass's blur so it's made again. Once a
+     * video: a mark says it was tried. Any thread but the main one.
+     */
+    static void lightenFrame(File filesDir, File video, File frame, int maxWidth) {
+        if (!frame.isFile() || !darkStill(frame)) return;
+        // Tried for this video already (it stays dark: a dark video, or no decoder could do better)
+        File mark = new File(filesDir, FRAME_TRIED);
+        String which = "2:" + video.length() + "@" + video.lastModified(); // 2: tried with the TV's own decoder too
+        byte[] last = Store.read(mark, 256);
+        if (last != null && which.equals(new String(last, java.nio.charset.StandardCharsets.UTF_8).trim())) return;
+        File tmp = new File(filesDir, VIDEO_FRAME + ".new");
+        if (VideoCheck.saveFirstFrame(video, tmp, maxWidth) && !darkStill(tmp) && tmp.renameTo(frame)) {
+            Store.delete(new File(filesDir, BLUR));
+        } else {
+            Store.delete(tmp);
+        }
+        try {
+            Store.write(mark, which.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException ignored) {
+        }
+    }
+
+    /** Which video lightenFrame last tried (its length and time). */
+    static final String FRAME_TRIED = "background_frame.tried";
+
+    /** The video's saved still is missing or nearly black (read small). Any thread but the main one. */
+    static boolean darkStill(File frame) {
+        if (!frame.isFile()) return true;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inSampleSize = 8;
+        try {
+            Bitmap small = BitmapFactory.decodeFile(frame.getPath(), o);
+            if (small == null) return true;
+            boolean dark = VideoCheck.dark(small);
+            small.recycle();
+            return dark;
+        } catch (OutOfMemoryError e) {
+            return false;
+        }
+    }
+
     /** Removes the user's background (picture and video): the default comes back. */
     static void clear(File filesDir) {
-        for (String name : new String[] {PICTURE, PICTURE_PNG, VIDEO, VIDEO_FRAME, BLUR}) Store.delete(new File(filesDir, name));
+        for (String name : new String[] {PICTURE, PICTURE_PNG, VIDEO, VIDEO_FRAME, BLUR, FRAME_TRIED}) Store.delete(new File(filesDir, name));
     }
 
     /**
@@ -82,6 +130,32 @@ final class Background {
     }
 
     /**
+     * The still, cropped as the screen shows it, shrunk to BLUR_WIDTH and blurred by radius; null if it
+     * can't be read.
+     */
+    static Bitmap blurred(File still, int screenW, int screenH, int radius) {
+        if (still == null || screenW <= 0 || screenH <= 0) return null;
+        int w = BLUR_WIDTH, h = Math.max(1, Math.round(BLUR_WIDTH * (float) screenH / screenW));
+        Bitmap src = decode(still, w * 2, h * 2, false);
+        if (src == null) return null;
+        try {
+            Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            int[] crop = centerCrop(src.getWidth(), src.getHeight(), w, h);
+            new Canvas(small).drawBitmap(src, new Rect(crop[0], crop[1], crop[2], crop[3]), new Rect(0, 0, w, h),
+                    new Paint(Paint.FILTER_BITMAP_FLAG));
+            int[] px = new int[w * h];
+            small.getPixels(px, 0, w, 0, 0, w, h);
+            blur(px, w, h, radius, BLUR_PASSES);
+            small.setPixels(px, 0, w, 0, 0, w, h);
+            return small;
+        } catch (OutOfMemoryError | RuntimeException e) {
+            return null;
+        } finally {
+            src.recycle();
+        }
+    }
+
+    /**
      * Makes the blurred copy of the current still for a screen of the given aspect, cropped the same
      * way the home screen crops the picture (centre crop), so each panel's part lines up with what
      * is behind it. Removes any old copy when there is no still.
@@ -93,22 +167,37 @@ final class Background {
             Store.delete(out);
             return;
         }
-        int w = BLUR_WIDTH, h = Math.max(1, Math.round(BLUR_WIDTH * (float) screenH / screenW));
-        Bitmap src = decode(still, w * 2, h * 2, false);
-        if (src == null) throw new IOException("can't read the background");
-        Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(small);
-        int[] crop = centerCrop(src.getWidth(), src.getHeight(), w, h);
-        c.drawBitmap(src, new Rect(crop[0], crop[1], crop[2], crop[3]), new Rect(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
-        src.recycle();
-        int[] px = new int[w * h];
-        small.getPixels(px, 0, w, 0, 0, w, h);
-        blur(px, w, h, BLUR_RADIUS, BLUR_PASSES);
-        small.setPixels(px, 0, w, 0, 0, w, h);
+        Bitmap small = blurred(still, screenW, screenH, BLUR_RADIUS);
+        if (small == null) throw new IOException("can't read the background");
         try {
             Store.write(out, os -> small.compress(Bitmap.CompressFormat.PNG, 100, os));
         } finally {
             small.recycle();
+        }
+    }
+
+    /**
+     * How bright the still is across the screen (cropped as the home screen crops it), for the glass's
+     * tone; null if it can't be read. A tiny decode: this is a coarse grid.
+     */
+    static Luma luma(File still, int screenW, int screenH) {
+        if (still == null || screenW <= 0 || screenH <= 0) return null;
+        int w = Luma.COLUMNS * 2, h = Math.max(1, Math.round(w * (float) screenH / screenW));
+        Bitmap src = decode(still, w, h, false);
+        if (src == null) return null;
+        try {
+            Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            int[] crop = centerCrop(src.getWidth(), src.getHeight(), w, h);
+            new Canvas(small).drawBitmap(src, new Rect(crop[0], crop[1], crop[2], crop[3]), new Rect(0, 0, w, h),
+                    new Paint(Paint.FILTER_BITMAP_FLAG));
+            int[] px = new int[w * h];
+            small.getPixels(px, 0, w, 0, 0, w, h);
+            small.recycle();
+            return Luma.of(px, w, h);
+        } catch (OutOfMemoryError | RuntimeException e) {
+            return null;
+        } finally {
+            src.recycle();
         }
     }
 
@@ -160,12 +249,19 @@ final class Background {
     }
 
     /**
-     * Frosted glass that follows a moving (video) background. High-tier TVs always (blurred on the
-     * GPU from Android 12, on the CPU before that); mid-tier TVs only with the GPU blur, which costs
-     * them almost no CPU. Entry-tier TVs keep the first frame's blur.
+     * Frosted glass that follows a moving (video) background, blurred on the GPU: mid and high levels on
+     * Android 12+. The Performance level keeps the first frame's blur.
      */
     static boolean liveFrost(String tier, int sdk) {
-        return DeviceTier.HIGH.equals(tier) || DeviceTier.MID.equals(tier) && gpuBlur(sdk);
+        return gpuBlur(sdk) && (DeviceTier.HIGH.equals(tier) || DeviceTier.MID.equals(tier));
+    }
+
+    /**
+     * Frosted glass over a video: Android 12+ only. Before that there's no GPU blur, so the glass could
+     * only show a still blur while the video moved behind it, which looked wrong: clear glass instead.
+     */
+    static boolean frostOverVideo(int sdk) {
+        return gpuBlur(sdk);
     }
 
     /** Android 12 (API 31) added RenderEffect, which lets the GPU blur the frame. */
@@ -173,17 +269,45 @@ final class Background {
         return sdk >= 31;
     }
 
-    /** Whether the CPU blur may stand in when the GPU one can't start: high tier only, as before Android 12. */
-    static boolean cpuLiveFrost(String tier) {
+    /**
+     * The glass's light and tone (GlassDrawable): mid and high tiers; entry-level TVs keep the plain glass.
+     */
+    static boolean glassExtras(String tier) {
+        return DeviceTier.MID.equals(tier) || DeviceTier.HIGH.equals(tier);
+    }
+
+    /**
+     * Frosted glass bends what's behind it at its edges, like thick glass (FrostDrawable draws a few more
+     * slices of the blur along the edge): high tier only.
+     */
+    static boolean frostRefraction(String tier) {
+        return DeviceTier.HIGH.equals(tier);
+    }
+
+    /** How much more colourful frosted glass makes what's behind it (1 = as it is), as glass does on iOS. */
+    static final float FROST_SATURATION = 1.4f;
+
+    /** The colour filter that makes frosted glass vivid (mid and high levels; see glassExtras). */
+    static android.graphics.ColorFilter vividFilter() {
+        android.graphics.ColorMatrix m = new android.graphics.ColorMatrix();
+        m.setSaturation(FROST_SATURATION);
+        return new android.graphics.ColorMatrixColorFilter(m);
+    }
+
+    /**
+     * The glass's rim follows the focus frame (every panel redraws as the frame moves): high tier only. On
+     * mid the light comes from above and stays put.
+     */
+    static boolean shineFollowsFocus(String tier) {
         return DeviceTier.HIGH.equals(tier);
     }
 
     /**
-     * The GPU blur's radius, matched to the CPU blur: BLUR_PASSES box blurs of BLUR_RADIUS are close to a
+     * The GPU blur's radius, matched to the CPU blur: BLUR_PASSES box blurs of blurRadius are close to a
      * Gaussian with this sigma, and Android turns a radius r into sigma = 0.57735 r + 0.5.
      */
-    static float gpuBlurRadius() {
-        int width = 2 * BLUR_RADIUS + 1;
+    static float gpuBlurRadius(int blurRadius) {
+        int width = 2 * blurRadius + 1;
         double sigma = Math.sqrt(BLUR_PASSES * (width * width - 1) / 12.0);
         return (float) ((sigma - 0.5) / 0.57735);
     }

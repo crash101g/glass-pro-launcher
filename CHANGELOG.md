@@ -3,6 +3,72 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.6 · 2026-12-16
+
+### Added
+
+- **Glass that catches the light.** Every glass panel (the dock, the top-bar buttons, the clock pill and the
+  menus) now has a bright bevel along its rim, as glass has on iOS: a crisp line with a soft glow inside it,
+  brightest on the side facing the light and again, fainter, on the opposite side. The light comes from the
+  focus frame, so the shine follows it as you move around (from the top left with Balanced effects).
+  Frosted and basic glass also get a soft light along the top; clear glass gets only the bevel, so it stays
+  as see-through as before.
+- **Glass with depth.** The glass panels float a little above the background: a soft shadow below and around
+  each one (only outside it, so clear glass stays see-through), and the inside of the bottom edge a touch darker,
+  as thick glass is. The shadows follow the panels as the page slides, menus pop and the dock fades.
+- **A glass focus frame.** The focus frame matches the glass: a lighter sheen, a softer rim and the same bevel,
+  brightest at its top-left and bottom-right corners. The rim stays thick enough to see from the sofa.
+- **Frosted glass adjusts to your background.** Over a bright picture or video it darkens a little, so white words
+  and icons stay readable; over a very dark one it lightens a touch so it still shows. Each panel looks at what is
+  behind it, so a picture that is bright at the top and dark at the bottom gets a darker top bar and a lighter
+  dock. With a video it follows the video as it plays (where the live blur runs). Basic glass changes only
+  slightly; clear glass is left untouched, as any tint would cloud it. With the built-in background nothing
+  changes: the glass is already tuned for it.
+- **Lighter, more colourful frosted glass.** Frosted glass blurs half as much and is dimmed far less, so it's
+  lighter and you can still tell what's behind it, and what shows through is about 40 % more colourful instead
+  of going grey, as glass is on iOS: with pictures, and with videos as they play. Over a bright background the
+  tone still darkens it enough for white words to read.
+- **Glass bends at its edges.** Like thick glass, its edges show what lies just outside them, bent in: an
+  orange sky above the dock runs along the dock's top edge and round its corners. Strongest at the very edge,
+  fading inwards. Frosted glass bends its blur; clear glass bends the picture itself, like a lens, while its
+  middle stays fully see-through (with a picture background; a video keeps clear glass's edges straight).
+  On Android 10 and later, the lens also splits the light a little, as real glass does: hard edges in the
+  picture get faint red and blue fringes along the rim.
+  The lens bends smoothly, with no steps; on Android 10 and later it is drawn in one pass, so it stays light.
+  Small glass (the top-bar buttons and the clock) keeps straight edges: a lens there would be too thin to see.
+- **Effects instead of device levels.** The phone page's "Device level" is now "Effects", named for what you
+  get rather than for your TV: **Performance** (the glass as it was), **Balanced** (the lighter frost, the colour,
+  the tone, the light, the depth and the glass focus frame; the light stays above, so nothing redraws as the
+  focus moves) and **Quality** (all of it, plus bent edges and the light following the focus). Each choice says
+  what it gives. Automatic still picks one from how smoothly your TV runs, and your setting carries over.
+  The Portuguese note about live blur no longer shows broken characters.
+
+### Changed
+
+- **Each glass is one material.** With basic glass the dock was a nearly solid dark panel while the top-bar
+  buttons were a faint white, so over a colourful background they looked like two different designs. Both now share one
+  dark tint: the dock about 70%, the smaller buttons about 50% and their menus about 85% (thickest, so the
+  words stay clear), so the background shows through all of them alike, and less than through clear glass.
+  Frosted and clear glass follow the same rule: frosted glass's buttons were a faint white beside a dark dock and
+  are now the same dark grey, and clear glass's buttons were darker than its dock and are now a little lighter.
+- **Frosted glass over a video needs Android 12.** Before Android 12 there's no GPU blur, so frosted glass
+  could only show a still blur while the video moved behind it, which looked wrong. On those TVs a video
+  background now gets Clear glass (frosted glass over a picture is unchanged), and the phone page greys out
+  Frosted with the reason. The slower processor-made live blur, used on Quality before Android 12, is gone.
+
+### Fixed
+
+- **An app's menu no longer sits over its name.** Holding an app in the dock (or pressing Menu) opened its menu
+  right over the big app name, which showed through the glass. The name now fades out as the menu pops and
+  comes back when it closes, as it already did for the top-bar buttons' menus.
+  Moving up from the dock to the top-bar buttons fades the name out the same way, rather than leaving it dimmed.
+- **Black frosted glass with some videos.** Frosted glass blurs a picture of your video. Some videos, such as
+  4K 10-bit HEVC as phones record, came out of the TV's thumbnail maker as plain black, though the TV plays
+  them; one that fades in from black did too. So on Performance (and wherever the video isn't blurred live)
+  the glass was solid black. Now Glass Pro Launcher decodes a frame itself (past any fade) when the TV's
+  picture is black, and frosted glass never shows black: without a usable picture it stays plain glass.
+  A video you already set is fixed by itself.
+
 ## 4.5 · 2026-12-16
 
 ### Added

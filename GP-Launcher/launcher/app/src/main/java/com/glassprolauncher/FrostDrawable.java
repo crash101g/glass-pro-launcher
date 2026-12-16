@@ -30,6 +30,12 @@ final class FrostDrawable extends Drawable {
         /** Live frost on Android 12+: the GPU-blurred video frame, drawn instead of blur when set. */
         GpuBlur gpu;
         View screen;
+        /** Makes what shows through more colourful (mid and high levels); null: as it is. */
+        ColorFilter vivid;
+        /** Bend what shows through at the edges, like thick glass (high level). */
+        boolean refract;
+        /** The dim over the blur: the background's own, or lighter on mid and high levels. */
+        int dim = Background.DIM_ALPHA;
     }
 
     private final View owner;
@@ -87,30 +93,57 @@ final class FrostDrawable extends Drawable {
                 srcF.set(src); // reused: this runs every frame while a panel slides or live frost plays
                 dstF.set(b);
                 matrix.setRectToRect(srcF, dstF, Matrix.ScaleToFit.FILL);
-                boolean drawn = false;
-                if (gpu != null && Build.VERSION.SDK_INT >= 31) {
-                    int save = canvas.save();
-                    canvas.clipPath(clip);
-                    drawn = gpu.draw(canvas, matrix);
-                    canvas.restoreToCount(save);
+                boolean drawn = drawBlur(canvas, clip, matrix, gpu, blur);
+                if (drawn && source.refract) refract(canvas, gpu, blur);
+                if (drawn) { // the background's own dim (lighter on mid and high)
+                    if (dim.getAlpha() != source.dim) dim.setColor(Color.argb(source.dim, 0, 0, 0));
+                    canvas.drawPath(clip, dim);
                 }
-                if (!drawn && blur != null && !blur.isRecycled()) {
-                    // A shader rather than a clip: the rounded corners stay anti-aliased
-                    if (shaderFor != blur) {
-                        shader = new BitmapShader(blur, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                        shaderFor = blur;
-                        bitmapPaint.setShader(shader);
-                    }
-                    shader.setLocalMatrix(matrix);
-                    canvas.drawPath(clip, bitmapPaint);
-                    drawn = true;
-                }
-                if (drawn) canvas.drawPath(clip, dim); // the background's own dim
             }
         }
         fill.setColor(tint);
         canvas.drawPath(clip, fill);
         if (strokeWidth > 0) canvas.drawPath(clip, edge);
+    }
+
+    /** Draws the blur, through m (blur pixels to canvas), inside path. False if there was nothing to draw. */
+    private boolean drawBlur(Canvas canvas, Path path, Matrix m, GpuBlur gpu, Bitmap blur) {
+        if (gpu != null && Build.VERSION.SDK_INT >= 31) {
+            int save = canvas.save();
+            canvas.clipPath(path);
+            boolean drawn = gpu.draw(canvas, m);
+            canvas.restoreToCount(save);
+            if (drawn) return true;
+        }
+        if (blur == null || blur.isRecycled()) return false;
+        if (bitmapPaint.getColorFilter() != source.vivid) bitmapPaint.setColorFilter(source.vivid);
+        // A shader rather than a clip: the rounded corners stay anti-aliased
+        if (shaderFor != blur) {
+            shader = new BitmapShader(blur, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            shaderFor = blur;
+            bitmapPaint.setShader(shader);
+        }
+        shader.setLocalMatrix(m);
+        canvas.drawPath(path, bitmapPaint);
+        return true;
+    }
+
+    // ---------------------------------------------------------------- bent edges (high tier)
+
+    private final EdgeRings rings = new EdgeRings(5); // the blur is smooth: a few rings are enough
+    private final Matrix ringMatrix = new Matrix();
+
+    /**
+     * Thick glass's bent edges (EdgeRings), on the blur. No colour fringes (EdgeRings.Dispersion) here:
+     * the blur has no hard edges to split, so they couldn't be seen.
+     */
+    private void refract(Canvas canvas, GpuBlur gpu, Bitmap blur) {
+        float density = owner.getResources().getDisplayMetrics().density;
+        rings.build(box, radius, EdgeRings.band(box, 15 * density));
+        for (int i = 0; i < rings.count; i++) {
+            rings.bend(ringMatrix, matrix, box, i, 22 * density);
+            drawBlur(canvas, rings.paths[i], ringMatrix, gpu, blur);
+        }
     }
 
     private static int clamp(float v, int max) {

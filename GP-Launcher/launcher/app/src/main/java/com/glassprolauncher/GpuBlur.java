@@ -29,6 +29,11 @@ final class GpuBlur {
         node.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP));
     }
 
+    /** Colours each frame on its way in (frosted glass's vividness), or null for none. Saturation is linear, so before the blur is the same as after. */
+    void setFilter(android.graphics.ColorFilter filter) {
+        paint.setColorFilter(filter);
+    }
+
     /** Shows this frame from now on. The bitmap must stay untouched until the next call (the GPU reads it). */
     @RequiresApi(31)
     void show(Bitmap frame) {

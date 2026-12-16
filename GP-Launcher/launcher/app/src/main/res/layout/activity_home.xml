@@ -30,6 +30,12 @@
         android:background="#73000000"
         android:visibility="gone" />
 
+    <!-- Soft shadows under the glass panels (mid and high levels), between the background and the page -->
+    <com.glassprolauncher.GlassShadows
+        android:id="@+id/shadows"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <FrameLayout
         android:id="@+id/page"
         android:layout_width="match_parent"

@@ -7,6 +7,7 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.SweepGradient;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -28,10 +29,19 @@ public class GlassHighlight extends View {
     private final LinearGradient sheen;
     private final RectF rect = new RectF();
     private boolean placed;
+    /** Mid and high levels: the frame is glass like the panels, with the same bevel (setLiquid). */
+    private boolean liquid;
+    private final Paint bevel = new Paint(Paint.ANTI_ALIAS_FLAG), bevelGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final SweepGradient bevelShader;
+    private final Matrix bevelMatrix = new Matrix();
+    private final RectF glowRect = new RectF();
 
     public GlassHighlight(Context context, AttributeSet attrs) {
         super(context, attrs);
-        SpringValue.Listener redraw = v -> invalidate();
+        SpringValue.Listener redraw = v -> {
+            invalidate();
+            reportMoved();
+        };
         x = new SpringValue(420f, 0.72f, redraw);
         y = new SpringValue(420f, 0.72f, redraw);
         w = new SpringValue(420f, 0.78f, redraw);
@@ -49,14 +59,55 @@ public class GlassHighlight extends View {
         shade.setStyle(Paint.Style.STROKE);
         shade.setStrokeWidth(getResources().getDisplayMetrics().density);
         shade.setColor(0x59000000);
+        // Lit from the top left, and again (fainter) from the bottom right, as the glass panels are (GlassDrawable)
+        bevelShader = new SweepGradient(0, 0,
+                new int[] {0xFFFFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x8CFFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0xFFFFFFFF},
+                new float[] {0f, 0.14f, 0.36f, 0.5f, 0.64f, 0.86f, 1f});
+        float d = getResources().getDisplayMetrics().density;
+        bevel.setShader(bevelShader);
+        bevel.setStyle(Paint.Style.STROKE);
+        bevel.setStrokeWidth(d * 3f);
+        bevelGlow.setShader(bevelShader);
+        bevelGlow.setStyle(Paint.Style.STROKE);
+        bevelGlow.setStrokeWidth(d * 7f);
+        bevelGlow.setAlpha(0x5C);
         setWillNotDraw(false);
     }
 
-    private static final int RIM = 0xE6FFFFFF, RIM_CARRYING = 0xFF5EC8FF;
+    /** Told where the frame's centre is (window pixels) as it moves: the glass panels catch its light. */
+    public interface OnMoved {
+        void moved(float x, float y);
+    }
+
+    private OnMoved onMoved;
+    private final int[] windowPos = new int[2];
+
+    public void setOnMoved(OnMoved listener) {
+        onMoved = listener;
+        reportMoved();
+    }
+
+    private void reportMoved() {
+        if (onMoved == null || !placed) return;
+        getLocationInWindow(windowPos);
+        onMoved.moved(windowPos[0] + x.value() + w.value() / 2f, windowPos[1] + y.value() + h.value() / 2f);
+    }
+
+    private static final int RIM = 0xE6FFFFFF, RIM_CARRYING = 0xFF5EC8FF, RIM_LIQUID = 0xA6FFFFFF;
 
     /** Move mode: an accent rim marks the tile being carried. */
     public void setCarrying(boolean carrying) {
         rim.setColor(carrying ? RIM_CARRYING : RIM);
+        invalidate();
+    }
+
+    /**
+     * Mid and high levels: the frame looks like the glass panels: a lighter fill, a softer rim, and the
+     * panels' bright bevel on top (brightest at the top left and bottom right), so it reads as a piece of glass.
+     */
+    public void setLiquid(boolean on) {
+        if (liquid == on) return;
+        liquid = on;
         invalidate();
     }
 
@@ -94,6 +145,7 @@ public class GlassHighlight extends View {
         if (!placed) {
             placed = true;
             x.snapTo(left); y.snapTo(top); w.snapTo(width); h.snapTo(height); radius.snapTo(cornerRadius);
+            reportMoved();
             return;
         }
         x.animateTo(left); y.animateTo(top); w.animateTo(width); h.animateTo(height); radius.animateTo(cornerRadius);
@@ -115,7 +167,21 @@ public class GlassHighlight extends View {
             shadeRect.set(rect.left - o, rect.top - o, rect.right + o, rect.bottom + o);
             canvas.drawRoundRect(shadeRect, r + o, r + o, shade);
         }
+        fill.setAlpha(liquid ? 0xA6 : 0xFF); // glass: a lighter sheen over the tile
         canvas.drawRoundRect(rect, r, r, fill);
+        boolean carrying = rim.getColor() == RIM_CARRYING;
+        if (liquid && !carrying) rim.setColor(RIM_LIQUID); // the bevel brightens it where the light falls
         canvas.drawRoundRect(rect, r, r, rim);
+        if (liquid && !carrying) rim.setColor(RIM);
+        if (liquid) {
+            bevelMatrix.setRotate(225f); // from the top left, on a square stretched to the frame
+            bevelMatrix.postScale(Math.max(1, rect.width()), Math.max(1, rect.height()));
+            bevelMatrix.postTranslate(rect.centerX(), rect.centerY());
+            bevelShader.setLocalMatrix(bevelMatrix);
+            float g = rim.getStrokeWidth() / 2f + bevelGlow.getStrokeWidth() / 2f;
+            glowRect.set(rect.left + g, rect.top + g, rect.right - g, rect.bottom - g);
+            if (glowRect.width() > 0 && glowRect.height() > 0) canvas.drawRoundRect(glowRect, Math.max(0, r - g), Math.max(0, r - g), bevelGlow);
+            canvas.drawRoundRect(rect, r, r, bevel);
+        }
     }
 }

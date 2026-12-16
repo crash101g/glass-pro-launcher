@@ -395,14 +395,15 @@ public class CoreTest {
         assertEquals(0xFF, px[w - 1] & 0xFF);
         for (int c : px) assertEquals(0xFF, c >>> 24); // stays opaque
         Background.blur(new int[1], 1, 1, 6, 3); // tiny images are fine
-        assertTrue(Background.liveFrost(DeviceTier.HIGH, 30)); // CPU blur before Android 12
+        assertFalse(Background.liveFrost(DeviceTier.HIGH, 30)); // GPU blur only: Android 12+
         assertTrue(Background.liveFrost(DeviceTier.HIGH, 31));
         assertFalse(Background.liveFrost(DeviceTier.MID, 30));
         assertTrue(Background.liveFrost(DeviceTier.MID, 31)); // GPU blur only
         assertFalse(Background.liveFrost(DeviceTier.ENTRY, 34));
-        assertTrue(Background.cpuLiveFrost(DeviceTier.HIGH));
-        assertFalse(Background.cpuLiveFrost(DeviceTier.MID));
-        assertEquals(10.36f, Background.gpuBlurRadius(), 0.05f); // same softness as the CPU blur
+        assertFalse(Background.frostOverVideo(30)); // a still blur under a moving video: clear glass instead
+        assertTrue(Background.frostOverVideo(31));
+        assertEquals(10.36f, Background.gpuBlurRadius(Background.BLUR_RADIUS), 0.05f); // same softness as the CPU blur
+        assertEquals(5.13f, Background.gpuBlurRadius(Background.BLUR_RADIUS_LIGHT), 0.05f); // mid and high: lighter
     }
 
     // ---------------------------------------------------------------- atomic files
@@ -627,6 +628,59 @@ public class CoreTest {
         assertFalse(HomeKeeper.PowerState.parse(dump.replace("Awake", "Dreaming")).awake); // the TV's own screensaver
         assertNull(HomeKeeper.PowerState.parse("no such lines"));
         assertNull(HomeKeeper.PowerState.parse(null));
+    }
+
+    // ---------------------------------------------------------------- glass tone
+
+    @Test
+    public void lumaGridAveragesTheRightPartOfTheScreen() {
+        // 96 x 54: left half white, right half black
+        int w = 96, h = 54;
+        int[] px = new int[w * h];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = x < w / 2 ? 0xFFFFFFFF : 0xFF000000;
+        Luma l = Luma.of(px, w, h);
+        assertEquals(Luma.COLUMNS, l.columns);
+        assertEquals(27, l.rows);
+        assertEquals(1f, l.average(0f, 0f, 0.5f, 1f), 0.001f);
+        assertEquals(0f, l.average(0.5f, 0f, 1f, 1f), 0.001f);
+        assertEquals(0.5f, l.average(0f, 0f, 1f, 1f), 0.001f);
+        assertEquals(0.5f, l.average(0.25f, 0.8f, 0.75f, 0.9f), 0.02f);
+        // Out of range (a panel partly off screen) is clamped, not a crash
+        assertEquals(0f, l.average(0.99f, 0.99f, 1.5f, 1.5f), 0.001f);
+        assertNull(Luma.of(new int[0], 0, 0));
+    }
+
+    @Test
+    public void glassLightAndToneFollowTheDeviceLevel() {
+        // Entry: the plain glass, as before; mid: light and tone, the light staying above; high: the light follows the focus
+        assertFalse(Background.glassExtras(DeviceTier.ENTRY));
+        assertFalse(Background.shineFollowsFocus(DeviceTier.ENTRY));
+        assertTrue(Background.glassExtras(DeviceTier.MID));
+        assertFalse(Background.shineFollowsFocus(DeviceTier.MID));
+        assertTrue(Background.glassExtras(DeviceTier.HIGH));
+        assertTrue(Background.shineFollowsFocus(DeviceTier.HIGH));
+        // Frosted glass's bent edges: high only
+        assertFalse(Background.frostRefraction(DeviceTier.ENTRY));
+        assertFalse(Background.frostRefraction(DeviceTier.MID));
+        assertTrue(Background.frostRefraction(DeviceTier.HIGH));
+    }
+
+    @Test
+    public void glassToneFollowsTheBackgroundButNotOnClearGlass() {
+        for (int glass : new int[] {Luma.BASIC, Luma.FROST}) {
+            assertTrue(Luma.tone(glass, 0.55f) > 0f); // bright: darker, so white words read
+            assertTrue(Luma.tone(glass, 0.5f) <= Luma.tone(glass, 0.9f));
+        }
+        // Frosted changes, basic only a touch
+        assertTrue(Luma.tone(Luma.FROST, 0.55f) > Luma.tone(Luma.BASIC, 0.55f));
+        assertTrue(Luma.tone(Luma.BASIC, 1f) <= 0.08f);
+        // Clear glass is never tinted: it must stay as see-through as it is
+        for (float l : new float[] {0f, 0.05f, 0.3f, 0.55f, 1f}) assertEquals(0f, Luma.tone(Luma.CLEAR, l), 0f);
+        // Very dark: frosted lightens a little so the glass still shows; basic doesn't
+        assertTrue(Luma.tone(Luma.FROST, 0f) < 0f);
+        assertEquals(0f, Luma.tone(Luma.BASIC, 0f), 0f);
+        // A middling background is left as it is
+        assertEquals(0f, Luma.tone(Luma.FROST, 0.12f), 0f);
     }
 
     @SuppressWarnings("unused")

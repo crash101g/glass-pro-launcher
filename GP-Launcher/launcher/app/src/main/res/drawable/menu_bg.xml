@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="20dp" />
-    <solid android:color="#FF1C1C21" />
+    <!-- Basic glass: the dock's dark tint (band_bg), thickest here so the words stay clear -->
+    <solid android:color="#D9141417" />
     <stroke android:width="1dp" android:color="#2EFFFFFF" />
 </shape>

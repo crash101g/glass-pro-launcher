@@ -334,10 +334,13 @@ public class HomeActivity extends Activity {
         });
 
         look = new Look(this, root, wallpaper, findViewById(R.id.videoHolder), findViewById(R.id.videoDim), glow);
-        look.addFrostPanel(band, 30, 0x40141417, 0x1FFFFFFF, 1, 0x1F000000);
-        look.addFrostPanel(inputsMenu, 20, 0x661C1C21, 0x33FFFFFF, 1, 0x59000000); // clear: a light tint, text gets a shadow
-        for (View pill : pills) look.addFrostPanel(pill, 20, 0x26FFFFFF, 0x1FFFFFFF, 1, 0x33000000);
-        look.addFrostPanel(timePill, 20, 0x26FFFFFF, 0x1FFFFFFF, 1, 0x33000000);
+        // Every glass is one material: one tint (frosted: the dark grey of basic glass, clear: black), thickest
+        // on the menus (words on them), then the dock, thinnest on the small buttons
+        look.addFrostPanel(band, 30, 0x40141417, 0x1FFFFFFF, 1, 0x26000000);
+        look.addFrostPanel(inputsMenu, 20, 0x66141417, 0x33FFFFFF, 1, 0x59000000); // clear: a light tint, text gets a shadow
+        for (View pill : pills) look.addFrostPanel(pill, 20, 0x26141417, 0x1FFFFFFF, 1, 0x1F000000);
+        look.addFrostPanel(timePill, 20, 0x26141417, 0x1FFFFFFF, 1, 0x1F000000);
+        highlight.setOnMoved(look::setLight); // the glass's rims catch the focus frame's light
         IntentFilter web = new IntentFilter(WebService.ACTION_STATE);
         web.addAction(WebService.ACTION_CHANGED);
         web.addAction(WebService.ACTION_DO);
@@ -1184,15 +1187,16 @@ public class HomeActivity extends Activity {
     }
 
     /**
-     * The dock's app name: full in the dock, dimmed under the top bar, gone once the page slides up. Hidden while
-     * moving (the page is scrolled up then and it would be cut off at the top), and under a top-bar menu, which
-     * reaches down to the dock's glass.
+     * The dock's app name: shown only while the focus is in the dock; it fades out as the focus goes up to the
+     * top bar (as under a menu) or down the page. Hidden while
+     * moving (the page is scrolled up then and it would be cut off at the top), and under any menu (a top-bar
+     * one reaches down to the dock's glass; an app's opens over the name).
      */
     private float dockTitleAlpha() {
-        return moving || dockAway || titleUnderMenu ? 0f : zone == DOCK ? 1f : zone == TOP ? 0.4f : 0f;
+        return moving || dockAway || titleUnderMenu ? 0f : zone == DOCK ? 1f : 0f;
     }
 
-    /** A top-bar menu (or its Wi-Fi / Bluetooth peek) is open: the dock's app name has faded out under it. */
+    /** A menu (or a Wi-Fi / Bluetooth peek) is open: the dock's app name has faded out under it. */
     private boolean titleUnderMenu;
     private ObjectAnimator titleFade;
     /** The name back once a menu has closed, unless the next one opens meanwhile (Settings › Language). */
@@ -1294,8 +1298,9 @@ public class HomeActivity extends Activity {
     private void openMenu(View anchor, List<MenuItem> items, boolean peek) {
         // A button's menu: show the button (a centred panel, like What's new, belongs to none)
         if (barFolded && anchor.getParent() == pillRow && !centerNext) unfoldBar();
-        // A top-bar menu reaches down to the dock's glass: the app name above the dock fades out from under it
-        if (anchor.getParent() == pillRow && !centerNext) setTitleUnderMenu(true);
+        // Any menu (a top-bar button's reaches down to the dock's glass; an app's opens right over the name):
+        // the app name above the dock fades out from under it
+        setTitleUnderMenu(true);
         menuEntries = items;
         menuOkNotBefore = 0; // a new menu takes OK at once, unless its opener says otherwise (holdOk)
         menuFrameIdx = -1; // its frame pops in with the menu, not on its own
@@ -2069,6 +2074,7 @@ public class HomeActivity extends Activity {
         // Clear glass: the panels hardly dim the background, so text and the focus frame get a shadow
         boolean clear = look.clear();
         highlight.setShaded(clear);
+        highlight.setLiquid(look.glassExtras()); // mid and high: the frame is glass like the panels
         for (TextView text : new TextView[] {dockTitle, clock, date, timePillClock}) {
             float k = text == clock ? clockScale : text == timePillClock ? 0.5f : 1; // a smaller clock, a smaller shadow (the date is scaled as a view)
             if (clear) text.setShadowLayer(dp(6) * k, 0, dp(1) * k, 0x99000000); // drawn past the text's box: header and page don't clip children
@@ -3513,6 +3519,7 @@ public class HomeActivity extends Activity {
                 if (changed) m.save(files);
                 if (m.tier != null && !m.tier.equals(before)) main.post(() -> {
                     look.apply(false); // a lower tier may turn live frost off
+                    highlight.setLiquid(look.glassExtras());
                     showTierNotice();
                 });
             } catch (Exception ignored) {
