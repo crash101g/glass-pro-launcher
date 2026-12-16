@@ -164,6 +164,7 @@ public class HomeActivity extends Activity {
         @Override public void installUpdate(Updater.Release update) { HomeActivity.this.installUpdate(update); }
         @Override public void installGitHub(GitHubApps.Sub app) { confirmGitHub(app); } // its release notes first
         @Override public void updateDotChanged() { showUpdateDot(); }
+        @Override public void holdOk(long ms) { menuOkNotBefore = android.os.SystemClock.uptimeMillis() + ms; }
     });
 
     /** Glass's own adb (first-run setup, Settings › ADB Shell). */
@@ -278,6 +279,11 @@ public class HomeActivity extends Activity {
         wallpaper = findViewById(R.id.wallpaper);
         pillRow = findViewById(R.id.pills);
         timePill = findViewById(R.id.timePill);
+        // The pill moves by its margins (in line with the dock, the corner, a wider time), so a frame on it
+        // follows once it has been laid out where it now is, not where it was
+        timePill.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if ((l != ol || t != ot || r != or || b != ob) && zone == TOP && barFolded && !menuOpen) moveHighlight();
+        });
         timePillDot = findViewById(R.id.timePillDot);
         timePillClock = findViewById(R.id.timePillClock);
         timePillClock.setTypeface(Fonts.outfit(this, 400));
@@ -403,6 +409,12 @@ public class HomeActivity extends Activity {
         look.apply(false);
         applyDockStyle();
         if (dockAway) showDock(false); // back from an app: the dock is there to pick the next one
+        // Back home (from an app, an install screen, a restart after an update): the focus frame straight onto
+        // what has the focus, once everything is laid out, wherever it was left
+        highlight.jumpNext();
+        main.post(() -> {
+            if (!menuOpen && !stopped) moveHighlight();
+        });
         restartDockIdle();
         startMedia();
         main.removeCallbacks(markReady);
@@ -614,6 +626,8 @@ public class HomeActivity extends Activity {
                 closeMenu();
                 inputsMenu.animate().cancel();
                 inputsMenu.setAlpha(0f);
+                inputsMenu.setScaleX(1f);
+                inputsMenu.setScaleY(1f);
                 inputsMenu.setVisibility(View.GONE);
             }
             if (zone == TOP && !dockApps.isEmpty()) zone = DOCK;
@@ -1208,8 +1222,10 @@ public class HomeActivity extends Activity {
      * keys, so the arrows and OK still act on the pill.
      */
     private void openMenu(View anchor, List<MenuItem> items, boolean peek) {
-        if (barFolded && anchor.getParent() == pillRow) unfoldBar(); // a button's menu: show the button
+        // A button's menu: show the button (a centred panel, like What's new, belongs to none)
+        if (barFolded && anchor.getParent() == pillRow && !centerNext) unfoldBar();
         menuEntries = items;
+        menuOkNotBefore = 0; // a new menu takes OK at once, unless its opener says otherwise (holdOk)
         menuBack = null;
         boolean center = centerNext;
         centerNext = false;
@@ -1447,12 +1463,11 @@ public class HomeActivity extends Activity {
             inputsMenu.animate().cancel();
             inputsMenu.setY(y);
             inputsMenu.setAlpha(1f);
+        } else if (peek) { // Wi-Fi, Bluetooth: the same bounce, gentler, as focus only rests on the button
+            popMenu(x, y, false, inputsMenu.getVisibility() == View.VISIBLE && inputsMenu.getAlpha() > 0.5f, true);
         } else {
-            inputsMenu.setY(y - dp(8));
-            inputsMenu.setAlpha(0f);
-            inputsMenu.setVisibility(View.VISIBLE);
-            inputsMenu.animate().alpha(1f).y(y).setDuration(180).setInterpolator(ease)
-                    .setUpdateListener(anim -> look.invalidateFrost()).start(); // a frosted menu shows what's behind it as it slides
+            // From one menu to the next (OK has just begun closing the last one): still on screen
+            popMenu(x, y, center, inputsMenu.getVisibility() == View.VISIBLE && inputsMenu.getAlpha() > 0.5f, false);
         }
         look.invalidateFrost();
         peekPill = peek ? topIdx : -1;
@@ -1528,6 +1543,53 @@ public class HomeActivity extends Activity {
         if (page.getAlpha() != to) page.animate().alpha(to).setDuration(180).setInterpolator(ease).start();
     }
 
+    /**
+     * A menu pops out of what opened it with the compact clock's bounce: from small at the button's corner (the
+     * middle, for a centred panel) it swells past its size and wobbles to rest like jelly. Going from one menu to
+     * the next (Settings › Language) it only gives a little wobble in place. Wi-Fi and Bluetooth (gentle): a smaller
+     * swell, as they appear while the focus merely rests on the button.
+     */
+    private void popMenu(float x, float y, boolean center, boolean switching, boolean gentle) {
+        View m = inputsMenu;
+        m.animate().cancel();
+        if (menuPop != null) menuPop.cancel();
+        m.setY(y);
+        m.setVisibility(View.VISIBLE);
+        boolean fromRight = zone == TOP && !center; // top-bar menus hang from the button's right edge
+        // The corner it grows from, from its size as laid out now: until the next layout the view still has the
+        // last menu's size, and a corner placed by that made a small peek slide in sideways
+        Runnable pivot = () -> {
+            int w = m.getWidth() > 0 ? m.getWidth() : m.getMeasuredWidth();
+            int h = m.getHeight() > 0 ? m.getHeight() : m.getMeasuredHeight();
+            m.setPivotX(center ? w / 2f : fromRight ? w : 0f);
+            m.setPivotY(center ? h / 2f : 0f);
+        };
+        pivot.run();
+        float from = switching ? 0.94f : gentle ? 0.82f : center ? 0.8f : 0.55f;
+        AnimatorSet set = new AnimatorSet();
+        ObjectAnimator grow = ObjectAnimator.ofPropertyValuesHolder(m,
+                prop(View.SCALE_X, from, 1f), prop(View.SCALE_Y, from, 1f));
+        grow.setDuration(switching || gentle ? 420 : 620);
+        grow.setInterpolator(JELLY);
+        grow.addUpdateListener(a -> {
+            pivot.run();
+            look.invalidateFrost(); // frosted glass shows the background at its new size
+        });
+        if (switching) {
+            m.setAlpha(1f);
+            set.play(grow);
+        } else {
+            m.setAlpha(0f);
+            ObjectAnimator fade = ObjectAnimator.ofFloat(m, View.ALPHA, 0f, 1f);
+            fade.setDuration(140);
+            set.playTogether(grow, fade);
+        }
+        menuPop = set;
+        set.start();
+    }
+
+    private AnimatorSet menuPop;
+
     private void closeMenu() {
         if (!menuOpen) return;
         menuOpen = false;
@@ -1535,8 +1597,16 @@ public class HomeActivity extends Activity {
         showPage(true);
         highlight.animate().alpha(1f).setDuration(150).start();
         updateHintBar();
-        inputsMenu.animate().alpha(0f).setDuration(120)
-                .withEndAction(() -> inputsMenu.setVisibility(View.GONE)).start();
+        if (menuPop != null) menuPop.cancel();
+        // Back into its button: a quick shrink as it fades
+        inputsMenu.animate().alpha(0f).scaleX(0.85f).scaleY(0.85f).setDuration(140)
+                .setInterpolator(new AccelerateInterpolator(1.5f))
+                .setUpdateListener(anim -> look.invalidateFrost())
+                .withEndAction(() -> {
+                    inputsMenu.setVisibility(View.GONE);
+                    inputsMenu.setScaleX(1f);
+                    inputsMenu.setScaleY(1f);
+                }).start();
     }
 
     /** Release notes too long for the panel: their row (selectable, scrolls), the text and its "↓", else -1 / null. */
@@ -1589,6 +1659,7 @@ public class HomeActivity extends Activity {
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
+                if (android.os.SystemClock.uptimeMillis() < menuOkNotBefore) break; // just opened (Hidden Apps)
                 if (menuIdx == scrollIdx && menuIdx >= 0) { // OK on the notes: a page further down
                     scrollNotes(notesPage());
                     break;
@@ -2032,7 +2103,8 @@ public class HomeActivity extends Activity {
     /** How long focus rests on the time pill before the buttons open out of it by themselves. */
     private static final long UNFOLD_DWELL_MS = 1000;
     private final Runnable dwellUnfold = () -> {
-        if (barFolded && zone == TOP && !menuOpen && !moving && !stopped) openBar(topIdx);
+        // As OK: on the last button, the one nearest the pill (not the one used last, which could be anywhere)
+        if (barFolded && zone == TOP && !menuOpen && !moving && !stopped) openBar(pills.length - 1);
     };
 
     /** Opens the buttons out of the time pill with focus on the given one. */
@@ -3000,6 +3072,8 @@ public class HomeActivity extends Activity {
     private static final int NOTE_DP = 340; // a note under a settings menu wraps at this width
     /** The next openMenu draws the centred panel (see openCentered). */
     private boolean centerNext;
+    /** OK is ignored in the menu before this (uptime ms): see SettingsMenus.Host.holdOk. */
+    private long menuOkNotBefore;
     /** The QR panel is the open menu: phone-page news (started, phone connected) redraws it. */
     private boolean qrOpen;
     /** The next openMenu replaces the open menu's rows in place (no fade): a refresh, not a new menu. */

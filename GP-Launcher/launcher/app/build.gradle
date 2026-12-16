@@ -21,8 +21,8 @@ android {
         applicationId 'com.glassprolauncher'
         minSdk 25          // Fire OS 6 is Android 7.1 / API 25; Fire OS 7 is API 28; Fire OS 8 is API 30
         targetSdk 30
-        versionCode 22
-        versionName '4.4.1'
+        versionCode 23
+        versionName '4.4.2'
     }
 
     signingConfigs {

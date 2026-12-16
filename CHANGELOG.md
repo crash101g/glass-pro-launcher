@@ -3,6 +3,31 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.4.2 · 2026-12-15
+
+### Changed
+
+- **Menus pop out of their buttons.** A top-bar menu now swells out of its button's corner and wobbles to rest, the
+  same bounce as the compact clock's buttons, and shrinks back into it when it closes. Going from one menu to the
+  next (Settings › Language) gives a little wobble in place; Wi-Fi and Bluetooth, which appear while the focus
+  rests on their button, pop more gently.
+- **Hidden Apps and Language are one list each.** No more Previous page / Next page: like the other menus they
+  hang under the Settings button, stop above the dock and scroll as you move through them. Language opens on the
+  one in use.
+- **Resting on the compact clock opens the buttons on the last one**, the one nearest the time pill, as OK does.
+  It used to land on the button used last, which could be anywhere along the row.
+
+### Fixed
+
+- **Opening Hidden Apps no longer brings its first app back.** The OK that opened the list landed on its first app
+  when held a moment too long; for half a second after it opens, the list now ignores OK.
+
+- **The focus frame finds its place after an install screen.** Coming back to the home screen, the frame is now put
+  straight onto what has the focus once everything is laid out, and follows the compact clock's time pill when it
+  moves in line with the dock, instead of staying where it was left.
+- **Centred panels no longer open the compact clock's buttons.** What's new and an app update's notes opened the
+  folded buttons behind them, as if a button's menu had been opened.
+
 ## 4.4.1 · 2026-12-15
 
 ### Fixed

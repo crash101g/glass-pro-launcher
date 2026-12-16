@@ -38,17 +38,17 @@ final class SettingsMenus {
         void installGitHub(GitHubApps.Sub app);
         /** Update checks were switched on or off: the Settings button's update dot may change. */
         void updateDotChanged();
+        /** The open menu ignores OK for this long. */
+        void holdOk(long ms);
     }
 
     private static final int[] SCREENSAVER_MINUTES = {0, 2, 5, 10, 15, 30};
-    /** Apps per page of the Hidden Apps menu (the menu itself can't scroll). */
-    private static final int HIDDEN_PAGE_SIZE = 5;
-    /** Six languages to a page: Language and its caption, the six and the page buttons fit on a 1080p screen. */
-    private static final int LANGUAGE_PAGE_SIZE = 6;
+    /** Hidden Apps ignores OK this long after opening, so the press that opened it doesn't bring its first app back. */
+    private static final long HIDDEN_OK_DELAY_MS = 500;
 
     private final Activity activity;
     private final Host host;
-    /** Loaded when Hidden Apps opens and kept while paging / restoring, so paging doesn't reload icons. */
+    /** Loaded when Hidden Apps opens and kept while restoring, so each restore doesn't reload icons. */
     private List<AppInfo> hiddenList = new ArrayList<>();
 
     SettingsMenus(Activity activity, Host host) {
@@ -191,27 +191,16 @@ final class SettingsMenus {
     // ---------------------------------------------------------------- Language ›
 
     /**
-     * Glass Pro Launcher's languages, each in its own name (✓ on the current one), LANGUAGE_PAGE_SIZE to a page so
-     * the menu stays on screen. Opens on the page with the current one. Picking one redraws the home screen in it.
+     * Glass Pro Launcher's languages, each in its own name (✓ on the current one), in one list that scrolls,
+     * opening on the current one. Picking one redraws the home screen in it.
      */
     private void openLanguage() {
         String current = Lang.get(activity);
-        int index = 0;
-        for (int i = 0; i < Lang.LANGUAGES.length; i++) if (Lang.LANGUAGES[i][0].equals(current)) index = i;
-        showLanguages(index / LANGUAGE_PAGE_SIZE, 0);
-    }
-
-    /** focusNav: +1 / -1 puts the selection on "Next page" / "Previous page", as in Hidden Apps. */
-    private void showLanguages(int requestedPage, int focusNav) {
-        String current = Lang.get(activity);
-        int pages = (Lang.LANGUAGES.length + LANGUAGE_PAGE_SIZE - 1) / LANGUAGE_PAGE_SIZE;
-        final int page = Math.max(0, Math.min(requestedPage, pages - 1));
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItem.caption(activity.getString(R.string.language_caption) + (pages > 1 ? " · " + (page + 1) + "/" + pages : "")));
+        items.add(MenuItem.caption(activity.getString(R.string.language_caption)));
         items.add(MenuItem.divider());
-        int selected = -1, prevRow = -1, nextRow = -1;
-        int from = page * LANGUAGE_PAGE_SIZE, to = Math.min(from + LANGUAGE_PAGE_SIZE, Lang.LANGUAGES.length);
-        for (int i = from; i < to; i++) {
+        int selected = -1;
+        for (int i = 0; i < Lang.LANGUAGES.length; i++) {
             String[] language = Lang.LANGUAGES[i];
             boolean on = language[0].equals(current);
             if (on) selected = items.size();
@@ -221,19 +210,7 @@ final class SettingsMenus {
                 activity.recreate(); // every view, menu and tile name again, in the new language
             }));
         }
-        if (pages > 1) {
-            items.add(MenuItem.divider());
-            if (page > 0) {
-                prevRow = items.size();
-                items.add(new MenuItem(activity.getString(R.string.page_previous), () -> showLanguages(page - 1, -1)));
-            }
-            if (page < pages - 1) {
-                nextRow = items.size();
-                items.add(new MenuItem(activity.getString(R.string.page_next), () -> showLanguages(page + 1, 1)));
-            }
-        }
-        int nav = focusNav > 0 ? nextRow : focusNav < 0 ? prevRow : selected;
-        host.showSettingsMenu(items, () -> open("language"), nav);
+        host.showSettingsMenu(items, () -> open("language"), selected);
     }
 
     // ---------------------------------------------------------------- Updates ›
@@ -325,48 +302,38 @@ final class SettingsMenus {
 
     // ---------------------------------------------------------------- Hidden Apps ›
 
-    /** Every tile hidden via Menu › Hide; selecting one brings it back. */
+    /** Every tile hidden via Menu › Hide, in one list that scrolls; selecting one brings it back. */
     private void openHiddenApps() {
         hiddenList = new ArrayList<>(AppLoader.loadHidden(activity));
-        showHiddenApps(0, 0);
+        showHiddenApps(-1);
+        // The OK that opened the list lands on its first app: a press held a moment too long brought it back
+        host.holdOk(HIDDEN_OK_DELAY_MS);
     }
 
-    /** focusNav: +1 / -1 puts the selection on "Next page" / "Previous page" so OK can be pressed repeatedly. */
-    private void showHiddenApps(int requestedPage, int focusNav) {
-        int pages = Math.max(1, (hiddenList.size() + HIDDEN_PAGE_SIZE - 1) / HIDDEN_PAGE_SIZE);
-        final int page = Math.max(0, Math.min(requestedPage, pages - 1));
+    /** select: the index in hiddenList to select (-1: the first). */
+    private void showHiddenApps(int select) {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItem.caption(activity.getString(R.string.hidden_caption) + (pages > 1 ? " · " + (page + 1) + "/" + pages : "")));
+        items.add(MenuItem.caption(activity.getString(R.string.hidden_caption)));
         items.add(MenuItem.divider());
-        int prevRow = -1, nextRow = -1;
+        int first = items.size();
         if (hiddenList.isEmpty()) {
             // A menu needs at least one selectable row (OK on an empty selection would crash)
             items.add(new MenuItem(activity.getString(R.string.hidden_empty), () -> open("hidden")));
         } else {
-            int from = page * HIDDEN_PAGE_SIZE, to = Math.min(from + HIDDEN_PAGE_SIZE, hiddenList.size());
-            for (AppInfo hiddenApp : hiddenList.subList(from, to)) {
-                items.add(new MenuItem(hiddenApp.label, () -> unhide(hiddenApp, page)));
-            }
-            if (pages > 1) {
-                items.add(MenuItem.divider());
-                if (page > 0) {
-                    prevRow = items.size();
-                    items.add(new MenuItem(activity.getString(R.string.page_previous), () -> showHiddenApps(page - 1, -1)));
-                }
-                if (page < pages - 1) {
-                    nextRow = items.size();
-                    items.add(new MenuItem(activity.getString(R.string.page_next), () -> showHiddenApps(page + 1, 1)));
-                }
+            for (int i = 0; i < hiddenList.size(); i++) {
+                int index = i;
+                AppInfo hiddenApp = hiddenList.get(i);
+                items.add(new MenuItem(hiddenApp.label, () -> unhide(hiddenApp, index)));
             }
         }
-        int nav = focusNav > 0 ? nextRow : focusNav < 0 ? prevRow : -1;
-        host.showSettingsMenu(items, () -> open("hidden"), nav);
+        int row = select < 0 || hiddenList.isEmpty() ? -1 : first + Math.min(select, hiddenList.size() - 1);
+        host.showSettingsMenu(items, () -> open("hidden"), row);
     }
 
-    private void unhide(AppInfo app, int page) {
+    private void unhide(AppInfo app, int index) {
         AppLoader.unhide(activity, app.packageName);
         hiddenList.remove(app);
         host.reloadApps(); // it comes back to the grid (or the dock, if it was there before)
-        showHiddenApps(page, 0); // stay in the list so several can be restored; the row is gone = confirmation
+        showHiddenApps(index); // stay in the list so several can be restored; the row is gone = confirmation
     }
 }
