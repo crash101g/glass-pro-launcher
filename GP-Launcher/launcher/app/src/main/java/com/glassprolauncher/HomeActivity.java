@@ -606,10 +606,22 @@ public class HomeActivity extends Activity {
         main.removeCallbacks(dockIdle);
         main.removeCallbacks(foldIdle);
         // Compact clock: back home, the buttons are folded away and the focus on the dock
+        // (an update's install screen, say), with no menu left hanging from a folded button and the
+        // focus frame moved now: left where it was, it stayed between two buttons that had folded away
         if (compact && !barFolded) {
             main.removeCallbacks(dwellUnfold);
+            if (menuOpen) {
+                closeMenu();
+                inputsMenu.animate().cancel();
+                inputsMenu.setAlpha(0f);
+                inputsMenu.setVisibility(View.GONE);
+            }
             if (zone == TOP && !dockApps.isEmpty()) zone = DOCK;
             foldBar(false);
+            highlight.animate().cancel();
+            highlight.setAlpha(1f);
+            highlight.jumpNext();
+            applyFocus(false);
         }
     }
 

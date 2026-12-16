@@ -67,6 +67,11 @@ public class GlassHighlight extends View {
         invalidate();
     }
 
+    /** The next moveTo jumps there: no frames run while the screen is away, so a glide would stop halfway. */
+    public void jumpNext() {
+        placed = false;
+    }
+
     /** Move to a rect in this view's coordinates. The first call snaps. */
     public void moveTo(float left, float top, float width, float height, float cornerRadius) {
         if (!placed) {

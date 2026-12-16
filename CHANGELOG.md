@@ -3,6 +3,15 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.4.1 · 2026-12-15
+
+### Fixed
+
+- **The focus frame no longer sticks between two buttons after an install.** With the compact clock, leaving the home
+  screen (an app update's install screen, say) folds the buttons into the time pill; the focus frame was still
+  gliding after them and stopped halfway between the Settings and QR buttons. It now goes straight to the dock, and
+  a menu left open closes rather than hanging from the folded buttons.
+
 ## 4.4 · 2026-12-15
 
 ### Fixed
