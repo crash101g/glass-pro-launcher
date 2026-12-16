@@ -3,6 +3,20 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## Unreleased
+
+### Changed
+
+- **Home goes to the dock's first app.** Pressing Home, from an app or on the home screen itself, always puts the
+  focus on the first app in the dock, wherever it was before (an app further along the dock, or the apps below).
+  With the dock emptied, it goes to the first app below instead.
+
+### Fixed
+
+- **Home on Fire OS 6 went back to where you left off.** Coming back from an app opened from the apps below, the
+  focus stayed down there instead of going up to the dock, and Home on the home screen itself did nothing. Fire OS 6
+  brings Glass Pro Launcher back in a different way after Home, which the focus never heard about; it now does.
+
 ## 4.4.3 · 2026-12-15
 
 ### Changed

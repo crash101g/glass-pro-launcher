@@ -36,6 +36,7 @@ import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -661,6 +662,11 @@ public class HomeActivity extends Activity {
     protected void onResume() {
         super.onResume();
         HomeCover.glassResumed();
+        // Fire OS 6: HomeKeeper brings Glass back with moveToFront after Home, which never calls onNewIntent
+        // (and from Glass itself, only pauses and resumes it). Only a fresh press: a stale one mustn't move it later.
+        long pressed = homePressedAt;
+        homePressedAt = 0;
+        if (pressed != 0 && SystemClock.uptimeMillis() - pressed < 3000) focusDockStart(false);
     }
 
     @Override
@@ -681,7 +687,10 @@ public class HomeActivity extends Activity {
         io.shutdownNow();
     }
 
-    /** Home pressed. From an app: keep the remembered focus. Already home: go back to the dock. */
+    /** When HomeKeeper (Fire OS 6) last brought Glass back for Home (uptime): onResume then goes to the dock's first app. */
+    static volatile long homePressedAt;
+
+    /** Home pressed, from an app or already home: the focus goes to the dock's first app (or the first below it). */
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -692,19 +701,39 @@ public class HomeActivity extends Activity {
             applyDockStyle();
             return;
         }
-        boolean wasVisible = !stopped;
+        homePressedAt = 0;
+        focusDockStart(!stopped); // animated only while Glass is already on screen
+    }
+
+    /** Home pressed while the apps were (re)loading: onAppsLoaded puts the focus on the first app again. */
+    private boolean homeStartPending;
+    /** Apps being loaded: the dock may be about to change (dock.txt edited from the phone, say). */
+    private int appsLoading;
+
+    /** The focus onto the dock's first app; with an empty dock, onto the first app below it. */
+    private void focusDockStart(boolean animate) {
         closeMenu();
-        if (dockAway) showDock(true);
+        if (dockAway) showDock(animate);
         restartDockIdle();
-        if (wasVisible && !dockApps.isEmpty()) {
+        if (appsLoading > 0) homeStartPending = true;
+        if (!dockApps.isEmpty()) {
             zone = DOCK;
-            applyFocus(true);
+            dockIdx = 0;
+        } else if (!gridApps.isEmpty()) {
+            zone = GRID;
+            gridIdx = 0;
+        } else { // apps not loaded yet
+            homeStartPending = true;
+            return;
         }
+        if (!animate) highlight.jumpNext();
+        applyFocus(animate);
     }
 
     // ---------------------------------------------------------------- apps
 
     private void loadApps() {
+        appsLoading++;
         loadedConfigStamp = configStamp();
         Context app = Lang.wrap(getApplicationContext()); // tile names (Fire TV Home...) in Glass's language
         io.execute(() -> {
@@ -743,6 +772,13 @@ public class HomeActivity extends Activity {
             if (gridApps.get(i).packageName.equals(gridPkg)) found = i;
         }
         gridIdx = clamp(found >= 0 ? found : gridIdx, 0, gridApps.size() - 1);
+        if (appsLoading > 0) appsLoading--;
+        if (homeStartPending && appsLoading == 0) { // Home came first: the first app, in the dock or else below it
+            homeStartPending = false;
+            dockIdx = 0;
+            gridIdx = 0;
+            zone = dockApps.isEmpty() && !gridApps.isEmpty() ? GRID : DOCK;
+        }
         if (zone == GRID && gridApps.isEmpty()) zone = DOCK;
         if (zone == DOCK && dockApps.isEmpty()) zone = TOP;
 

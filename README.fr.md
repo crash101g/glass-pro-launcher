@@ -88,7 +88,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
   </tr>
 </table>
 
-**Et aussi :** 🎵 la lecture en cours en haut de l'écran · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,5 Mo, open source, sans pistage ni pubs
+**Et aussi :** 🎵 la lecture en cours en haut de l'écran · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,5 Mo, open source, sans pistage ni pubs
 
 ## Installation
 

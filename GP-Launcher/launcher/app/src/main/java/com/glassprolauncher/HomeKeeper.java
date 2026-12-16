@@ -258,6 +258,7 @@ public class HomeKeeper extends Service {
         long now = SystemClock.uptimeMillis();
         if (now - lastLaunch < 600) return; // one launch per Home press
         lastLaunch = now;
+        HomeActivity.homePressedAt = now; // back on the dock's first app, as Home does elsewhere
         ActivityManager am = getSystemService(ActivityManager.class);
         try {
             for (ActivityManager.AppTask task : am.getAppTasks()) {
