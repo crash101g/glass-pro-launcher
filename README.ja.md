@@ -13,7 +13,7 @@ Fire TV と Android TV のための、Apple TV 風のシンプルなホーム画
 
 <br>
 
-https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
+https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
 
 </div>
 
@@ -31,23 +31,23 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 本物のガラス</h3>
-      <b>すりガラス</b>は後ろの動画をリアルタイムでぼかします（Android 12 以降は GPU で処理）。<b>クリアガラス</b>は背景が透けて見えます。Dock と時計は小さくでき、Dock には 4、5、6 個のアプリを置けます。
+      <b>すりガラス</b>は後ろの動画をリアルタイムでぼかします（Android 12 以降は GPU で処理）。<b>クリアガラス</b>は背景が透けて見えます。Dock と時計は小さくでき、Dock には 4、5、6 個のアプリを置けます。<b>コンパクト</b>にすると、大きな時計の代わりに小さなガラスの時刻表示だけになり、上に移動するとトップバーのボタンに弾けて広がり、離れると元に戻ります。ボタンのメニューも同じ弾む動きで飛び出し、Dock の上で止まり、長いときはスクロールします（次の行が少し見えるので、続きがあると分かります）。ガラスのフォーカス枠も、トップバー・Dock・アプリの間を移るとき、メニューの選択が動くとき、アプリを移動で持ち上げて置くときに弾みます。
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="動画背景の上のクリアガラスと小さめの Dock"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="動画背景の上のすりガラスとコンパクト時計の設定メニュー"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Apple TV のようにすっきり</h3>
       大きなガラスのタイル、静かな Dock と時計。広告もおすすめ枠もありません。下を押すと、すべてのアプリが整然と並びます。
     </td>
-    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Dock の下にすべてのアプリ"></td>
+    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Dock の下にすべてのアプリ"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 自分好みに</h3>
       アプリでメニューを押すと、<b>移動</b>、<b>非表示</b>、<b>名前の変更</b>、自分の<b>アイコン</b>への変更ができます。たまにしか使わないアプリは 🔗 ボタンの<b>ショートカット</b>へ。
     </td>
-    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="アプリのメニュー：アプリ情報、移動、非表示、その他"></td>
+    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="アプリのメニュー：アプリ情報、移動、非表示、その他"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -70,7 +70,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <br><br>
       <sub>設定中だけ VPN を使い、テレビ自身の adb に接続します。データはテレビの外に出ません。うまくいかない場合は<a href="README.md#get-it">パソコンから権限を設定</a>してください。</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.0.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
+    <td valign="top"><img src="docs/settings-4.4.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -84,11 +84,11 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <h3>🌏 11 言語</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский。テレビの言語設定に関係なく選べます。
     </td>
-    <td valign="top"><img src="docs/language-4.0.jpg" alt="言語メニュー"></td>
+    <td valign="top"><img src="docs/language-4.4.jpg" alt="言語メニュー"></td>
   </tr>
 </table>
 
-**ほかにも:** 🎵 上部に再生中の曲 · 📶 Wi-Fi、有線 LAN、Bluetooth の状態をひと目で · 🏠 ホームボタンでいつでも Glass Pro Launcher に戻る · ⬆️ GitHub から自動アップデート · 🛡️ 設定で問題が起きても安全な表示で起動 · 🪶 約 1.5 MB、オープンソース、トラッキングなし、広告なし
+**ほかにも:** 🎵 上部に再生中の曲 · 📶 Wi-Fi、有線 LAN、Bluetooth の状態をひと目で · 🏠 ホームボタンでいつでも Glass Pro Launcher に戻る（Fire OS 6 でも） · 🆕 アップデートのたびに新機能をお知らせ · ⬆️ GitHub から自動アップデート · 🛡️ 設定で問題が起きても安全な表示で起動 · 🪶 約 1.5 MB、オープンソース、トラッキングなし、広告なし
 
 ## インストール
 

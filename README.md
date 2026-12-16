@@ -20,7 +20,7 @@ No ads, no clutter, no computer needed.
 
 <br>
 
-https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
+https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
 
 </div>
 
@@ -48,14 +48,14 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       more). The glass focus frame bounces too, as it crosses between the top bar, the dock and the apps, as a menu's
       selection moves, and as you pick up and set down an app to move it.
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="Clear glass and a smaller dock over a video background"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Frosted glass and the compact clock's Settings menu over a video background"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Clean, like Apple TV</h3>
       Big glassy tiles, a quiet dock and a clock. No sponsored rows, no ads. Press down for every app in a tidy grid.
     </td>
-    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Every app in a grid under the dock"></td>
+    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Every app in a grid under the dock"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -63,7 +63,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       Press Menu on any app to <b>move</b> it, <b>hide</b> it, <b>rename</b> it or give it your own <b>icon</b>.
       Apps you only need now and then go in <b>Shortcuts</b>, behind the 🔗 button.
     </td>
-    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="An app's menu: App Info, Move, Hide, More"></td>
+    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="An app's menu: App Info, Move, Hide, More"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -88,7 +88,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <sub>Setup turns on a VPN only while it runs, just to reach the TV's own adb; nothing leaves the TV. If it
       fails, give the permissions <a href="#get-it">from a computer</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.0.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
+    <td valign="top"><img src="docs/settings-4.4.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -103,13 +103,13 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano and Русский,
       whatever the TV is set to.
     </td>
-    <td valign="top"><img src="docs/language-4.0.jpg" alt="The Language menu"></td>
+    <td valign="top"><img src="docs/language-4.4.jpg" alt="The Language menu"></td>
   </tr>
 </table>
 
 **Also:** 🎵 Now Playing in the top bar · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
-Glass Pro Launcher · ⬆️ updates itself from GitHub · 🛡️ falls back to a safe look if a setting ever crashes it ·
-🪶 about 1.5 MB, open source, no trackers, no ads
+Glass Pro Launcher, on Fire OS 6 too · 🆕 shows what's new after each update · ⬆️ updates itself from GitHub ·
+🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 1.5 MB, open source, no trackers, no ads
 
 ## Get it
 

@@ -13,7 +13,7 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
 
 <br>
 
-https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
+https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
 
 </div>
 
@@ -31,23 +31,23 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 진짜 유리</h3>
-      <b>젖빛 유리</b>는 뒤의 동영상을 실시간으로 흐리게 합니다(Android 12 이상은 GPU가 처리). <b>투명 유리</b>는 배경이 비쳐 보입니다. Dock과 시계를 작게 할 수 있고, Dock에 앱을 4, 5, 6개 둘 수 있습니다.
+      <b>젖빛 유리</b>는 뒤의 동영상을 실시간으로 흐리게 합니다(Android 12 이상은 GPU가 처리). <b>투명 유리</b>는 배경이 비쳐 보입니다. Dock과 시계를 작게 할 수 있고, Dock에 앱을 4, 5, 6개 둘 수 있습니다. <b>컴팩트</b>로 하면 큰 시계 대신 작은 유리 시간 표시만 남고, 위로 이동하면 상단 버튼으로 펼쳐지며 벗어나면 다시 접힙니다. 버튼 메뉴도 같은 통통 튀는 움직임으로 튀어나와 Dock 위에서 멈추고, 길면 스크롤됩니다(다음 줄이 살짝 보여 더 있다는 걸 알 수 있습니다). 유리 포커스 테두리도 상단 바, Dock, 앱 사이를 오갈 때, 메뉴 선택이 움직일 때, 앱을 옮기려고 집어 들고 내려놓을 때 통통 튑니다.
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="동영상 배경 위의 투명 유리와 작아진 Dock"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="동영상 배경 위의 젖빛 유리와 컴팩트 시계의 설정 메뉴"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Apple TV처럼 깔끔하게</h3>
       큼직한 유리 타일, 조용한 Dock과 시계. 광고도 추천 줄도 없습니다. 아래를 누르면 모든 앱이 깔끔하게 정렬됩니다.
     </td>
-    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Dock 아래의 모든 앱"></td>
+    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Dock 아래의 모든 앱"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 내 마음대로</h3>
       앱에서 메뉴를 누르면 <b>이동</b>, <b>숨기기</b>, <b>이름 바꾸기</b>, 나만의 <b>아이콘</b> 지정을 할 수 있습니다. 가끔 쓰는 앱은 🔗 버튼 뒤의 <b>바로가기</b>에 넣으세요.
     </td>
-    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="앱 메뉴: 앱 정보, 이동, 숨기기, 더 보기"></td>
+    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="앱 메뉴: 앱 정보, 이동, 숨기기, 더 보기"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -70,7 +70,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <br><br>
       <sub>설정하는 동안에만 VPN을 켜서 TV 자체의 adb에 연결합니다. 데이터는 TV 밖으로 나가지 않습니다. 실패하면 <a href="README.md#get-it">컴퓨터로 권한을 설정</a>하세요.</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.0.jpg" alt="ADB Shell 옆에 초록 점이 있는 설정 메뉴"></td>
+    <td valign="top"><img src="docs/settings-4.4.jpg" alt="ADB Shell 옆에 초록 점이 있는 설정 메뉴"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -84,11 +84,11 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <h3>🌏 11개 언어</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский. TV 언어 설정과 상관없이 고를 수 있습니다.
     </td>
-    <td valign="top"><img src="docs/language-4.0.jpg" alt="언어 메뉴"></td>
+    <td valign="top"><img src="docs/language-4.4.jpg" alt="언어 메뉴"></td>
   </tr>
 </table>
 
-**그 밖에:** 🎵 상단에 재생 중인 곡 · 📶 Wi-Fi, 유선, 블루투스 상태를 한눈에 · 🏠 홈 버튼을 누르면 언제나 Glass Pro Launcher로 · ⬆️ GitHub에서 자동 업데이트 · 🛡️ 설정에 문제가 생겨도 안전한 모습으로 시작 · 🪶 약 1.5 MB, 오픈 소스, 추적 없음, 광고 없음
+**그 밖에:** 🎵 상단에 재생 중인 곡 · 📶 Wi-Fi, 유선, 블루투스 상태를 한눈에 · 🏠 홈 버튼을 누르면 언제나 Glass Pro Launcher로(Fire OS 6에서도) · 🆕 업데이트할 때마다 새 기능 안내 · ⬆️ GitHub에서 자동 업데이트 · 🛡️ 설정에 문제가 생겨도 안전한 모습으로 시작 · 🪶 약 1.5 MB, 오픈 소스, 추적 없음, 광고 없음
 
 ## 설치
 

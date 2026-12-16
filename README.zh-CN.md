@@ -13,7 +13,7 @@
 
 <br>
 
-https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
+https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
 
 </div>
 
@@ -31,23 +31,23 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 真正的玻璃</h3>
-      <b>毛玻璃</b>实时模糊后面的视频，Android 12 及以上由 GPU 处理。<b>透明玻璃</b>让背景透出来。Dock 和时钟可以缩小，Dock 可放 4、5 或 6 个应用。
+      <b>毛玻璃</b>实时模糊后面的视频，Android 12 及以上由 GPU 处理。<b>透明玻璃</b>让背景透出来。Dock 和时钟可以缩小，Dock 可放 4、5 或 6 个应用。或改用<b>精简</b>模式：不显示大时钟，只有一个小玻璃时间框，移上去时会弹开成顶栏按钮，离开后再收起。按钮的菜单以同样的弹跳弹出，停在 Dock 上方，太长时可滚动（会露出下一行的一部分，让你知道还有更多）。玻璃焦点框也会弹跳：在顶栏、Dock 和应用之间移动时、菜单选项移动时，以及移动应用时拿起和放下。
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="视频背景上的透明玻璃和较小的 Dock"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="视频背景上的毛玻璃和精简模式的设置菜单"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ 像 Apple TV 一样简洁</h3>
       大玻璃图块、安静的 Dock 和时钟。没有推广内容，没有广告。按下，所有应用整齐排列。
     </td>
-    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Dock 下面的所有应用"></td>
+    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Dock 下面的所有应用"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 随你喜欢</h3>
       在任何应用上按 Menu，就可以<b>移动</b>、<b>隐藏</b>、<b>改名</b>或换上自己的<b>图标</b>。偶尔才用的应用可放进 🔗 按钮后面的<b>快捷方式</b>。
     </td>
-    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="应用菜单：应用信息、移动、隐藏、更多"></td>
+    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="应用菜单：应用信息、移动、隐藏、更多"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -70,7 +70,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <br><br>
       <sub>设置期间只会临时开启 VPN，用来连接电视自己的 adb，数据不会离开电视。如果失败，可以<a href="README.md#get-it">用电脑设置权限</a>。</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.0.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
+    <td valign="top"><img src="docs/settings-4.4.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -84,11 +84,11 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <h3>🌏 11 种语言</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский，不受电视语言影响。
     </td>
-    <td valign="top"><img src="docs/language-4.0.jpg" alt="语言菜单"></td>
+    <td valign="top"><img src="docs/language-4.4.jpg" alt="语言菜单"></td>
   </tr>
 </table>
 
-**另外：** 🎵 顶栏显示正在播放 · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.5 MB，开源，没有追踪，没有广告
+**另外：** 🎵 顶栏显示正在播放 · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher，Fire OS 6 也可以 · 🆕 每次更新后显示新功能 · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.5 MB，开源，没有追踪，没有广告
 
 ## 安装
 

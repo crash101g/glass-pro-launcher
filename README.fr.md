@@ -13,7 +13,7 @@ Sans pubs, sans encombrement, sans ordinateur.
 
 <br>
 
-https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
+https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
 
 </div>
 
@@ -31,23 +31,23 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 Du vrai verre</h3>
-      Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU sous Android 12 et plus). Le <b>verre clair</b> laisse voir le fond. Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock.
+      Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU sous Android 12 et plus). Le <b>verre clair</b> laisse voir le fond. Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock. Ou passez en <b>Compact</b> : plus de grande horloge, juste l'heure dans une petite pastille de verre qui s'ouvre en boutons quand vous montez dessus, et les rassemble quand vous les quittez. Les menus des boutons surgissent avec le même rebond, s'arrêtent au-dessus du dock et défilent quand ils sont longs (un bout de la ligne suivante dépasse, pour montrer qu'il y a une suite). Le cadre de sélection en verre rebondit aussi : entre la barre du haut, le dock et les applis, quand la sélection d'un menu bouge, et quand vous prenez puis posez une appli pour la déplacer.
     </td>
-    <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="Verre clair et dock réduit sur une vidéo"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Verre dépoli et menu Réglages de l'horloge compacte sur une vidéo"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>✨ Épuré, comme Apple TV</h3>
       De grandes tuiles en verre, un dock discret et une horloge. Ni pubs, ni contenus sponsorisés. Appuyez vers le bas pour voir toutes vos applis bien rangées.
     </td>
-    <td valign="top"><img src="docs/all-apps-4.0.jpg" alt="Toutes les applis sous le dock"></td>
+    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Toutes les applis sous le dock"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 À votre goût</h3>
       Appuyez sur Menu sur une appli pour la <b>déplacer</b>, la <b>masquer</b>, la <b>renommer</b> ou lui donner votre propre <b>icône</b>. Les applis dont vous avez rarement besoin vont dans les <b>Raccourcis</b>, derrière le bouton 🔗.
     </td>
-    <td valign="top"><img src="docs/app-menu-4.0.jpg" alt="Le menu d'une appli : Infos, Déplacer, Masquer, Plus"></td>
+    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="Le menu d'une appli : Infos, Déplacer, Masquer, Plus"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -70,7 +70,7 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <br><br>
       <sub>Un VPN n'est activé que pendant la configuration, pour joindre l'adb de la TV elle-même ; rien ne quitte la TV. En cas d'échec, <a href="README.md#get-it">donnez les autorisations depuis un ordinateur</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.0.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
+    <td valign="top"><img src="docs/settings-4.4.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -84,11 +84,11 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <h3>🌏 Onze langues</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский, quelle que soit la langue de la TV.
     </td>
-    <td valign="top"><img src="docs/language-4.0.jpg" alt="Le menu Langue"></td>
+    <td valign="top"><img src="docs/language-4.4.jpg" alt="Le menu Langue"></td>
   </tr>
 </table>
 
-**Et aussi :** 🎵 la lecture en cours en haut de l'écran · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,5 Mo, open source, sans pistage ni pubs
+**Et aussi :** 🎵 la lecture en cours en haut de l'écran · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,5 Mo, open source, sans pistage ni pubs
 
 ## Installation
 
