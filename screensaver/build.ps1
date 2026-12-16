@@ -19,6 +19,10 @@ try {
 
 # The screensaver is silent and offline: drop the web app's river sound and social-card image
 Remove-Item -Recurse -Force (Join-Path $out 'audio'), (Join-Path $out 'nagomi-social-v1.png') -ErrorAction SilentlyContinue
+# Glass always opens the TV build (?tv=1): the website's own page (web-main, with its Inter fonts)
+# and hosting files (_headers, robots.txt, sitemap.xml) are never loaded, so they stay out of the APK
+Remove-Item -Force (Join-Path $out '_headers'), (Join-Path $out 'robots.txt'), (Join-Path $out 'sitemap.xml') -ErrorAction SilentlyContinue
+Get-ChildItem (Join-Path $out 'assets') -File | Where-Object { $_.Name -like 'web-main-*' -or $_.Name -like 'inter-*.woff2' } | Remove-Item -Force
 # PolyForm Noncommercial: every copy of the pond, including the one inside the APK, must carry its licence
 Copy-Item (Join-Path $nagomi 'LICENSE') (Join-Path $out 'LICENSE')
 Write-Output "built into $out"

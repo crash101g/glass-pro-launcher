@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
@@ -165,14 +166,20 @@ final class HomeCover {
         }
     }
 
+    /** When Glass last came back to the front (main thread), uptime. */
+    private static long backAt;
+
     /** Home was pressed: cover the screen now (any thread). */
     static void show(Context context) {
         Context app = context.getApplicationContext();
-        main.post(() -> showNow(app));
+        long pressed = SystemClock.uptimeMillis();
+        main.post(() -> showNow(app, pressed));
     }
 
     @SuppressWarnings("deprecation") // TYPE_SYSTEM_ALERT: only ever used on Android 7.1
-    private static void showNow(Context context) {
+    private static void showNow(Context context, long pressed) {
+        // Glass was back before this ran (a busy main thread): a cover now would stay up for LONGEST, over Glass itself
+        if (backAt >= pressed) return;
         main.removeCallbacks(hideNow);
         main.postDelayed(hideNow, LONGEST);
         if (cover != null || !Settings.canDrawOverlays(context)) return;
@@ -198,11 +205,13 @@ final class HomeCover {
 
     /** Glass has the focus again (main thread). */
     static void glassFocused() {
+        backAt = SystemClock.uptimeMillis();
         hideSoon(AFTER_FOCUS);
     }
 
     /** Glass is resumed: a fallback in case the focus change doesn't come. */
     static void glassResumed() {
+        backAt = SystemClock.uptimeMillis();
         hideSoon(AFTER_RESUME);
     }
 

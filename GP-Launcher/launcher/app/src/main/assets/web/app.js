@@ -223,9 +223,224 @@
     });
   }
 
-  function renderApps(main) {
+  // ---------------------------------------------------------------- reorder (as Move does on the TV)
+
+  /** While reordering: the dock's packages and the ones below, in their new order, and the one picked up. */
+  let reorder = null;
+  let saveTimer = null, saving = Promise.resolve();
+
+  function startReorder() {
+    const of = place => S.apps.filter(a => a.place === place).map(a => a.pkg);
+    reorder = { dock: of('dock'), grid: of('grid'), picked: null };
+    render();
+    scrollTo(0, 0);
+  }
+
+  async function endReorder() {
+    clearTimeout(saveTimer);
+    if (reorder && reorder.dirty) await saveOrder();
+    await saving;
+    reorder = null;
+    try { await load(); } catch (err) { toast(errorText(err), true); }
+  }
+
+  /**
+   * Moves pkg as the TV's Move does: into a full dock it swaps out the dock's last app (to the
+   * first place below); out of the dock, the dock gets one shorter. to: an index in dock + grid.
+   */
+  function placeApp(pkg, to, intoDock) {
+    const r = reorder, max = S.settings.dockApps;
+    const all = [...r.dock, ...r.grid];
+    let n = r.dock.length;
+    const from = all.indexOf(pkg);
+    if (from < 0 || to < 0 || to >= all.length + (intoDock ? 1 : 0)) return;
+    const fromDock = from < n;
+    all.splice(from, 1);
+    all.splice(Math.min(to, all.length), 0, pkg);
+    if (!fromDock && intoDock && n < max) n++;
+    else if (fromDock && !intoDock) n--;
+    r.dock = all.slice(0, n);
+    r.grid = all.slice(n);
+    r.dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveOrder, 500); // a few quick taps save once
+  }
+
+
+  function saveOrder() {
+    if (!reorder) return saving;
+    const { dock, grid } = reorder;
+    reorder.dirty = false;
+    saving = saving.then(() => api('/api/order', { method: 'POST', json: { dock, grid } }))
+      .then(() => toast(t('saved')))
+      .catch(async err => {
+        if (err instanceof ApiError && err.status === 409) { // the apps changed on the TV meanwhile
+          toast(t('order_changed'), true);
+          try { await load(); } catch (_) {}
+          if (reorder) startReorder();
+        } else {
+          toast(errorText(err), true);
+        }
+      });
+    return saving;
+  }
+
+  /** Hold this long on an app before it can be dragged (the ≡ grip drags at once). */
+  const HOLD_MS = 300, SLOP_PX = 8;
+  let drag = null;
+  // While dragging, the finger moves the app, not the page
+  document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+
+  function renderReorder(main) {
+    const r = reorder, max = S.settings.dockApps;
+    const byPkg = new Map(S.apps.map(a => [a.pkg, a]));
+    const list = el('div', { class: 'apps reorder' });
     const card = el('section', { class: 'card' },
-      el('h2', { text: t('tab_apps') }),
+      el('div', { class: 'card-head' },
+        el('h2', { text: t('reorder_title') }),
+        el('button', { class: 'btn primary', text: t('done'), onclick: endReorder })),
+      el('p', { class: 'desc', text: t('reorder_hint') }),
+      list);
+    main.append(card);
+    let below = null; // the "Below the dock" heading: what's above it is the dock
+    let justDragged = false; // the click that follows a drop isn't a tap
+    draw();
+
+    function draw() {
+      const all = [...r.dock, ...r.grid], n = r.dock.length;
+      const rows = [];
+      const header = (text, intoDock, at, cls) => el('div', {
+        class: 'section-head' + cls + (r.picked ? ' target' : ''),
+        onclick: () => { if (r.picked) { placeApp(r.picked, at, intoDock); r.picked = null; draw(); } },
+      }, text);
+      const belowHead = () => header(t('reorder_below'), false, r.picked && r.dock.includes(r.picked) ? n - 1 : n, ' below');
+      rows.push(header(t('reorder_dock', { n, max }), true, 0, ''));
+      if (!n) rows.push(el('p', { class: 'note', text: t('reorder_dock_empty') }));
+      all.forEach((pkg, i) => {
+        if (i === n) rows.push(belowHead());
+        const app = byPkg.get(pkg);
+        if (!app) return;
+        const img = el('img', { alt: '', loading: 'lazy', draggable: 'false' });
+        setThumb(img, app);
+        const picked = r.picked === pkg;
+        const row = el('div', {
+          class: 'app' + (picked ? ' picked' : r.picked ? ' target' : ''), 'data-pkg': pkg,
+          onclick: () => {
+            if (justDragged) { justDragged = false; return; }
+            if (!r.picked) r.picked = pkg;
+            else if (picked) r.picked = null;
+            else { placeApp(r.picked, i, i < n); r.picked = null; }
+            draw();
+          },
+          oncontextmenu: e => e.preventDefault(), // a long press is a drag, not the phone's menu
+        }, img,
+          el('div', {}, el('div', { class: 'name', text: app.label }),
+            el('div', { class: 'meta', text: picked ? t('reorder_picked') : i < n ? t('reorder_in_dock', { i: i + 1 }) : '' })),
+          el('div', { class: 'grip', 'aria-hidden': 'true', text: '≡' }));
+        holdToDrag(row, pkg);
+        rows.push(row);
+      });
+      if (!r.grid.length) rows.push(belowHead());
+      list.replaceChildren(...rows);
+      below = list.querySelector('.section-head.below');
+    }
+
+    /** Hold an app (or press its grip) and it follows the finger; a gap shows where it will land. */
+    function holdToDrag(row, pkg) {
+      let timer = null, startX = 0, startY = 0, id = null;
+      const cancel = () => { clearTimeout(timer); timer = null; };
+      row.addEventListener('pointerdown', e => {
+        if (drag || e.button > 0) return;
+        id = e.pointerId; startX = e.clientX; startY = e.clientY;
+        if (e.target.classList.contains('grip')) { e.preventDefault(); begin(e); return; }
+        timer = setTimeout(() => { timer = null; begin(e); }, HOLD_MS);
+      });
+      row.addEventListener('pointermove', e => {
+        if (e.pointerId !== id) return;
+        if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > SLOP_PX) cancel(); // scrolling, not holding
+        if (drag && drag.row === row) follow(e.clientY);
+      });
+      const up = e => {
+        if (e.pointerId !== id) return;
+        cancel();
+        if (drag && drag.row === row) drop();
+      };
+      row.addEventListener('pointerup', up);
+      row.addEventListener('pointercancel', up);
+
+      function begin(e) {
+        const box = row.getBoundingClientRect();
+        const gap = el('div', { class: 'app gap' });
+        gap.style.height = box.height + 'px';
+        row.after(gap);
+        row.classList.add('dragging');
+        // Fixed, but the frosted card (backdrop-filter) is what it is fixed to: placed from the card's corner
+        const c = cardCorner();
+        Object.assign(row.style, { position: 'fixed', left: (box.left - c.left) + 'px', top: (box.top - c.top) + 'px', width: box.width + 'px' });
+        drag = { row, pkg, gap, offset: startY - box.top, y: startY };
+        r.picked = null;
+        try { row.setPointerCapture(id); } catch (_) {}
+        if (navigator.vibrate) navigator.vibrate(12);
+        follow(startY);
+        scroller();
+      }
+    }
+
+    /** Where the card's padding box is on screen: the dragged app is placed from there. */
+    function cardCorner() {
+      const b = card.getBoundingClientRect();
+      return { left: b.left + card.clientLeft, top: b.top + card.clientTop };
+    }
+
+    function follow(y) {
+      drag.y = y;
+      drag.row.style.top = (y - drag.offset - cardCorner().top) + 'px';
+      // The gap goes before the first app (or the "Below the dock" heading) whose middle is under the finger
+      let before = null;
+      for (const c of list.children) {
+        if (c === drag.row || c === drag.gap || !(c.dataset.pkg || c === below)) continue;
+        const b = c.getBoundingClientRect();
+        if (y < b.top + b.height / 2) { before = c; break; }
+      }
+      if (before) { if (drag.gap.nextSibling !== before) list.insertBefore(drag.gap, before); }
+      else if (list.lastChild !== drag.gap) list.append(drag.gap);
+    }
+
+    /** Near the top or bottom of the screen the page scrolls along. */
+    function scroller() {
+      if (!drag) return;
+      const edge = 70, y = drag.y;
+      const by = y < edge ? -(edge - y) / 4 : y > innerHeight - edge ? (y - innerHeight + edge) / 4 : 0;
+      if (by) { scrollBy(0, by); follow(y); }
+      requestAnimationFrame(scroller);
+    }
+
+    function drop() {
+      const { row, pkg, gap } = drag;
+      drag = null;
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 400);
+      // Where the gap is: how many other apps come before it, and whether it's above the "Below the dock" heading
+      let to = 0;
+      for (const c of list.children) {
+        if (c === gap) break;
+        if (c.dataset.pkg && c !== row) to++;
+      }
+      const intoDock = !below || !!(gap.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const n = r.dock.length;
+      // The end of a full dock: the app goes in as its last, and the one there moves down (as on the TV)
+      if (intoDock && !r.dock.includes(pkg) && n >= max && to >= n) to = n - 1;
+      placeApp(pkg, to, intoDock);
+      draw();
+    }
+  }
+
+  function renderApps(main) {
+    if (reorder) { renderReorder(main); return; }
+    const card = el('section', { class: 'card' },
+      el('div', { class: 'card-head' },
+        el('h2', { text: t('tab_apps') }),
+        el('button', { class: 'btn', text: t('reorder'), onclick: startReorder })),
       el('p', { class: 'desc', text: t('apps_hint') }));
     const search = el('input', { type: 'search', class: 'search', placeholder: t('apps_search'), value: filter,
       oninput: e => { filter = e.target.value; drawList(); } });

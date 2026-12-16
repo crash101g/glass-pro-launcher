@@ -31,7 +31,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 Du vrai verre</h3>
-      Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU sous Android 12 et plus). Le <b>verre clair</b> laisse voir le fond. Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock. Ou passez en <b>Compact</b> : plus de grande horloge, juste l'heure dans une petite pastille de verre qui s'ouvre en boutons quand vous montez dessus, et les rassemble quand vous les quittez. Les menus des boutons surgissent avec le même rebond, s'arrêtent au-dessus du dock et défilent quand ils sont longs (un bout de la ligne suivante dépasse, pour montrer qu'il y a une suite). Le cadre de sélection en verre rebondit aussi : entre la barre du haut, le dock et les applis, quand la sélection d'un menu bouge, et quand vous prenez puis posez une appli pour la déplacer.
+      Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU sous Android 12 et plus). Le <b>verre clair</b> laisse voir le fond. Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock. Ou passez en <b>Compact</b> : plus de grande horloge, juste l'heure dans une petite pastille de verre qui s'ouvre en boutons quand vous montez dessus, et les rassemble quand vous les quittez. Les menus des boutons surgissent avec le même rebond, descendent jusqu'au verre du dock (le nom de l'appli au-dessus s'efface tant qu'ils sont ouverts) et défilent quand ils sont longs (un bout de la ligne suivante dépasse, pour montrer qu'il y a une suite). Le cadre de sélection en verre rebondit aussi : entre la barre du haut, le dock et les applis, quand la sélection d'un menu bouge, et quand vous prenez puis posez une appli pour la déplacer.
     </td>
     <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Verre dépoli et menu Réglages de l'horloge compacte sur une vidéo"></td>
   </tr>
@@ -55,6 +55,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       Scannez le bouton <b>QR</b> sur la TV. Sur votre téléphone, vous pouvez :
       <ul>
         <li>changer le fond, le verre, le dock et les icônes</li>
+        <li>réorganiser vos applis en les faisant glisser, dans le dock ou hors du dock</li>
         <li>envoyer une appli à la TV avec <b>Push APK</b></li>
         <li>garder vos applis GitHub à jour avec les <b>Abonnements GitHub</b></li>
         <li>sauvegarder vos réglages et les restaurer sur une autre TV</li>

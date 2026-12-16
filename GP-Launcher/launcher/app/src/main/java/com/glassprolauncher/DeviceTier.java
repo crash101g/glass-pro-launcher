@@ -46,11 +46,6 @@ final class DeviceTier {
         int maxModeHeight;
         boolean hevc4k;
         String chip = "";
-
-        String describe() {
-            return String.format(Locale.ROOT, "Android API %d · %d MB · %dx%d%s", sdk, ramMb, uiWidth, uiHeight,
-                    chip.isEmpty() ? "" : " · " + chip);
-        }
     }
 
     static Specs read(Context context) {

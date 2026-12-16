@@ -1183,10 +1183,38 @@ public class HomeActivity extends Activity {
         highlight.moveTo(cx - w / 2f, cy - h / 2f, w, h, (dp(14) * cellScale * s + pad) * k);
     }
 
+    /**
+     * The dock's app name: full in the dock, dimmed under the top bar, gone once the page slides up. Hidden while
+     * moving (the page is scrolled up then and it would be cut off at the top), and under a top-bar menu, which
+     * reaches down to the dock's glass.
+     */
+    private float dockTitleAlpha() {
+        return moving || dockAway || titleUnderMenu ? 0f : zone == DOCK ? 1f : zone == TOP ? 0.4f : 0f;
+    }
+
+    /** A top-bar menu (or its Wi-Fi / Bluetooth peek) is open: the dock's app name has faded out under it. */
+    private boolean titleUnderMenu;
+    private ObjectAnimator titleFade;
+    /** The name back once a menu has closed, unless the next one opens meanwhile (Settings › Language). */
+    private final Runnable titleBack = () -> setTitleUnderMenu(false);
+
+    private void setTitleUnderMenu(boolean under) {
+        main.removeCallbacks(titleBack);
+        if (titleUnderMenu == under) return;
+        titleUnderMenu = under;
+        if (titleFade != null) titleFade.cancel();
+        dockTitle.animate().cancel();
+        dockTitle.setTranslationX(0);
+        titleFade = ObjectAnimator.ofFloat(dockTitle, View.ALPHA, dockTitle.getAlpha(), dockTitleAlpha());
+        titleFade.setDuration(under ? 180 : 250); // out with the menu's pop, back as the dock comes back from idle
+        titleFade.setInterpolator(ease);
+        titleFade.addUpdateListener(a -> look.invalidateFrost()); // frosted glass over where it was
+        titleFade.start();
+    }
+
     private void updateDockTitle(boolean animate) {
-        // Full in the dock, dimmed under the top bar, gone once the page slides up
-        // Hidden while moving: the page is scrolled up then and the title would be cut off at the top
-        float alpha = moving || dockAway ? 0f : zone == DOCK ? 1f : zone == TOP ? 0.4f : 0f;
+        float alpha = dockTitleAlpha();
+        if (titleFade != null) titleFade.cancel();
         glow.animate().alpha(dockAway ? 0f : zone == DOCK ? 1f : 0.5f).setDuration(animate ? 300 : 0).start();
         if (dockApps.isEmpty()) {
             dockTitle.setText("");
@@ -1266,6 +1294,8 @@ public class HomeActivity extends Activity {
     private void openMenu(View anchor, List<MenuItem> items, boolean peek) {
         // A button's menu: show the button (a centred panel, like What's new, belongs to none)
         if (barFolded && anchor.getParent() == pillRow && !centerNext) unfoldBar();
+        // A top-bar menu reaches down to the dock's glass: the app name above the dock fades out from under it
+        if (anchor.getParent() == pillRow && !centerNext) setTitleUnderMenu(true);
         menuEntries = items;
         menuOkNotBefore = 0; // a new menu takes OK at once, unless its opener says otherwise (holdOk)
         menuFrameIdx = -1; // its frame pops in with the menu, not on its own
@@ -1575,6 +1605,7 @@ public class HomeActivity extends Activity {
         if (peekPill < 0) return;
         peekPill = -1;
         if (menuOpen) return;
+        main.postDelayed(titleBack, TITLE_BACK_MS);
         inputsMenu.animate().alpha(0f).setDuration(120)
                 .withEndAction(() -> { if (peekPill < 0 && !menuOpen) inputsMenu.setVisibility(View.GONE); }).start();
     }
@@ -1632,12 +1663,16 @@ public class HomeActivity extends Activity {
     }
 
     private AnimatorSet menuPop;
+    /** How long after a menu closes the dock's app name comes back: an action opening the next menu comes first. */
+    private static final long TITLE_BACK_MS = 120;
 
     private void closeMenu() {
         if (!menuOpen) return;
         menuOpen = false;
         qrOpen = false;
         showPage(true);
+        main.removeCallbacks(titleBack);
+        if (titleUnderMenu) main.postDelayed(titleBack, TITLE_BACK_MS);
         highlight.animate().alpha(1f).setDuration(150).start();
         updateHintBar();
         if (menuPop != null) menuPop.cancel();
@@ -1844,12 +1879,14 @@ public class HomeActivity extends Activity {
     /** How far a capped menu (fitMenu) is scrolled, in pixels. */
     private int menuOffset;
 
-    /** Where the dock starts (its app name, else the glass band), in root coordinates. */
+    /**
+     * Where the dock's glass starts, in root coordinates: as far as a top-bar menu reaches (the dock's app name
+     * above it fades out while the menu is open, see setTitleUnderMenu).
+     */
     private float dockTop() {
         int[] at = new int[2], r = new int[2];
         root.getLocationInWindow(r);
-        View top = dockTitle.getVisibility() == View.VISIBLE && dockTitle.getAlpha() > 0 ? dockTitle : band;
-        top.getLocationInWindow(at);
+        band.getLocationInWindow(at);
         return at[1] - r[1];
     }
 
@@ -2558,8 +2595,15 @@ public class HomeActivity extends Activity {
         notice(getString(R.string.notice_move_cancelled));
     }
 
+    /** The phone changed the apps while a tile was being moved: reloaded once it's set down (or put back). */
+    private boolean reloadAfterMove;
+
     private void endMove() {
         moving = false;
+        if (reloadAfterMove) {
+            reloadAfterMove = false;
+            main.post(this::loadApps); // after finishMove has saved: the TV's own move is the latest word
+        }
         highlight.setCarrying(false);
         highlight.pop(0.75f); // set down
         applyFocus(true); // OK and Back both settle the page the same way (and refresh the hint bar)
@@ -3338,8 +3382,10 @@ public class HomeActivity extends Activity {
                 recreate();
                 return;
             }
-            if ("apps".equals(what)) loadApps();
-            else {
+            if ("apps".equals(what)) {
+                if (moving) reloadAfterMove = true; // the tile being carried keeps its place until it's set down
+                else loadApps();
+            } else {
                 look.apply(false); // background, settings
                 applyDockStyle();
             }

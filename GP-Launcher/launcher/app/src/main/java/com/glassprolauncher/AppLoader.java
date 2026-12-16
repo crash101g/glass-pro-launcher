@@ -157,7 +157,7 @@ final class AppLoader {
     }
 
     /** False when the file could not be written (a full disk): it keeps its old contents. */
-    private static boolean writePackages(Context context, String fileName, List<String> pkgs) {
+    static boolean writePackages(Context context, String fileName, List<String> pkgs) {
         StringBuilder sb = new StringBuilder();
         for (String pkg : pkgs) sb.append(pkg).append('\n');
         try {

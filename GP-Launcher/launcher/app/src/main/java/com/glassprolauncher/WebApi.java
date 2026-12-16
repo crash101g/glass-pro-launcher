@@ -63,8 +63,8 @@ final class WebApi implements HttpServer.Handler {
     private final DeviceTier.Specs specs;
     /** One change at a time: two requests must never write the same files together. */
     private final Object writeLock = new Object();
-    private List<AppInfo> appsCache;
-    private long appsCacheTime;
+    private Places placesCache;
+    private long placesCacheTime;
     private final Map<String, byte[]> thumbs = new HashMap<>();
 
     WebApi(Context context, Gate gate, Listener listener) {
@@ -123,6 +123,7 @@ final class WebApi implements HttpServer.Handler {
             case "/api/ping": return post ? ok(new JSONObject()) : notAllowed();
             case "/api/name": return post ? name(json(r)) : notAllowed();
             case "/api/hidden": return post ? hidden(json(r)) : notAllowed();
+            case "/api/order": return post ? order(json(r)) : notAllowed();
             case "/api/icon": return post ? icon(r) : notAllowed();
             case "/api/icon/reset": return post ? iconReset(json(r)) : notAllowed();
             case "/api/wallpaper": return post ? wallpaper(r) : notAllowed();
@@ -256,9 +257,11 @@ final class WebApi implements HttpServer.Handler {
         Map<String, String> names = Custom.names(context);
         Set<String> hidden = new HashSet<>(AppLoader.readList(context, "hidden.txt"));
         JSONArray apps = new JSONArray();
-        for (AppInfo app : apps()) {
+        Places places = places();
+        for (AppInfo app : places.all) {
             JSONObject a = new JSONObject();
             a.put("pkg", app.packageName);
+            a.put("place", places.dock.contains(app.packageName) ? "dock" : places.grid.contains(app.packageName) ? "grid" : "hidden");
             a.put("label", app.label);
             a.put("renamed", names.containsKey(app.packageName));
             a.put("customIcon", Custom.hasIcon(context, app.packageName));
@@ -274,22 +277,35 @@ final class WebApi implements HttpServer.Handler {
         return Limits.forDevice(specs.hevc4k);
     }
 
-    /** The home screen's tiles plus the hidden ones, names and icons as the user set them. Cached briefly. */
-    private synchronized List<AppInfo> apps() {
+    /** The home screen's tiles (the dock, then the apps below, in order) plus the hidden ones. */
+    private static final class Places {
+        final List<AppInfo> all = new ArrayList<>();
+        final List<String> dock = new ArrayList<>(), grid = new ArrayList<>();
+    }
+
+    /** As the home screen lays them out, names and icons as the user set them. Cached briefly. */
+    private synchronized Places places() {
         long now = System.currentTimeMillis();
-        if (appsCache != null && now - appsCacheTime < 15_000) return appsCache;
+        if (placesCache != null && now - placesCacheTime < 15_000) return placesCache;
         AppLoader.Result result = AppLoader.load(context);
-        List<AppInfo> list = new ArrayList<>(result.dock);
-        list.addAll(result.grid);
-        list.addAll(AppLoader.loadHidden(context));
-        appsCache = list;
-        appsCacheTime = now;
+        Places p = new Places();
+        for (AppInfo a : result.dock) p.dock.add(a.packageName);
+        for (AppInfo a : result.grid) p.grid.add(a.packageName);
+        p.all.addAll(result.dock);
+        p.all.addAll(result.grid);
+        p.all.addAll(AppLoader.loadHidden(context));
+        placesCache = p;
+        placesCacheTime = now;
         thumbs.clear();
-        return list;
+        return p;
+    }
+
+    private List<AppInfo> apps() {
+        return places().all;
     }
 
     private synchronized void forgetApps() {
-        appsCache = null;
+        placesCache = null;
         thumbs.clear();
     }
 
@@ -374,6 +390,31 @@ final class WebApi implements HttpServer.Handler {
             boolean saved = body.optBoolean("hidden", false) ? AppLoader.hide(context, app.packageName)
                     : AppLoader.unhide(context, app.packageName);
             if (!saved) return error(500, "save");
+        }
+        changed("apps");
+        return ok(new JSONObject());
+    }
+
+    /**
+     * The phone's Reorder: the dock's apps and the ones below, each in their new order. They must be
+     * the same apps the TV shows now, or 409 (one was installed, removed or hidden meanwhile: the page reloads).
+     */
+    private Response order(JSONObject body) {
+        JSONArray dock = body.optJSONArray("dock"), grid = body.optJSONArray("grid");
+        if (dock == null || grid == null) return error(422, "order");
+        if (dock.length() > Advanced.load(files).dockApps) return error(422, "dock");
+        List<String> newDock = new ArrayList<>(), newGrid = new ArrayList<>();
+        for (int i = 0; i < dock.length(); i++) newDock.add(dock.optString(i, ""));
+        for (int i = 0; i < grid.length(); i++) newGrid.add(grid.optString(i, ""));
+        synchronized (writeLock) {
+            forgetApps(); // compared with the TV as it is now, not as cached
+            Places now = places();
+            Set<String> before = new HashSet<>(now.dock), after = new HashSet<>(newDock);
+            before.addAll(now.grid);
+            after.addAll(newGrid);
+            if (after.size() != newDock.size() + newGrid.size() || !after.equals(before)) return error(409, "changed");
+            if (!AppLoader.writePackages(context, "dock.txt", newDock)
+                    || !AppLoader.writePackages(context, "order.txt", newGrid)) return error(500, "save");
         }
         changed("apps");
         return ok(new JSONObject());

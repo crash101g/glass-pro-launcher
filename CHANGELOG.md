@@ -3,6 +3,36 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.5 · 2026-12-16
+
+### Added
+
+- **Reorder your apps from your phone.** The phone page's Apps tab has a **Reorder** button: hold an app and drag
+  it where it should go (or drag its ≡ handle at once), in the dock, below it, or from one to the other. Tapping an
+  app and then where it goes works too. Like Move on the TV, dragging into a full dock moves its last app down to
+  the first place below. The TV updates as you go; if the apps changed on the TV in the meantime (an app installed,
+  hidden or moved there), the page says so and reloads instead of saving an old list. Handy without a remote at
+  hand, or for a long list.
+
+### Changed
+
+- **A smaller download.** The koi pond came with its website's own files (fonts, scripts, sitemap) that the TV
+  never loads; they're gone, and the APK is about 30 % smaller (1.6 MB → 1.1 MB).
+- **Top-bar menus reach down to the dock's glass.** A menu (or the Wi-Fi / Bluetooth peek, or the QR panel) used to
+  stop above the dock's big app name, leaving that strip unused; now the name fades out as the menu pops and comes
+  back as it closes, and the menu reaches down to the dock's glass itself: about a third taller at 1080p, so long
+  menus scroll less and the QR code can be bigger. Going from one menu to the next (Settings › Language) keeps the
+  name out of the way, with no flicker in between. Worked out from the screen each time, so it holds at any
+  resolution, density, font size and language.
+
+### Fixed
+
+- **Fire OS 6: the home screen could stay hidden for a few seconds after Home.** If Glass Pro Launcher came back
+  quicker than the cover that hides Amazon's own home screen went up, that cover then stayed on top of Glass Pro
+  Launcher for up to 7 seconds. A cover that comes too late now isn't put up at all.
+- **Moving an app on the TV while the phone reorders.** A change from the phone page arriving in the middle of a Move
+  on the TV now waits for that Move to finish, instead of reloading the apps under it.
+
 ## 4.4.5 · 2026-12-16
 
 ### Changed

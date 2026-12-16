@@ -44,9 +44,10 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <b>Clear</b> glass lets the background show through. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
       the dock. Or go <b>Compact</b>: no big clock, just the time in a small glass pill that bursts into the top-bar
       buttons when you go up to it, and gathers them back in when you leave them. The buttons' menus pop out with the
-      same bounce, and stop above the dock, scrolling when they're long (part of the next row shows, so you know there's
-      more). The glass focus frame bounces too, as it crosses between the top bar, the dock and the apps, as a menu's
-      selection moves, and as you pick up and set down an app to move it.
+      same bounce and reach down to the dock's glass (the app name above it fades out while they're open), scrolling
+      when they're long (part of the next row shows, so you know there's more). The glass focus frame bounces too, as
+      it crosses between the top bar, the dock and the apps, as a menu's selection moves, and as you pick up and set
+      down an app to move it.
     </td>
     <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Frosted glass and the compact clock's Settings menu over a video background"></td>
   </tr>
@@ -71,6 +72,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       Scan the <b>QR</b> button on the TV. On your phone you can:
       <ul>
         <li>change the background, glass, dock and icons</li>
+        <li>reorder your apps by dragging them, in and out of the dock</li>
         <li>send an app to the TV with <b>Push APK</b></li>
         <li>keep GitHub apps up to date with <b>GitHub Subscriptions</b></li>
         <li>back up your setup and restore it on another TV</li>

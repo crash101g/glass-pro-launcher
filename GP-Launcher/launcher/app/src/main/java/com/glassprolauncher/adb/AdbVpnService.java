@@ -64,10 +64,6 @@ public class AdbVpnService extends VpnService {
         return true;
     }
 
-    public static boolean isBusy() {
-        synchronized (lock) { return busy; }
-    }
-
     @Override
     public void onRevoke() { // another VPN app took over: fail now rather than after a timeout
         revoked = true;
