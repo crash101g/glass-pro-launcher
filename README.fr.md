@@ -36,6 +36,16 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
     <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Verre dépoli et menu Réglages de l'horloge compacte sur une vidéo"></td>
   </tr>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>💎 Nouveau dans 4.6 : un verre qui accroche la lumière</h3>
+      De haut en bas, le verre simple, dépoli et clair en effets « Qualité » : un biseau lumineux sur le bord, une ombre douce dessous ; le verre dépoli garde les couleurs du fond et les courbe sur ses bords, et les bords du verre clair courbent l'image comme une lentille. Les menus et l'état Wi-Fi / Bluetooth sont du même verre.
+      <br><br>
+      <img src="docs/glass-4.6.jpg" alt="Le dock en verre simple, dépoli et clair sur une image colorée" width="640">
+      <br><br>
+      <img src="docs/glass-menus-4.6.jpg" alt="Un menu d'appli et l'état Bluetooth en verre dépoli" width="640">
+    </td>
+  </tr>
+  <tr>
     <td valign="top">
       <h3>✨ Épuré, comme Apple TV</h3>
       De grandes tuiles en verre, un dock discret et une horloge. Ni pubs, ni contenus sponsorisés. Appuyez vers le bas pour voir toutes vos applis bien rangées.

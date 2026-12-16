@@ -36,6 +36,16 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
     <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="동영상 배경 위의 젖빛 유리와 컴팩트 시계의 설정 메뉴"></td>
   </tr>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>💎 4.6의 새 유리: 빛을 머금은 유리</h3>
+      위에서부터 "품질" 효과의 기본, 젖빛 유리, 투명 유리: 테두리에는 밝은 베벨, 아래에는 부드러운 그림자. 젖빛 유리는 뒤의 색을 살린 채 가장자리에서 굴절시키고, 투명 유리의 가장자리는 렌즈처럼 배경을 휘게 합니다. 메뉴와 Wi-Fi/블루투스 상태도 같은 유리입니다.
+      <br><br>
+      <img src="docs/glass-4.6.jpg" alt="화려한 사진 위의 기본, 젖빛, 투명 유리 Dock" width="640">
+      <br><br>
+      <img src="docs/glass-menus-4.6.jpg" alt="젖빛 유리의 앱 메뉴와 블루투스 상태" width="640">
+    </td>
+  </tr>
+  <tr>
     <td valign="top">
       <h3>✨ Apple TV처럼 깔끔하게</h3>
       큼직한 유리 타일, 조용한 Dock과 시계. 광고도 추천 줄도 없습니다. 아래를 누르면 모든 앱이 깔끔하게 정렬됩니다.

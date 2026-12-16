@@ -36,6 +36,16 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
     <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="影片背景上的毛玻璃和精簡模式的設定選單"></td>
   </tr>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>💎 4.6 新玻璃：會反光的玻璃</h3>
+      由上到下是「畫質」效果下的基本、毛玻璃和透明玻璃：邊緣有明亮的斜面高光，下方有柔和陰影；毛玻璃保留背後的色彩並在邊緣折射，透明玻璃的邊緣像透鏡一樣彎曲背景。選單和 Wi-Fi／藍牙狀態都是同一種玻璃。
+      <br><br>
+      <img src="docs/glass-4.6.jpg" alt="彩色圖片上的基本、毛玻璃和透明玻璃 Dock" width="640">
+      <br><br>
+      <img src="docs/glass-menus-4.6.jpg" alt="毛玻璃的應用程式選單和藍牙狀態" width="640">
+    </td>
+  </tr>
+  <tr>
     <td valign="top">
       <h3>✨ 像 Apple TV 一樣簡潔</h3>
       大玻璃圖塊、安靜的 Dock 和時鐘。沒有推廣內容，沒有廣告。按下，所有應用程式整齊排列。

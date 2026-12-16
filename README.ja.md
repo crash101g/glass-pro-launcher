@@ -36,6 +36,16 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
     <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="動画背景の上のすりガラスとコンパクト時計の設定メニュー"></td>
   </tr>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>💎 4.6 の新しいガラス：光をとらえるガラス</h3>
+      上から順に、「画質」効果でのベーシック、すりガラス、クリアガラス：縁には明るいベベル、下には柔らかい影。すりガラスは後ろの色を残したまま縁で屈折させ、クリアガラスの縁はレンズのように背景を曲げます。メニューや Wi-Fi／Bluetooth の状態表示も同じガラスです。
+      <br><br>
+      <img src="docs/glass-4.6.jpg" alt="カラフルな画像の上のベーシック、すりガラス、クリアガラスの Dock" width="640">
+      <br><br>
+      <img src="docs/glass-menus-4.6.jpg" alt="すりガラスのアプリメニューと Bluetooth の状態" width="640">
+    </td>
+  </tr>
+  <tr>
     <td valign="top">
       <h3>✨ Apple TV のようにすっきり</h3>
       大きなガラスのタイル、静かな Dock と時計。広告もおすすめ枠もありません。下を押すと、すべてのアプリが整然と並びます。

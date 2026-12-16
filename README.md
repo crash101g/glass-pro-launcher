@@ -56,6 +56,16 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
     <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Frosted glass and the compact clock's Settings menu over a video background"></td>
   </tr>
   <tr>
+    <td colspan="2" valign="top">
+      <h3>💎 New in 4.6: glass that catches the light</h3>
+      Basic, Frosted and Clear glass (top to bottom) with Quality effects: a bright bevel along the rim, a soft shadow below, frosted glass that keeps the colours behind it and bends them at its edges, and clear glass whose edges bend the picture like a lens. The menus and the Wi-Fi / Bluetooth status are the same glass.
+      <br><br>
+      <img src="docs/glass-4.6.jpg" alt="The dock in basic, frosted and clear glass over a colourful picture" width="640">
+      <br><br>
+      <img src="docs/glass-menus-4.6.jpg" alt="An app menu and the Bluetooth status in frosted glass" width="640">
+    </td>
+  </tr>
+  <tr>
     <td valign="top">
       <h3>✨ Clean, like Apple TV</h3>
       Big glassy tiles, a quiet dock and a clock. No sponsored rows, no ads. Press down for every app in a tidy grid.
