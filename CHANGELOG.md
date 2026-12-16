@@ -3,15 +3,6 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
-## Unreleased
-
-### Changed
-
-- **Tidier koi pond source.** The pond's source in this repository was still the whole website it came from: its
-  React interface, settings panels, sound, hosting files, and tap-to-call-the-fish play that a TV can't use. Only
-  the pond itself is left (one runtime package instead of 14), and the README now gives the APK's real size
-  (1.1 MB). Nothing changes on the TV.
-
 ## 4.5 · 2026-12-16
 
 ### Added
@@ -25,8 +16,9 @@ What changed in each version. From 1.3 this is a personal fork: versions are bui
 
 ### Changed
 
-- **A smaller download.** The koi pond came with its website's own files (fonts, scripts, sitemap) that the TV
-  never loads; they're gone, and the APK is about 30 % smaller (1.6 MB → 1.1 MB).
+- **A smaller download.** The koi pond came with the whole website it was made for: its fonts, scripts, interface,
+  sound and tap-to-call-the-fish play, none of which a TV uses. Only the pond itself is left, in the APK and in the
+  source, and the APK is about 30 % smaller (1.6 MB → 1.1 MB).
 - **Top-bar menus reach down to the dock's glass.** A menu (or the Wi-Fi / Bluetooth peek, or the QR panel) used to
   stop above the dock's big app name, leaving that strip unused; now the name fades out as the menu pops and comes
   back as it closes, and the menu reaches down to the dock's glass itself: about a third taller at 1080p, so long
