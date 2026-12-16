@@ -1047,7 +1047,13 @@ public class HomeActivity extends Activity {
 
     // ---------------------------------------------------------------- focus visuals
 
+    /** Where the focus was at the last applyFocus: crossing between the top bar, the dock and the apps pops the frame. */
+    private int focusZoneBefore = -1;
+
     private void applyFocus(boolean animate) {
+        boolean crossed = focusZoneBefore >= 0 && focusZoneBefore != zone; // top bar, dock, apps
+        focusZoneBefore = zone;
+        if (animate && crossed) highlight.pop(0.6f);
         // Compact clock: resting on the time pill opens the buttons out of it (OK, Left or Right at once)
         main.removeCallbacks(dwellUnfold);
         if (barFolded && zone == TOP) main.postDelayed(dwellUnfold, UNFOLD_DWELL_MS);
@@ -1226,6 +1232,7 @@ public class HomeActivity extends Activity {
         if (barFolded && anchor.getParent() == pillRow && !centerNext) unfoldBar();
         menuEntries = items;
         menuOkNotBefore = 0; // a new menu takes OK at once, unless its opener says otherwise (holdOk)
+        menuFrameIdx = -1; // its frame pops in with the menu, not on its own
         menuBack = null;
         boolean center = centerNext;
         centerNext = false;
@@ -1682,12 +1689,47 @@ public class HomeActivity extends Activity {
     }
 
     private void updateMenuSelection() {
+        boolean moved = menuIdx != menuFrameIdx && menuFrameIdx >= 0;
+        menuFrameIdx = menuIdx;
         for (int i = 0; i < menuRows.size(); i++) {
             View child = menuRows.get(i);
             if (!(child instanceof TextView) && i != scrollIdx) continue; // dividers keep their own colour
-            child.setBackgroundResource(i == menuIdx ? R.drawable.menu_row_selected : 0);
+            if (i != menuIdx) {
+                child.setBackground(null);
+                continue;
+            }
+            PopFrame frame = new PopFrame(getDrawable(R.drawable.menu_row_selected));
+            child.setBackground(frame);
+            if (moved) frame.pop(child, 0.8f);
         }
         keepSelectionInView();
+    }
+
+    /** The row the menu's frame was last drawn on (-1: a menu just opened, its frame pops with the menu). */
+    private int menuFrameIdx = -1;
+
+    /** A menu row's glass frame that pops in like the focus frame: from a little smaller, with a jelly wobble. */
+    private static final class PopFrame extends android.graphics.drawable.DrawableWrapper {
+        private float scale = 1f;
+
+        PopFrame(android.graphics.drawable.Drawable d) { super(d); }
+
+        void pop(View row, float from) {
+            ValueAnimator a = ValueAnimator.ofFloat(from, 1f);
+            a.setDuration(420);
+            a.setInterpolator(JELLY);
+            a.addUpdateListener(v -> { scale = (float) v.getAnimatedValue(); row.invalidate(); });
+            a.start();
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            int save = canvas.save();
+            canvas.scale(scale, scale, b.exactCenterX(), b.exactCenterY());
+            super.draw(canvas);
+            canvas.restoreToCount(save);
+        }
     }
 
     /** The open menu's views, one per item (in the QR panel the code sits apart from the words' column). */
@@ -1784,9 +1826,55 @@ public class HomeActivity extends Activity {
             View c = inputsMenu.getChildAt(i);
             c.getLayoutParams().height = c.getMeasuredHeight();
         }
-        inputsMenu.getLayoutParams().height = height;
+        inputsMenu.getLayoutParams().height = cutMidRow(height);
         inputsMenu.requestLayout();
         keepSelectionInView();
+    }
+
+    /**
+     * A capped menu's height, no taller than the room given, ending through the middle of a row's first line of
+     * text: cut cleanly between two rows, or between a row's name and its description, nothing said there was
+     * more below. When the room doesn't reach that far into the next row, the row above is cut instead.
+     */
+    private int cutMidRow(int height) {
+        int pad = inputsMenu.getPaddingTop() + inputsMenu.getPaddingBottom();
+        int window = height - pad, minRow = (int) dp(20); // dividers and other thin lines don't count as rows
+        List<int[]> rows = new ArrayList<>(); // top of each row (from the menu's content top), where to cut it
+        int y = 0;
+        for (int i = 0; i < inputsMenu.getChildCount(); i++) {
+            View c = inputsMenu.getChildAt(i);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) c.getLayoutParams();
+            int h = Math.max(0, c.getLayoutParams().height);
+            if (h >= minRow) rows.add(new int[] {y + lp.topMargin, y + lp.topMargin + firstLineMiddle(c, h), h});
+            y += lp.topMargin + h + lp.bottomMargin;
+        }
+        if (y <= window) return height; // it all fits
+        int next = 0; // the first row that doesn't fit whole
+        while (next < rows.size() && rows.get(next)[0] + rows.get(next)[2] <= window) next++;
+        if (next >= rows.size()) return height;
+        if (rows.get(next)[1] <= window) return pad + rows.get(next)[1];
+        if (next < 2) return height; // only the first row above it: keep it whole
+        return pad + rows.get(next - 1)[1];
+    }
+
+    /** How far down a menu row the middle of its first line of text is (half its height for anything else). */
+    private static int firstLineMiddle(View row, int height) {
+        if (row instanceof TextView && ((TextView) row).getLayout() != null) {
+            android.text.Layout l = ((TextView) row).getLayout();
+            // getTotalPaddingTop: with the text centred in a taller row, where it really starts
+            return ((TextView) row).getTotalPaddingTop() + (l.getLineTop(0) + l.getLineBottom(0)) / 2;
+        }
+        return height / 2;
+    }
+
+    /** How far up from a menu row's bottom the middle of its last line of text is. */
+    private static int lastLineMiddle(View row, int height) {
+        if (row instanceof TextView && ((TextView) row).getLayout() != null) {
+            android.text.Layout l = ((TextView) row).getLayout();
+            int last = l.getLineCount() - 1;
+            return height - (((TextView) row).getTotalPaddingTop() + (l.getLineTop(last) + l.getLineBottom(last)) / 2);
+        }
+        return height / 2;
     }
 
     /** In a capped menu, scrolls so the selected row shows whole (the first one: from the top, with what's above it). */
@@ -1795,20 +1883,27 @@ public class HomeActivity extends Activity {
         if (window <= 0 || menuIdx < 0 || menuIdx >= inputsMenu.getChildCount()) return;
         window -= inputsMenu.getPaddingTop() + inputsMenu.getPaddingBottom();
         int top = 0, bottom = 0, total = 0, first = -1;
+        int prevH = 0, nextH = 0, minRow = (int) dp(20); // how much of the rows either side shows (not dividers)
         for (int i = 0; i < inputsMenu.getChildCount(); i++) {
             View c = inputsMenu.getChildAt(i);
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) c.getLayoutParams();
+            int h = Math.max(0, c.getLayoutParams().height);
             if (i == menuIdx) {
                 top = total;
-                bottom = total + lp.topMargin + c.getLayoutParams().height + lp.bottomMargin;
+                bottom = total + lp.topMargin + h + lp.bottomMargin;
+            } else if (h >= minRow) {
+                if (i < menuIdx) prevH = lastLineMiddle(c, h);
+                else if (nextH == 0) nextH = firstLineMiddle(c, h);
             }
             if (first < 0 && i < menuEntries.size() && selectable(i)) first = i;
-            total += lp.topMargin + Math.max(0, c.getLayoutParams().height) + lp.bottomMargin;
+            total += lp.topMargin + h + lp.bottomMargin;
         }
+        // The row beyond it stays in view to the middle of its nearest line of text: a sign of more that way
+        int peekAbove = prevH, peekBelow = nextH;
         int offset = menuOffset;
         if (menuIdx == first) offset = 0;
-        else if (top < offset) offset = top;
-        else if (bottom > offset + window) offset = bottom - window;
+        else if (top - peekAbove < offset) offset = top - peekAbove;
+        else if (bottom + peekBelow > offset + window) offset = bottom + peekBelow - window;
         offset = Math.max(0, Math.min(offset, total - window));
         if (offset == menuOffset) return;
         menuOffset = offset;
@@ -2399,6 +2494,7 @@ public class HomeActivity extends Activity {
         moveDockIdxBefore = dockIdx;
         moveGridIdxBefore = gridIdx;
         highlight.setCarrying(true);
+        highlight.pop(1.25f); // picked up: it swells, then wobbles back
         applyFocus(true); // re-anchors the page so the first grid row stays in view
     }
 
@@ -2429,6 +2525,7 @@ public class HomeActivity extends Activity {
     private void endMove() {
         moving = false;
         highlight.setCarrying(false);
+        highlight.pop(0.75f); // set down
         applyFocus(true); // OK and Back both settle the page the same way (and refresh the hint bar)
     }
 

@@ -72,6 +72,23 @@ public class GlassHighlight extends View {
         placed = false;
     }
 
+    /** Jelly pop: the frame grows from a little smaller around its centre and wobbles in, as the menus pop. */
+    private float pop = 1f;
+    private android.animation.ValueAnimator popAnim;
+
+    /**
+     * Pops the frame like the menus: from the given size (a fraction of its own) to full, overshooting and settling.
+     * Used when it crosses between the top bar, the dock and the apps below.
+     */
+    public void pop(float from) {
+        if (popAnim != null) popAnim.cancel();
+        popAnim = android.animation.ValueAnimator.ofFloat(from, 1f);
+        popAnim.setDuration(650); // as long as a menu's pop, so the wobble shows
+        popAnim.setInterpolator(t -> (float) (1 - Math.exp(-5.5 * t) * Math.cos(3.5 * Math.PI * t)));
+        popAnim.addUpdateListener(a -> { pop = (float) a.getAnimatedValue(); invalidate(); });
+        popAnim.start();
+    }
+
     /** Move to a rect in this view's coordinates. The first call snaps. */
     public void moveTo(float left, float top, float width, float height, float cornerRadius) {
         if (!placed) {
@@ -85,11 +102,13 @@ public class GlassHighlight extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         if (!placed) return;
-        rect.set(x.value(), y.value(), x.value() + w.value(), y.value() + h.value());
+        float pw = w.value() * pop, ph = h.value() * pop; // popping: scaled around its centre
+        float px = x.value() + (w.value() - pw) / 2f, py = y.value() + (h.value() - ph) / 2f;
+        rect.set(px, py, px + pw, py + ph);
         shaderMatrix.setScale(1f, rect.height());
         shaderMatrix.postTranslate(0, rect.top);
         sheen.setLocalMatrix(shaderMatrix);
-        float r = radius.value();
+        float r = radius.value() * pop;
         if (shaded) {
             // A hairline hugging the rim's outer edge (the rim is 3dp, centred on the edge), so it reads as the rim's own edge
             float o = rim.getStrokeWidth() / 2f + shade.getStrokeWidth() / 2f;

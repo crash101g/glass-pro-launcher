@@ -44,7 +44,9 @@ https://github.com/user-attachments/assets/c0a90096-78fb-48ef-9590-751d959a2471
       <b>Clear</b> glass lets the background show through. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
       the dock. Or go <b>Compact</b>: no big clock, just the time in a small glass pill that bursts into the top-bar
       buttons when you go up to it, and gathers them back in when you leave them. The buttons' menus pop out with the
-      same bounce, and stop above the dock, scrolling when they're long.
+      same bounce, and stop above the dock, scrolling when they're long (part of the next row shows, so you know there's
+      more). The glass focus frame bounces too, as it crosses between the top bar, the dock and the apps, as a menu's
+      selection moves, and as you pick up and set down an app to move it.
     </td>
     <td width="50%" valign="top"><img src="docs/clear-glass-4.0.jpg" alt="Clear glass and a smaller dock over a video background"></td>
   </tr>

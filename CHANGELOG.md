@@ -3,6 +3,22 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.4.3 · 2026-12-15
+
+### Changed
+
+- **The glass frame bounces.** The focus frame pops in with the menus' jelly wobble when it crosses between the top
+  bar, the dock and the apps below (from 60 %, over 0.65 s). A menu's selection frame pops on every move (from
+  80 %), and moving an app does too: picking it up swells the frame (from 125 %), setting it down pops it back
+  (from 75 %). Moves within a row keep their light spring, so holding a direction isn't busy.
+
+### Fixed
+
+- **A long menu shows there's more.** A top-bar menu stopped above the dock could end cleanly between two rows,
+  with nothing to say more was below (Settings ended at Hidden Apps, Updates out of sight). It now ends partway
+  through a row, worked out each time it opens from the rows themselves, so it holds in every language, font size
+  and screen; scrolling keeps part of the next row in view too. Settings, Hidden Apps and Language alike.
+
 ## 4.4.2 · 2026-12-15
 
 ### Changed
