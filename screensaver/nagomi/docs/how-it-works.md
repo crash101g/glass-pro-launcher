@@ -1,6 +1,6 @@
 # How Nagomi works
 
-Nagomi is an interactive koi pond. The fish are not videos, GIFs, or a long
+Nagomi is a procedural koi pond, here running as Glass Pro Launcher's screensaver. The fish are not videos, GIFs, or a long
 list of drawings. The program decides how they move and draws their current
 shape while it is running.
 
@@ -16,7 +16,6 @@ A procedural animation is more like giving a dancer a set of rules:
 - Move calmly most of the time.
 - Keep some distance from other dancers.
 - Avoid the edge of the stage.
-- Turn toward a point when the visitor taps it.
 - Move the body more strongly when moving faster.
 
 The computer applies these rules many times each second. The result looks
@@ -31,8 +30,6 @@ simulation, or a complete simulation of real water.
 Every displayed frame follows the same pipeline:
 
 ```text
-visitor input
-     ↓
 fish decisions → movement → flexible body shape
      ↓
 pond bed → shadows → fish → water → plants → weather
@@ -73,10 +70,9 @@ intentions:
 - **Alignment:** prefer a direction similar to nearby fish.
 - **Separation:** move away before fish overlap.
 - **Edge avoidance:** turn back before leaving the pond.
-- **Target following:** move toward the latest tap or click.
 
-These intentions can disagree. For example, a fish can want to follow a tap
-while also avoiding another fish. The program gives every intention a weight,
+These intentions can disagree. For example, a fish can want to stay with its
+neighbours while also turning away from the edge. The program gives every intention a weight,
 combines them, and turns smoothly toward the result.
 
 The speed and direction are changed gradually. Assigning them instantly would
@@ -106,24 +102,15 @@ and closer to the surface. A deeper fish receives stronger water tinting and a
 different shadow strength.
 
 Fish spend varying amounts of time near the surface or deeper in the pond.
-When you call them with a ripple, they rise toward the surface as they respond.
 The depth changes smoothly, so they do not suddenly jump between two visual
 styles.
 
-## 5. A tap becomes a pond event
+## 5. Ripples come from rain and feeding koi
 
-When you tap or click the water:
-
-1. The screen position is converted into the pond’s `480 × 270` coordinate
-   system.
-2. A ripple starts at that point.
-3. Every large koi receives its own response delay.
-4. Farther or less reactive fish can respond later.
-5. Responding fish enter a burst, rise, and steer toward the point.
-6. Tiny fish flee from the disturbance instead.
-
-Near the target, koi receive a small circling force. This keeps them moving
-around the ripple instead of stacking directly on top of one another.
+A calm koi near the surface sometimes gulps at it, leaving a small ring at its
+mouth. In rain, drops land at random spots across the pond. Each ripple is an
+expanding ring that fades as it grows; the water surface bends the scene below
+along each ring, and floating duckweed drifts as the rings pass under it.
 
 ## 6. The water is made from layers
 
@@ -139,37 +126,27 @@ Three.js draws the pond in several passes rather than as one flat picture:
 Intermediate render textures let the water distort the underwater scene
 without also distorting objects that float above the surface.
 
-Some ripples come from visitors, but others come from rain or a feeding koi.
 ## 7. Weather and settings change the rules
 
 Weather presets are more than colored filters. A preset supplies final values
 for selected koi, pond-bed, and water settings. Changing weather overwrites
-only those fields; a value you've edited yourself keeps overriding the preset
-until you touch that same field again, at which point the new preset's value
-applies once more.
+only those fields; everything else (such as the random pond the screensaver
+deals at start) stays as it is.
 
 Every setting is declared once, in
 [`src/settings/definition.ts`](../src/settings/definition.ts): its default,
-valid range, control kind (a slider, a color picker, a switch, …), and which
-subsystem should refresh when it changes. A single store
+valid range, and which subsystem should refresh when it changes. A single store
 ([`src/settings/store.ts`](../src/settings/store.ts)) computes each setting's
-effective value as `defaults ⊕ weather ⊕ your edits`, writes it into one
-mutable object (`store.live`), and notifies the affected subsystem. The
-settings panel ([`src/config-editor.tsx`](../src/config-editor.tsx),
-[`src/quick-settings.tsx`](../src/quick-settings.tsx)) is generated from that
-same schema, so a new setting never needs its own hand-written slider.
+effective value as `defaults ⊕ weather ⊕ overrides`, writes it into one
+mutable object (`store.live`), and notifies the affected subsystem.
 
 [`src/config.ts`](../src/config.ts) re-exports pieces of `store.live` under
 their old names (`FISH`, `WATER`, `LOTUS_LEAVES`, …) so the simulation and
-renderer keep reading plain objects every frame, unaware that a settings UI
-exists. Settings persist to `localStorage` as a sparse list of your edits
-(not a full copy of every value), which is also what makes a later change to
-a default not get silently overwritten by an old save.
+renderer keep reading plain objects every frame.
 
 **To add a setting:** add a node in `src/settings/definition.ts` with its
 bounds and, if a subsystem needs to react to it, an `effect` tag. If that tag
-is new, add a handler for it in `src/settings/effects.ts`. Nothing else needs
-to change — the UI picks it up automatically.
+is new, add a handler for it in `src/settings/effects.ts`.
 
 ## Why the pond stays responsive
 
@@ -177,10 +154,8 @@ The logical pond is only `480 × 270` pixels and is scaled to the screen. The
 simulation uses a fixed 60 updates per second, which keeps movement stable even
 when the display frame rate changes.
 
-A frame-rate menu in the control dock can cap how often the pond is drawn
-(Native, 60, 30, or 20 fps). The simulation still steps at 60 Hz; a lower cap
-just runs more steps per drawn frame. The choice is saved on this device, and
-ambient mode uses 30 fps unless you picked a value yourself.
+On a TV the pond is drawn at 30 fps. The simulation still steps at 60 Hz;
+the lower cap just runs more steps per drawn frame.
 
 The renderer also reuses geometry buffers, fish objects, ripples, and render
 targets instead of creating new ones every frame. This keeps allocation and
@@ -190,7 +165,8 @@ garbage-collection work low.
 
 | File | Responsibility |
 | --- | --- |
-| [`src/app.tsx`](../src/app.tsx) | Runs the update/render loop and handles input and UI |
+| [`src/tv-main.ts`](../src/tv-main.ts) | Runs the update/render loop for the TV screensaver |
+| [`src/tv-randomize.ts`](../src/tv-randomize.ts) | Deals a fresh random pond each start |
 | [`src/koi.ts`](../src/koi.ts) | Stores the state of one koi |
 | [`src/school.ts`](../src/school.ts) | Controls behavior, steering, depth, and interactions |
 | [`src/fish-renderer.ts`](../src/fish-renderer.ts) | Builds fish geometry and combines render layers |
@@ -199,8 +175,8 @@ garbage-collection work low.
 | [`src/lotus-leaves.ts`](../src/lotus-leaves.ts) | Builds lotus leaves, flowers, and their shadows |
 | [`src/weather.ts`](../src/weather.ts) | Defines the visual weather presets |
 | [`src/config.ts`](../src/config.ts) | Re-exports the live settings tree under their old names |
-| [`src/settings/definition.ts`](../src/settings/definition.ts) | Declares every setting: default, bounds, control kind, effect |
-| [`src/settings/store.ts`](../src/settings/store.ts) | Layers defaults, weather, and your edits into one live object |
+| [`src/settings/definition.ts`](../src/settings/definition.ts) | Declares every setting: default, bounds, effect |
+| [`src/settings/store.ts`](../src/settings/store.ts) | Layers defaults, weather, and overrides into one live object |
 
 The important idea is simple: many small rules run continuously, and their
 combined result creates the feeling of a living pond.

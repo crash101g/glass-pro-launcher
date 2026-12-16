@@ -79,10 +79,8 @@ export function viewportPoint(x: number, y: number): { x: number; y: number } {
   };
 }
 export const MAX_FISH = FISH.maximumCount;
-export const INITIAL_FISH = FISH.initialCount;
 export const SPINE_NODES = SIMULATION.spineNodes;
 export const MAX_RIPPLES = RIPPLES.maximumInstances;
 export const MAX_RIPPLE_TYPES = Object.keys(RIPPLES.types).length;
-export const RIPPLE_LIFETIME = RIPPLES.types.touch.lifetime;
 export const FIXED_STEP = 1 / SIMULATION.updatesPerSecond;
 export const TAU = Math.PI * 2;

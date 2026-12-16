@@ -23,7 +23,6 @@ export const RIPPLE_TYPE_ORDER = Object.keys(
 const RIPPLE_PRIORITY: Record<RippleType, number> = {
   rain: 0,
   mouth: 1,
-  touch: 2,
 };
 
 export class RippleSystem {
@@ -33,7 +32,7 @@ export class RippleSystem {
       center: vec(),
       age: 0,
       strength: 0,
-      type: "touch",
+      type: "rain",
       alive: false,
     }),
   );

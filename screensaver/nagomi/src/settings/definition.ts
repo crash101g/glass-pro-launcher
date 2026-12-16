@@ -1,8 +1,5 @@
 // The full settings tree. Every value here is transcribed from the previous
 // src/config.ts globals; see docs/how-it-works.md for how to add a setting.
-//
-// Section ids match the old RUNTIME_CONFIG_SECTIONS ids exactly, so v1
-// localStorage data migrates cleanly (see settings/persistence.ts).
 
 import {
   bool,
@@ -74,7 +71,7 @@ const koiPatch = group({
 // koi-patterns is a list of per-family patch lists (each family owns a
 // different number of patches). The inner list's own `defaults` is unused —
 // the outer list supplies the real per-family arrays — it only gives the
-// item shape for validation and the UI.
+// item shape for validation.
 const koiPatchList = list(koiPatch, []);
 
 const koi = group(
@@ -94,7 +91,6 @@ const koi = group(
       max: 80,
       step: 0.5,
       effect: "koi:body",
-      keepsFamilyPreview: true,
     }),
     tinyEvery: num({ default: 2, min: 2, max: 12, step: 1, int: true, effect: "koi:body" }),
     tinyLength: range({ default: [16, 22], min: 5, max: 60, step: 0.5, effect: "koi:body" }),
@@ -104,7 +100,6 @@ const koi = group(
       max: 0.6,
       step: 0.005,
       effect: "koi:body",
-      keepsFamilyPreview: true,
     }),
     tinyWidthRatio: range({
       default: [0.18, 0.22],
@@ -113,7 +108,7 @@ const koi = group(
       step: 0.005,
       effect: "koi:body",
     }),
-    eyeColor: color({ default: 0x171815, effect: "koi:appearance", keepsFamilyPreview: true }),
+    eyeColor: color({ default: 0x171815, effect: "koi:appearance" }),
     shadow: group({
       color: color({ default: 0x0b211e, effect: "koi:appearance" }),
       surfaceOpacity: num({ default: 0.38, min: 0, max: 1, step: 0.01 }),
@@ -130,8 +125,6 @@ const koi = group(
       deepDurationSeconds: range({ default: [4, 10], min: 0, max: 60, step: 0.05 }),
       changeProbability: num({ default: 0.72, min: 0, max: 1, step: 0.01 }),
       transitionSeconds: range({ default: [2, 5], min: 0, max: 60, step: 0.05 }),
-      callRiseDepth: num({ default: 0.035, min: 0, max: 1, step: 0.001 }),
-      callRiseSeconds: num({ default: 2.4, min: 0, max: 60, step: 0.05 }),
       visualStart: num({ default: 0.1, min: 0, max: 1, step: 0.01 }),
       visualEnd: num({ default: 0.72, min: 0, max: 1, step: 0.01 }),
       deepBrightness: num({ default: 0.59, min: 0, max: 2, step: 0.01 }),
@@ -153,18 +146,6 @@ const koi = group(
       mouthForwardOffset: num({ default: 0.66, min: 0, max: 3, step: 0.01 }),
       animationDurationSeconds: num({ default: 0.24, min: 0, max: 10, step: 0.01 }),
     }),
-    callResponse: group({
-      minimumDelaySeconds: num({ default: 0.04, min: 0, max: 10, step: 0.01 }),
-      distanceAtMaximumDelay: num({ default: 360, min: 0, max: 2000, step: 5 }),
-      maximumDistanceDelaySeconds: num({ default: 1.05, min: 0, max: 10, step: 0.01 }),
-      distanceExponent: num({ default: 1.5, min: 0, max: 5, step: 0.05 }),
-      randomJitterSeconds: num({ default: 0.18, min: 0, max: 5, step: 0.01 }),
-      temperamentDelaySeconds: num({ default: 0.22, min: 0, max: 5, step: 0.01 }),
-      targetLifetimeSeconds: num({ default: 4.4, min: 0, max: 30, step: 0.1 }),
-      chaseBoostSeconds: num({ default: 2.6, min: 0, max: 30, step: 0.1 }),
-      chaseSpeedMultiplier: num({ default: 2.3, min: 0, max: 10, step: 0.05 }),
-      initialExtraSpeedMultiplier: num({ default: 0.34, min: 0, max: 5, step: 0.01 }),
-    }),
   },
   { label: "Koi" },
 );
@@ -179,7 +160,7 @@ const koiPalettes = list(
     { name: "Tancho", base: 0xf2ebdc, accent: 0xda4430, marking: 0x292723, fin: 0xe7dece },
     { name: "Shiro", base: 0xeae5da, accent: 0x252825, marking: 0x4f5c5a, fin: 0xd7d2c7 },
   ],
-  { label: "Koi palettes", effect: "koi:appearance", keepsFamilyPreview: true },
+  { label: "Koi palettes", effect: "koi:appearance" },
 );
 
 // The order is Kohaku, Sanke, Showa, Ogon, Tancho, and Shiro.
@@ -211,7 +192,7 @@ const koiPatterns = list(
       { position: 0.79, length: 0.074, width: 0.54, offset: 0.22, color: "accent" },
     ],
   ] as const,
-  { label: "Koi markings", effect: "koi:appearance", keepsFamilyPreview: true },
+  { label: "Koi markings", effect: "koi:appearance" },
 );
 
 // ---- tiny fish -----------------------------------------------------------
@@ -259,16 +240,6 @@ const tinyFish = group(
     edgeStrength: num({ default: 4.8, min: 0, max: 20, step: 0.01 }),
     steeringResponse: num({ default: 4.7, min: 0, max: 20, step: 0.01 }),
     maximumTurnRate: num({ default: 2.4, min: 0, max: 20, step: 0.01 }),
-    flee: group({
-      reactionRadius: num({ default: 270, min: 0, max: 1000, step: 1 }),
-      propagationSpeed: num({ default: 180, min: 0, max: 1000, step: 1 }),
-      randomDelay: num({ default: 0.16, min: 0, max: 5, step: 0.01 }),
-      duration: range({ default: [1.45, 2.35], min: 0, max: 60, step: 0.05 }),
-      speed: range({ default: [49, 64], min: 0, max: 200, step: 1 }),
-      directionStrength: num({ default: 5.8, min: 0, max: 20, step: 0.01 }),
-      schoolingStrength: num({ default: 0.58, min: 0, max: 10, step: 0.01 }),
-      initialImpulse: num({ default: 13, min: 0, max: 100, step: 0.5 }),
-    }),
     shadow: group(
       {
         color: color({ default: 0x12352f }),
@@ -396,11 +367,6 @@ function rippleType(defaultValue: {
 const ripples = group(
   {
     types: group({
-      touch: rippleType({
-        maximumActive: 16, ripplesPerEvent: 5, intervalSeconds: 0.023, initialStrength: 1,
-        strengthFalloff: 0.92, lifetime: 2.2, startRadius: 4, expansionSpeed: 62,
-        distortion: 5.55, bandSharpness: 0.3, fadeStart: 0.58, strengthDecay: 0.18,
-      }),
       rain: rippleType({
         maximumActive: 48, ripplesPerEvent: 3, intervalSeconds: 0.103, initialStrength: 1.55,
         strengthFalloff: 1, lifetime: 1.25, startRadius: 0.8, expansionSpeed: 30,
@@ -634,7 +600,7 @@ const duckweedRippleResponse = group(
   {
     enabled: bool({
       default: true,
-      description: "Leaves drift away from touch, mouth, and rain ripples as the ring passes under them.",
+      description: "Leaves drift away from mouth and rain ripples as the ring passes under them.",
     }),
     strength: num({
       default: 0.8,
@@ -676,7 +642,6 @@ const duckweedRippleResponse = group(
       unit: "rad",
       description: "Slight twist a leaf picks up while a ripple passes it.",
     }),
-    touchWeight: num({ default: 0.8, min: 0, max: 2, step: 0.05 }),
     mouthWeight: num({ default: 0.4, min: 0, max: 2, step: 0.05 }),
     rainWeight: num({ default: 1.4, min: 0, max: 2, step: 0.05 }),
   },
@@ -862,7 +827,6 @@ export const definition = group({
 
 export type SettingsValues = ValueOf<typeof definition>;
 export type SectionId = keyof SettingsValues & string;
-export const SECTION_IDS = Object.keys(definition.children) as SectionId[];
 
 export type KoiPaletteSetting = ValueOf<typeof koiPalette>;
 export type KoiPatchSetting = ValueOf<typeof koiPatch>;
@@ -872,56 +836,3 @@ export type LotusFlowerSetting = ValueOf<typeof lotusFlowerItem>;
 export type DuckweedPatchSetting = ValueOf<typeof duckweedPatchItem>;
 export type ButterflySpawnSetting = ValueOf<typeof butterflySpawnItem>;
 export type Rgb = readonly [number, number, number];
-
-// Section-group labels used by the advanced-controls UI (was CONFIG_GROUPS).
-export interface SettingsGroup {
-  id: string;
-  title: string;
-  description: string;
-  sectionIds: readonly SectionId[];
-}
-
-export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
-  { id: "koi", title: "Koi", description: "Fish behavior, palettes, and body markings.", sectionIds: ["koi", "koi-palettes", "koi-patterns"] },
-  { id: "tiny-fish", title: "Tiny fish", description: "School behavior, appearance, and placement.", sectionIds: ["tiny-fish", "tiny-fish-schools"] },
-  { id: "water", title: "Water", description: "Pond bed, currents, tint, and ripple behavior.", sectionIds: ["pond-bed", "water", "ripples"] },
-  { id: "lotus", title: "Lotus", description: "Leaves, flowers, palettes, and placement.", sectionIds: ["lotus", "lotus-leaves", "lotus-flowers"] },
-  { id: "duckweed", title: "Duckweed", description: "Leaf appearance and floating patches.", sectionIds: ["duckweed", "duckweed-patches"] },
-  { id: "butterflies", title: "Butterflies", description: "Flight behavior, colors, and spawn points.", sectionIds: ["butterflies", "butterfly-spawns"] },
-];
-
-export const SECTION_TITLES: Record<SectionId, string> = {
-  koi: "Koi",
-  "koi-palettes": "Koi palettes",
-  "koi-patterns": "Koi markings",
-  "tiny-fish": "Tiny fish",
-  "tiny-fish-schools": "Tiny fish schools",
-  "pond-bed": "Pond bed",
-  water: "Water",
-  ripples: "Ripples",
-  lotus: "Lotus",
-  "lotus-leaves": "Lotus placements",
-  "lotus-flowers": "Lotus flowers",
-  duckweed: "Duckweed",
-  "duckweed-patches": "Duckweed patches",
-  butterflies: "Butterflies",
-  "butterfly-spawns": "Butterfly spawns",
-};
-
-export const SECTION_DESCRIPTIONS: Record<SectionId, string> = {
-  koi: "Population, depth, feeding, shadows, and call response.",
-  "koi-palettes": "Body, marking, and fin colors for each koi family.",
-  "koi-patterns": "Placement and shape of the colored body patches.",
-  "tiny-fish": "Schooling, flee behavior, proportions, and colors.",
-  "tiny-fish-schools": "Population, origin, spread, and palette per school.",
-  "pond-bed": "Base water-bed colors, grain, and edge depth.",
-  water: "Current layers, distortion, and tint.",
-  ripples: "Touch, rain, and koi-mouth ripples plus rainfall frequency.",
-  lotus: "Leaf and flower geometry, drift, shadows, and palettes.",
-  "lotus-leaves": "Position, scale, rotation, and palette for every leaf.",
-  "lotus-flowers": "Leaf attachment, position, size, and palette.",
-  duckweed: "Leaf size, drift, shadows, and green palettes.",
-  "duckweed-patches": "Population, spread, and origin of each patch.",
-  butterflies: "Flight, flower visits, proportions, and colors.",
-  "butterfly-spawns": "Initial position, phase, and palette per butterfly.",
-};

@@ -68,7 +68,7 @@ describe("schema defaults", () => {
       direction: [0.71, 0.71], frequency: 59, speed: -6.38, strength: 0.28,
     });
     expect(value.ripples.types.mouth.distortion).toBe(10.4);
-    expect(value.ripples.types.touch.intervalSeconds).toBe(0.023);
+    expect(value.ripples.types.rain.intervalSeconds).toBe(0.103);
     expect(value.lotus.visibleLeafCount).toBe(15);
     // Data fix: flower #4 moved from leafIndex 15 (hidden) to 9 (visible).
     expect(value["lotus-flowers"][3].leafIndex).toBe(9);
@@ -103,8 +103,8 @@ describe("validate", () => {
   });
 
   it("allows intervalSeconds below 0.1 and mouth distortion above 10 (previous bugs)", () => {
-    const interval = nodeAt(definition, ["ripples", "types", "touch", "intervalSeconds"])!;
-    expect(validate(interval, 0.023, definition)).toBe(0.023);
+    const interval = nodeAt(definition, ["ripples", "types", "mouth", "intervalSeconds"])!;
+    expect(validate(interval, 0.08, definition)).toBe(0.08);
     const distortion = nodeAt(definition, ["ripples", "types", "mouth", "distortion"])!;
     expect(validate(distortion, 10.4, definition)).toBe(10.4);
   });

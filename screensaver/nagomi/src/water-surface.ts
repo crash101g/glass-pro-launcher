@@ -7,10 +7,9 @@ import {
   WATER,
 } from "./config";
 import { School } from "./school";
-import { TV } from "./tv";
 
-/** Brightness of a ripple's crest on the TV screensaver; the web app keeps refraction-only ripples. */
-const RIPPLE_SHINE = TV.active ? 0.17 : 0;
+/** Brightness of a ripple's crest, so rain reads from across a room. */
+const RIPPLE_SHINE = 0.17;
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -192,8 +191,8 @@ const fragmentShader = /* glsl */ `
       float distanceToCenter = length(delta);
       float signedDistance = distanceToCenter - ripple.z;
       float band = abs(signedDistance) * ripple.w;
-      // Glass TV: skip rings too far from this pixel to matter (exp(-6) of the band)
-      ${TV.active ? "if (band > 6.0) continue;" : ""}
+      // Skip rings too far from this pixel to matter (exp(-6) of the band)
+      if (band > 6.0) continue;
       vec2 amplitude = uRippleAmplitudes[index] * exp(-band);
       float direction = signedDistance < 0.0 ? -1.0 : 1.0;
       rippleShine += direction * amplitude.x;
@@ -215,7 +214,7 @@ const fragmentShader = /* glsl */ `
     );
 
     color *= uColorTint;
-    // Glass TV: a lit crest and shaded trough on each ring, so rain reads from across a room (0 on the web)
+    // A lit crest and shaded trough on each ring, so rain reads from across a room
     color += clamp(rippleShine, -1.0, 1.0) * ${RIPPLE_SHINE.toFixed(3)};
 
     if (uShowCurrentEffect > 0.5) {

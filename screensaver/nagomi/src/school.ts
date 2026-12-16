@@ -15,14 +15,12 @@ import {
   lerp,
   mul,
   normalize,
-  perpendicular,
   sub,
   type Vec2,
   vec,
   wrapAngle,
-  XorShift32,
 } from "./math";
-import { TV, tvRandom } from "./tv";
+import { tvRandom } from "./tv";
 import { RippleSystem } from "./ripple-system";
 
 export class School {
@@ -31,12 +29,9 @@ export class School {
   public readonly tinyFish = new TinyFishSchools();
 
   public count: number = FISH.initialCount;
-  public targetActive = false;
 
-  // A new pond every time in the Fire TV screensaver; the web app keeps its fixed start
-  private random = TV.active ? tvRandom(0) : new XorShift32();
-  private target = vec(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5);
-  private targetAge = 0;
+  // A new pond every time
+  private random = tvRandom(0);
 
   public constructor() {
     this.fish.forEach((fish, index) => fish.reset(index, this.random));
@@ -70,103 +65,15 @@ export class School {
     }
   }
 
-  public resize(scaleX: number, scaleY: number): void {
-    for (const fish of this.fish) {
-      const nextX = fish.position.x * scaleX;
-      const nextY = fish.position.y * scaleY;
-      const shiftX = nextX - fish.position.x;
-      const shiftY = nextY - fish.position.y;
-      fish.position.x = nextX;
-      fish.position.y = nextY;
-      for (const node of fish.spine) {
-        node.x += shiftX;
-        node.y += shiftY;
-      }
-      for (const node of fish.renderSpine) {
-        node.x += shiftX;
-        node.y += shiftY;
-      }
-    }
-    this.target.x *= scaleX;
-    this.target.y *= scaleY;
-    this.tinyFish.resize(scaleX, scaleY);
-    for (const ripple of this.ripples.instances) {
-      ripple.center.x *= scaleX;
-      ripple.center.y *= scaleY;
-    }
-  }
-
-  public reset(): void {
-    this.random.state = 0x00c0ffee;
-    this.fish.forEach((fish, index) => fish.reset(index, this.random));
-    this.tinyFish.reset();
-    this.ripples.reset();
-    this.targetActive = false;
-  }
-
   public setRainIntensity(intensity: number): void {
     this.ripples.setRainIntensity(intensity);
   }
 
-  public callTo(point: Vec2): void {
-    this.target = { ...point };
-    this.targetActive = true;
-    this.targetAge = 0;
-    for (let index = 0; index < this.count; index += 1) {
-      const fish = this.fish[index];
-      const response = FISH.callResponse;
-      const distanceToCall = length(sub(fish.position, point));
-      const distanceAmount = Math.pow(
-        clamp(distanceToCall / response.distanceAtMaximumDelay, 0, 1),
-        response.distanceExponent,
-      );
-      fish.callDelay =
-        response.minimumDelaySeconds +
-        distanceAmount * response.maximumDistanceDelaySeconds +
-        this.random.range(0, response.randomJitterSeconds) +
-        (1 - fish.reactivity) * response.temperamentDelaySeconds;
-      fish.respondedToCall = false;
-      fish.callResponseAge = 0;
-    }
-    this.tinyFish.fleeFrom(point);
-    this.ripples.trigger("touch", point);
-  }
-
-  public scatter(): void {
-    for (let index = 0; index < this.count; index += 1) {
-      const fish = this.fish[index];
-      fish.heading += this.random.range(-1.35, 1.35);
-      fish.speed = fish.maximumSpeed;
-      fish.angularVelocity += this.random.range(-2, 2);
-      this.enterState(fish, SwimState.Burst);
-    }
-    this.targetActive = false;
-  }
-
   public update(dt: number, time: number): void {
-    this.targetAge += dt;
-    if (
-      this.targetActive &&
-      this.targetAge > FISH.callResponse.targetLifetimeSeconds
-    ) {
-      this.targetActive = false;
-    }
-
     const desired: Vec2[] = [];
     const desiredSpeed: number[] = [];
     for (let index = 0; index < this.count; index += 1) {
       const fish = this.fish[index];
-      fish.callDelay = Math.max(0, fish.callDelay - dt);
-      if (this.targetActive && fish.respondedToCall) {
-        fish.callResponseAge += dt;
-      }
-      if (this.targetActive && fish.callDelay <= 0 && !fish.respondedToCall) {
-        fish.respondedToCall = true;
-        fish.callResponseAge = 0;
-        fish.targetDepth = FISH.depth.callRiseDepth;
-        fish.depthTransitionRate = 3 / Math.max(FISH.depth.callRiseSeconds, 0.1);
-        this.enterState(fish, SwimState.Burst);
-      }
       this.updateNaturalState(fish, dt);
       this.updateDepth(fish, dt);
       this.updateFeeding(fish, dt);
@@ -184,8 +91,7 @@ export class School {
 
   private updateDepth(fish: Koi, dt: number): void {
     fish.depthStateAge += dt;
-    const risingForCall = this.targetActive && fish.respondedToCall;
-    if (!risingForCall && fish.depthStateAge >= fish.depthStateDuration) {
+    if (fish.depthStateAge >= fish.depthStateDuration) {
       fish.depthStateAge = 0;
       if (this.behaviorUnit(fish) < FISH.depth.changeProbability) {
         fish.inDeepPeriod = !fish.inDeepPeriod;
@@ -224,10 +130,8 @@ export class School {
       fish.state === SwimState.Hover ||
       fish.state === SwimState.Coast ||
       fish.state === SwimState.Glide;
-    const chasing = this.targetActive && fish.respondedToCall;
     const eligible =
       calmState &&
-      !chasing &&
       fish.depth <= FISH.feeding.eligibleDepth &&
       fish.speed <= fish.cruiseSpeed * FISH.feeding.eligibleSpeedFraction;
 
@@ -381,47 +285,12 @@ export class School {
     }
     steering = add(steering, mul(edgeForce, 4.8));
 
-    if (this.targetActive && fish.callDelay <= 0) {
-      const toTarget = sub(this.target, fish.position);
-      const distance = length(toTarget);
-      if (distance > 13) {
-        const chasePull =
-          fish.callResponseAge < FISH.callResponse.chaseBoostSeconds
-            ? 3.35
-            : 2.45;
-        steering = add(steering, mul(normalize(toTarget), chasePull));
-      } else {
-        const targetDirection = normalize(toTarget, forward);
-        steering = add(steering, mul(perpendicular(targetDirection), 2.2));
-        steering = add(steering, mul(targetDirection, -0.5));
-      }
-    }
-
     return normalize(steering, forward);
   }
 
   private desiredSpeedFor(index: number): number {
     const fish = this.fish[index];
-    const chaseDuration = FISH.callResponse.chaseBoostSeconds;
-    const chasing =
-      this.targetActive &&
-      fish.respondedToCall &&
-      fish.callResponseAge < chaseDuration;
-    if (chasing) {
-      const chaseFade = 1 - clamp(fish.callResponseAge / chaseDuration, 0, 1);
-      return (
-        fish.maximumSpeed *
-        (FISH.callResponse.chaseSpeedMultiplier +
-          chaseFade * FISH.callResponse.initialExtraSpeedMultiplier)
-      );
-    }
-
-    let intention = fish.cruiseSpeed;
-    if (this.targetActive && fish.callDelay <= 0) {
-      const distance = length(sub(this.target, fish.position));
-      const urgency = clamp(distance / 105, 0.2, 1);
-      intention = fish.cruiseSpeed + (fish.maximumSpeed - fish.cruiseSpeed) * urgency;
-    }
+    const intention = fish.cruiseSpeed;
 
     switch (fish.state) {
       case SwimState.Glide:

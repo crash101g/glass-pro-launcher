@@ -89,7 +89,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
   </tr>
 </table>
 
-**另外：** 🎵 顶栏显示正在播放 · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher 的 Dock 第一个 App，Fire OS 6 也可以 · 🆕 每次更新后显示新功能 · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.5 MB，开源，没有追踪，没有广告
+**另外：** 🎵 顶栏显示正在播放 · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher 的 Dock 第一个 App，Fire OS 6 也可以 · 🆕 每次更新后显示新功能 · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.1 MB，开源，没有追踪，没有广告
 
 ## 安装
 

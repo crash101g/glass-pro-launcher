@@ -1,9 +1,9 @@
 // Typed settings schema: node builders, type inference, and the pure helpers
-// (walk/validate/defaults/nodeAt) that the store, persistence, and UI share.
+// (walk/validate/defaults/nodeAt) that the store shares.
 //
 // A node describes one setting (or a group of settings). Every node can carry
-// a `label`, `description`, `effect` tag, and `keepsFamilyPreview` flag; the
-// latter two are inherited from the nearest ancestor that declares them.
+// a `label`, `description` and `effect` tag; the effect tag is inherited from
+// the nearest ancestor that declares one.
 
 export type SettingPath = readonly (string | number)[];
 
@@ -13,8 +13,6 @@ export interface NodeMeta {
   // Tag consumed by settings/effects.ts. Inherited: a leaf without its own
   // tag uses the nearest ancestor group's tag.
   effect?: string;
-  // When true, editing this leaf must not clear the koi family preview.
-  keepsFamilyPreview?: boolean;
 }
 
 export interface NumNode extends NodeMeta {

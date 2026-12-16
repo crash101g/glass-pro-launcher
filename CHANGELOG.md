@@ -3,6 +3,15 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## Unreleased
+
+### Changed
+
+- **Tidier koi pond source.** The pond's source in this repository was still the whole website it came from: its
+  React interface, settings panels, sound, hosting files, and tap-to-call-the-fish play that a TV can't use. Only
+  the pond itself is left (one runtime package instead of 14), and the README now gives the APK's real size
+  (1.1 MB). Nothing changes on the TV.
+
 ## 4.5 · 2026-12-16
 
 ### Added

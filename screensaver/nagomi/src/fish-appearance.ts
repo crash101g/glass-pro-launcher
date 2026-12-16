@@ -42,12 +42,11 @@ const GIANT_PATCHES: readonly KoiPatchSetting[] = [
 ];
 
 export const createFishAppearance = (index: number): FishAppearance => {
-  let pattern = index % KOI_PALETTES.length;
-  // The Fire TV screensaver deals each fish a random variety with a slight colour shift.
+  // Each fish is dealt a random variety with a slight colour shift.
   // Seeded per index, so the renderer's two appearance sets for a fish always agree.
-  const random = TV.active ? tvRandom(100 + index) : null;
-  if (random) pattern = Math.floor(random.range(0, KOI_PALETTES.length));
-  const giant = TV.active && TV.giant && index === 0;
+  const random = tvRandom(100 + index);
+  let pattern = Math.floor(random.range(0, KOI_PALETTES.length));
+  const giant = TV.giant && index === 0;
   if (giant) pattern = KoiPattern.Ogon;
   const palette = giant ? (tvRandom(7).unit() < 0.5 ? PLATINUM : GOLD) : KOI_PALETTES[pattern];
   const appearance = {

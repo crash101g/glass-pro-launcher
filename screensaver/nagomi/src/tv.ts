@@ -5,7 +5,6 @@ import { XorShift32 } from "./math";
 const params = new URLSearchParams(window.location.search);
 
 export const TV = {
-  active: params.has("tv"),
   /** Seeds every random choice of this pond, so one session is self-consistent. */
   seed: (Number(params.get("seed")) || Math.floor(Math.random() * 0x7fffffff) + 1) >>> 0,
   /** The rare giant koi (fish 0). */

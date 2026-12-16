@@ -1,6 +1,6 @@
 // The single settings store: owns `live` (the mutable tree consumers read
-// every frame), the sparse user overrides, the weather layer, undo/redo, and
-// change notification. See docs/how-it-works.md for the layering model.
+// every frame), the sparse overrides, the weather layer and change
+// notification. See docs/how-it-works.md for the layering model.
 
 import {
   defaults as buildDefaults,
@@ -18,23 +18,9 @@ export interface Change {
   prev: unknown;
   next: unknown;
   effect?: string;
-  keepsFamilyPreview?: boolean;
 }
 
 export type ChangeListener = (batch: readonly Change[]) => void;
-
-interface UndoEntry {
-  overrides: Map<string, unknown>;
-  weather: WeatherPresetId;
-  rain: boolean;
-}
-
-interface SetOptions {
-  interaction?: string;
-}
-
-const UNDO_LIMIT = 50;
-const GROUP_WINDOW_MS = 550;
 
 function keyOf(path: SettingPath): string {
   return path.join(".");
@@ -93,15 +79,11 @@ function copyInto(target: unknown, source: unknown): void {
   }
 }
 
-/** Nearest ancestor (including the leaf itself) that declares `key`, walking up from the leaf. */
-function inheritedMeta<K extends "effect" | "keepsFamilyPreview">(
-  root: AnyNode,
-  path: SettingPath,
-  key: K,
-): AnyNode[K] | undefined {
+/** The effect tag of the nearest ancestor (including the leaf itself) that declares one. */
+function inheritedEffect(root: AnyNode, path: SettingPath): string | undefined {
   for (let i = path.length; i >= 0; i -= 1) {
     const node = nodeAt(root, path.slice(0, i));
-    if (node && node[key] !== undefined) return node[key];
+    if (node?.effect !== undefined) return node.effect;
   }
   return undefined;
 }
@@ -148,15 +130,8 @@ export class SettingsStore {
   private weatherId: WeatherPresetId = "sunny";
   private rain = false;
   private readonly listeners = new Set<ChangeListener>();
-  private readonly pathListeners = new Map<string, Set<() => void>>();
-  private readonly undoStack: UndoEntry[] = [];
-  private readonly redoStack: UndoEntry[] = [];
-  private openInteraction: { key: string; at: number } | null = null;
   private readonly weatherOwned: SettingPath[];
   private readonly sectionEffectTags = new Map<SectionId, Set<string>>();
-  // Bumped on every notification so React snapshots can be cached per version.
-  private version = 0;
-  private metaCache: { version: number; value: ReturnType<SettingsStore["meta"]> } | null = null;
 
   public constructor() {
     this.live = buildDefaults(definition) as SettingsValues;
@@ -177,21 +152,8 @@ export class SettingsStore {
     return readAt(this.live, path);
   }
 
-  public getVersion(): number {
-    return this.version;
-  }
-
-  // Cached per version: useSyncExternalStore requires a stable snapshot.
-  public meta(): { weather: WeatherPresetId; rain: boolean; canUndo: boolean; canRedo: boolean } {
-    if (this.metaCache?.version === this.version) return this.metaCache.value;
-    const value = {
-      weather: this.weatherId,
-      rain: this.rain,
-      canUndo: this.undoStack.length > 0,
-      canRedo: this.redoStack.length > 0,
-    };
-    this.metaCache = { version: this.version, value };
-    return value;
+  public meta(): { weather: WeatherPresetId; rain: boolean } {
+    return { weather: this.weatherId, rain: this.rain };
   }
 
   // ---- subscriptions -------------------------------------------------
@@ -201,26 +163,9 @@ export class SettingsStore {
     return () => this.listeners.delete(listener);
   }
 
-  public subscribePath(path: SettingPath, callback: () => void): () => void {
-    const key = keyOf(path);
-    let set = this.pathListeners.get(key);
-    if (!set) {
-      set = new Set();
-      this.pathListeners.set(key, set);
-    }
-    set.add(callback);
-    return () => set?.delete(callback);
-  }
-
   private notify(batch: Change[]): void {
     if (batch.length === 0) return;
-    this.version += 1;
-    const touchedPaths = new Set(batch.map((change) => keyOf(change.path)));
     for (const listener of this.listeners) listener(batch);
-    for (const key of touchedPaths) {
-      const set = this.pathListeners.get(key);
-      if (set) for (const callback of set) callback();
-    }
   }
 
   // ---- effective-value computation ------------------------------------
@@ -255,14 +200,13 @@ export class SettingsStore {
 
   // ---- writes ----------------------------------------------------------
 
-  public set(path: SettingPath, rawValue: unknown, options: SetOptions = {}): void {
+  public set(path: SettingPath, rawValue: unknown): void {
     const node = nodeAt(definition, path);
     if (!node) return;
     const value = validateNode(node, rawValue, definition, this.live);
     if (value === undefined) return;
 
     const prev = structuredClone(this.get(path));
-    this.beginOrContinueInteraction(options.interaction);
     const current = this.get(path);
     if (Array.isArray(current) && Array.isArray(value)) copyInto(current, value);
     else writeAt(this.live, path, structuredClone(value));
@@ -272,32 +216,18 @@ export class SettingsStore {
       this.overrides.set(keyOf(collectionRoot), structuredClone(this.get(collectionRoot)));
     } else {
       // Clone so in-place recomputes of `live` can't mutate the stored override
-      // (or undo snapshots that share it) for array values like rgb/range.
+      // for array values like rgb/range.
       this.overrides.set(keyOf(path), structuredClone(value));
     }
 
-    const changes: Change[] = [
-      {
-        path,
-        prev,
-        next: value,
-        effect: inheritedMeta(definition, path, "effect"),
-        keepsFamilyPreview: inheritedMeta(definition, path, "keepsFamilyPreview") === true,
-      },
-    ];
-
-    changes.push(...this.growCollectionsFor(path, value));
-
-    this.redoStack.length = 0;
-    this.notify(changes);
-    this.schedulePersist();
+    this.growCollectionsFor(path, value);
+    this.notify([{ path, prev, next: value, effect: inheritedEffect(definition, path) }]);
   }
 
-  // Returns effect-less changes so the UI refreshes grown collections; the
-  // count setting's own effect tag already refreshes the pond.
-  private growCollectionsFor(countPath: SettingPath, value: unknown): Change[] {
-    const changes: Change[] = [];
-    if (typeof value !== "number") return changes;
+  // Grows collections counted by this field (the count setting's own effect
+  // tag already refreshes the pond).
+  private growCollectionsFor(countPath: SettingPath, value: unknown): void {
+    if (typeof value !== "number") return;
     for (const id of Object.keys(definition.children) as SectionId[]) {
       const node = definition.children[id];
       if (node.kind !== "collection") continue;
@@ -312,32 +242,7 @@ export class SettingsStore {
       if (array.length !== previousLength || this.overrides.has(id)) {
         this.overrides.set(id, structuredClone(array));
       }
-      if (array.length !== previousLength) {
-        changes.push({ path: [id], prev: previousLength, next: array.length, keepsFamilyPreview: false });
-      }
     }
-    return changes;
-  }
-
-  private beginOrContinueInteraction(interaction: string | undefined): void {
-    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-    const key = interaction ?? Math.random().toString(36);
-    const open = this.openInteraction;
-    if (open && open.key === key && now - open.at <= GROUP_WINDOW_MS) {
-      this.openInteraction = { key, at: now };
-      return;
-    }
-    this.pushUndoSnapshot();
-    this.openInteraction = { key, at: now };
-  }
-
-  private pushUndoSnapshot(): void {
-    this.undoStack.push({
-      overrides: new Map(this.overrides),
-      weather: this.weatherId,
-      rain: this.rain,
-    });
-    if (this.undoStack.length > UNDO_LIMIT) this.undoStack.shift();
   }
 
   // ---- bulk operations (fire every relevant effect tag) -----------------
@@ -355,163 +260,23 @@ export class SettingsStore {
         tags.add(tag);
       }
     }
-    const keepsFamilyPreview = sections.every((id) => id === "koi-palettes" || id === "koi-patterns");
     const changes: Change[] = [...tags].map((effect) => {
       const id = sections.find((sectionId) => this.sectionEffectTags.get(sectionId)?.has(effect)) ?? sections[0];
-      return {
-        path: [id],
-        prev: before.get(id),
-        next: (this.live as Record<string, unknown>)[id],
-        effect,
-        keepsFamilyPreview,
-      };
+      return { path: [id], prev: before.get(id), next: (this.live as Record<string, unknown>)[id], effect };
     });
-    // Sections without effect tags (read every frame) still need to notify
-    // the UI so their controls show the recomputed values.
-    for (const id of sections) {
-      if ((this.sectionEffectTags.get(id)?.size ?? 0) > 0) continue;
-      changes.push({
-        path: [id],
-        prev: before.get(id),
-        next: (this.live as Record<string, unknown>)[id],
-        keepsFamilyPreview,
-      });
-    }
     this.notify(changes);
   }
 
-  public resetSections(ids: readonly SectionId[]): void {
-    this.pushUndoSnapshot();
-    this.openInteraction = null;
-    for (const key of [...this.overrides.keys()]) {
-      const root = key.split(".")[0];
-      if ((ids as readonly string[]).includes(root)) this.overrides.delete(key);
-    }
-    this.redoStack.length = 0;
-    this.fullRefresh(ids);
-    this.schedulePersist();
-  }
-
-  public resetAll(): void {
-    this.pushUndoSnapshot();
-    this.openInteraction = null;
-    this.overrides.clear();
-    this.weatherId = "sunny";
-    this.rain = false;
-    this.redoStack.length = 0;
-    this.fullRefresh(Object.keys(definition.children) as SectionId[]);
-    this.schedulePersist();
-  }
-
   public setWeather(id: WeatherPresetId): void {
-    this.pushUndoSnapshot();
-    this.openInteraction = null;
     for (const path of this.weatherOwned) this.overrides.delete(keyOf(path));
     this.weatherId = id;
     this.rain = getWeatherPreset(id).rainStrength > 0;
-    this.redoStack.length = 0;
     this.fullRefresh(["koi", "pond-bed", "water"]);
-    this.schedulePersist();
   }
 
   public setRain(on: boolean): void {
-    this.pushUndoSnapshot();
-    this.openInteraction = null;
     this.rain = on;
-    this.redoStack.length = 0;
     this.notify([{ path: ["__rain__"], prev: !on, next: on, effect: "rain" }]);
-    this.schedulePersist();
-  }
-
-  public undo(): void {
-    const entry = this.undoStack.pop();
-    if (!entry) return;
-    this.redoStack.push({
-      overrides: new Map(this.overrides),
-      weather: this.weatherId,
-      rain: this.rain,
-    });
-    this.openInteraction = null;
-    this.overrides.clear();
-    for (const [key, value] of entry.overrides) this.overrides.set(key, value);
-    this.weatherId = entry.weather;
-    this.rain = entry.rain;
-    this.fullRefresh(Object.keys(definition.children) as SectionId[]);
-    this.schedulePersist();
-  }
-
-  public redo(): void {
-    const entry = this.redoStack.pop();
-    if (!entry) return;
-    this.undoStack.push({
-      overrides: new Map(this.overrides),
-      weather: this.weatherId,
-      rain: this.rain,
-    });
-    this.openInteraction = null;
-    this.overrides.clear();
-    for (const [key, value] of entry.overrides) this.overrides.set(key, value);
-    this.weatherId = entry.weather;
-    this.rain = entry.rain;
-    this.fullRefresh(Object.keys(definition.children) as SectionId[]);
-    this.schedulePersist();
-  }
-
-  // ---- persistence hook (wired by persistence.ts) -----------------------
-
-  private persistHandler: (() => void) | null = null;
-  private persistTimer = 0;
-
-  public onPersistRequested(handler: () => void): void {
-    this.persistHandler = handler;
-  }
-
-  private schedulePersist(): void {
-    if (!this.persistHandler) return;
-    if (this.persistTimer) return;
-    const schedule = typeof window !== "undefined" ? window.setTimeout : setTimeout;
-    this.persistTimer = schedule(() => {
-      this.persistTimer = 0;
-      this.persistHandler?.();
-    }, 600) as unknown as number;
-  }
-
-  public flushPersist(): void {
-    if (this.persistTimer) {
-      const clear = typeof window !== "undefined" ? window.clearTimeout : clearTimeout;
-      clear(this.persistTimer);
-      this.persistTimer = 0;
-    }
-    this.persistHandler?.();
-  }
-
-  // ---- serialization (used by persistence.ts) ----------------------------
-
-  public exportOverrides(): Record<string, unknown> {
-    return Object.fromEntries(this.overrides);
-  }
-
-  public importOverrides(saved: Record<string, unknown>, weather: WeatherPresetId, rain: boolean): void {
-    this.overrides.clear();
-    for (const [key, value] of Object.entries(saved)) {
-      const path = key.split(".").map((segment) => (/^\d+$/.test(segment) ? Number(segment) : segment));
-      const node = nodeAt(definition, path);
-      if (!node) continue; // Unknown paths (e.g. a removed setting) are dropped.
-      if (node.kind === "collection") {
-        if (!Array.isArray(value)) continue;
-        const max = node.max ?? 64;
-        const validated = value.slice(0, max).map((item) => item); // items validated on read
-        this.overrides.set(key, validated);
-      } else if (node.kind === "group" || node.kind === "list") {
-        this.overrides.set(key, value);
-      } else {
-        const validated = validateNode(node, value, definition, this.live);
-        if (validated !== undefined) this.overrides.set(key, validated);
-      }
-    }
-    this.weatherId = weather;
-    this.rain = rain;
-    this.recomputeAll();
   }
 }
 

@@ -31,9 +31,6 @@ export interface TinyFishAgent {
   palette: number;
   schoolIndex: number;
   cruiseSpeed: number;
-  fleeDelay: number;
-  fleeTime: number;
-  fleeDuration: number;
 }
 
 interface TinySchoolRange {
@@ -48,7 +45,6 @@ export class TinyFishSchools {
 
   private readonly ranges: TinySchoolRange[] = [];
   private readonly random = new XorShift32(0x51a7f15c);
-  private callPoint = vec();
 
   public constructor() {
     this.reset();
@@ -91,9 +87,6 @@ export class TinyFishSchools {
           palette: setting.palette,
           schoolIndex,
           cruiseSpeed,
-          fleeDelay: -1,
-          fleeTime: 0,
-          fleeDuration: TINY_FISH.flee.duration[0],
         });
       }
       this.ranges.push({
@@ -122,20 +115,8 @@ export class TinyFishSchools {
         next.velocity = { ...old.velocity };
         next.tailPhase = old.tailPhase;
         next.phase = old.phase;
-        next.fleeDelay = old.fleeDelay;
-        next.fleeTime = old.fleeTime;
-        next.fleeDuration = old.fleeDuration;
       }
     }
-  }
-
-  public resize(scaleX: number, scaleY: number): void {
-    for (const fish of this.fish) {
-      fish.position.x *= scaleX;
-      fish.position.y *= scaleY;
-    }
-    this.callPoint.x *= scaleX;
-    this.callPoint.y *= scaleY;
   }
 
   public shiftSchool(schoolIndex: number, shiftX: number, shiftY: number): void {
@@ -143,27 +124,6 @@ export class TinyFishSchools {
       if (fish.schoolIndex !== schoolIndex) continue;
       fish.position.x += shiftX;
       fish.position.y += shiftY;
-    }
-  }
-
-  public fleeFrom(point: Vec2): void {
-    this.callPoint = { ...point };
-    const visibleSchools = Math.min(
-      TINY_FISH.visibleSchoolCount,
-      this.ranges.length,
-    );
-    for (const fish of this.fish) {
-      if (fish.schoolIndex >= visibleSchools) continue;
-      const distance = length(sub(fish.position, point));
-      if (distance > TINY_FISH.flee.reactionRadius) continue;
-      fish.fleeDelay =
-        distance / TINY_FISH.flee.propagationSpeed +
-        this.random.range(0, TINY_FISH.flee.randomDelay);
-      fish.fleeTime = 0;
-      fish.fleeDuration = this.random.range(
-        TINY_FISH.flee.duration[0],
-        TINY_FISH.flee.duration[1],
-      );
     }
   }
 
@@ -193,19 +153,6 @@ export class TinyFishSchools {
 
     for (let index = range.start; index < range.start + range.count; index += 1) {
       const fish = this.fish[index];
-      if (fish.fleeDelay >= 0) {
-        fish.fleeDelay -= dt;
-        if (fish.fleeDelay <= 0) {
-          fish.fleeDelay = -1;
-          fish.fleeTime = fish.fleeDuration;
-          const away = normalize(sub(fish.position, this.callPoint), schoolForward);
-          fish.velocity = add(
-            fish.velocity,
-            mul(away, TINY_FISH.flee.initialImpulse),
-          );
-        }
-      }
-
       let separation = vec();
       let alignment = vec();
       let cohesion = vec();
@@ -285,30 +232,9 @@ export class TinyFishSchools {
         edgeForce.y -=
           (fish.position.y - (CANVAS_HEIGHT - margin)) / margin;
       }
-      let targetSpeed =
+      const targetSpeed =
         fish.cruiseSpeed *
         (1 + Math.sin(time * 0.83 + fish.phase) * TINY_FISH.speedVariation);
-      if (fish.fleeTime > 0) {
-        fish.fleeTime = Math.max(0, fish.fleeTime - dt);
-        const away = normalize(sub(fish.position, this.callPoint), forward);
-        const schoolAway = normalize(sub(center, this.callPoint), away);
-        steering = add(
-          mul(away, TINY_FISH.flee.directionStrength),
-          mul(schoolAway, TINY_FISH.flee.schoolingStrength),
-        );
-        steering = add(
-          steering,
-          mul(alignment, TINY_FISH.flee.schoolingStrength),
-        );
-        steering = add(
-          steering,
-          mul(separation, TINY_FISH.separationStrength),
-        );
-        targetSpeed = this.random.range(
-          TINY_FISH.flee.speed[0],
-          TINY_FISH.flee.speed[1],
-        );
-      }
       steering = add(steering, mul(edgeForce, TINY_FISH.edgeStrength));
 
       const desired = normalize(steering, forward);

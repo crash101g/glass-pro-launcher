@@ -25,7 +25,7 @@ const HANDLERS: Record<string, EffectHandler> = {
   "koi:body": {
     run: (runtime, store, changes) => {
       const koi = store.live.koi;
-      // A bulk change (reset/undo/weather) reports one Change with
+      // A bulk change (a weather switch) reports one Change with
       // path == ["koi"] and `prev` holding the whole previous koi section;
       // a single-field edit reports path == ["koi", fieldName].
       const bulk = changes.find((c) => c.path.length === 1 && c.path[0] === "koi");

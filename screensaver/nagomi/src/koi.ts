@@ -29,10 +29,6 @@ export class Koi {
   public stateAge = 0;
   public stateDuration = 2;
   public pivotHeading = 0;
-  public reactivity = 0.7;
-  public callDelay = 0;
-  public respondedToCall = false;
-  public callResponseAge = 0;
   public tailEffort = 0.6;
   public depth = 0.08;
   public targetDepth = 0.08;
@@ -60,7 +56,7 @@ export class Koi {
     const widthRange = tiny ? FISH.tinyWidthRatio : FISH.regularWidthRatio;
     this.bodyLength = random.range(lengthRange[0], lengthRange[1]);
     this.bodyWidth = this.bodyLength * random.range(widthRange[0], widthRange[1]);
-    if (TV.active && TV.giant && index === 0) {
+    if (TV.giant && index === 0) {
       // The screensaver's rare giant: about 2.6x a koi, slow and unhurried, wide turns
       this.bodyLength = random.range(86, 98);
       this.bodyWidth = this.bodyLength * random.range(0.2, 0.22);
@@ -72,10 +68,6 @@ export class Koi {
     this.phaseOffset = random.range(0, TAU);
     this.swimPhase = this.phaseOffset;
     this.wanderSeed = random.range(0, 100);
-    this.reactivity = TV.active && TV.giant && index === 0 ? 0.3 : random.range(0.35, 1);
-    this.callDelay = 0;
-    this.respondedToCall = false;
-    this.callResponseAge = 0;
     this.behaviorRng = (0x9e3779b9 ^ Math.imul(index + 1, 0x85ebca6b)) >>> 0;
     this.depth = random.range(FISH.depth.initialRange[0], FISH.depth.initialRange[1]);
     this.targetDepth = this.depth;

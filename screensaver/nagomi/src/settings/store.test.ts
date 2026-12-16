@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { SettingsStore } from "./store";
 
 describe("SettingsStore", () => {
@@ -33,42 +33,6 @@ describe("SettingsStore", () => {
     expect(schools).toHaveLength(6);
   });
 
-  it("undoes collection growth", () => {
-    store.set(["tiny-fish", "visibleSchoolCount"], 6);
-    expect(store.live["tiny-fish-schools"]).toHaveLength(6);
-    store.undo();
-    expect(store.live["tiny-fish-schools"]).toHaveLength(4);
-    expect(store.live["tiny-fish"].visibleSchoolCount).toBe(3);
-  });
-
-  it("groups rapid edits with the same interaction key into one undo entry", () => {
-    vi.useFakeTimers();
-    const now = vi.spyOn(performance, "now");
-    now.mockReturnValue(0);
-    store.set(["koi", "eyeColor"], 0x111111, { interaction: "eye" });
-    now.mockReturnValue(100);
-    store.set(["koi", "eyeColor"], 0x222222, { interaction: "eye" });
-    now.mockReturnValue(900); // past the 550ms grouping window
-    store.set(["koi", "eyeColor"], 0x333333, { interaction: "eye" });
-
-    expect(store.live.koi.eyeColor).toBe(0x333333);
-    store.undo();
-    expect(store.live.koi.eyeColor).toBe(0x222222);
-    store.undo();
-    expect(store.live.koi.eyeColor).toBe(0x171815); // back to default
-    now.mockRestore();
-    vi.useRealTimers();
-  });
-
-  it("supports multi-level undo/redo", () => {
-    store.set(["koi", "initialCount"], 20);
-    store.set(["koi", "initialCount"], 30, { interaction: "a" });
-    store.undo();
-    expect(store.live.koi.initialCount).toBe(20);
-    store.redo();
-    expect(store.live.koi.initialCount).toBe(30);
-  });
-
   it("setWeather drops only preset-owned overrides; later edits stick", () => {
     store.set(["koi", "shadow", "color"], 0xabcdef);
     store.set(["koi", "initialCount"], 33); // not preset-owned
@@ -82,14 +46,6 @@ describe("SettingsStore", () => {
     expect(store.live.koi.shadow.color).not.toBe(0x123456); // sunny owns it too, so it's replaced by sunny's value
   });
 
-  it("resetSections falls back to the weather value, not the bare default", () => {
-    store.setWeather("moonlight");
-    const weatherColor = store.live.koi.shadow.color;
-    store.set(["koi", "shadow", "color"], 0xabcdef);
-    expect(store.live.koi.shadow.color).toBe(0xabcdef);
-    store.resetSections(["koi"]);
-    expect(store.live.koi.shadow.color).toBe(weatherColor);
-  });
 
   it("fires the koi:count effect tag with an effect-carrying change", () => {
     const batches: unknown[][] = [];
@@ -128,40 +84,11 @@ describe("SettingsStore", () => {
     expect(change?.prev).toBe(174);
     expect(change?.next).toBe(200);
   });
-  it("returns a stable meta() snapshot until something changes", () => {
-    const first = store.meta();
-    expect(store.meta()).toBe(first);
-    store.setRain(true);
-    expect(store.meta()).not.toBe(first);
-    expect(store.meta().rain).toBe(true);
-  });
 
-  it("notifies a change for the grown collection itself", () => {
-    const listener = vi.fn();
-    store.subscribe(listener);
-    store.set(["butterflies", "visibleCount"], 8);
-    const batch = listener.mock.calls[0][0] as { path: (string | number)[] }[];
-    expect(batch.some((change) => change.path.join(".") === "butterfly-spawns")).toBe(true);
-  });
-
-  it("notifies when resetting a section that has no effect tags", () => {
-    store.set(["ripples", "types", "touch", "lifetime"], 3);
-    const versionBefore = store.getVersion();
-    store.resetSections(["ripples"]);
-    expect(store.getVersion()).toBeGreaterThan(versionBefore);
-  });
-  it("undo restores an array edit made before a weather switch", () => {
-    const deep = () => [...store.live["pond-bed"].deepColor];
-    const initial = deep();
-    store.set(["pond-bed", "deepColor"], [1, 0, 0]);
+  it("meta() reports the weather and rain", () => {
     store.setWeather("moonlight");
-    store.set(["pond-bed", "deepColor"], [0, 1, 0]);
-    store.undo();
-    store.undo();
-    expect(deep()).toEqual([1, 0, 0]);
-    expect(store.meta().weather).toBe("sunny");
-    store.undo();
-    expect(deep()).toEqual(initial);
+    store.setRain(true);
+    expect(store.meta()).toEqual({ weather: "moonlight", rain: true });
   });
 
   it("keeps live array identity when setting an array value", () => {

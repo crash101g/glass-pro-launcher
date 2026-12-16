@@ -101,7 +101,6 @@ public class ScreensaverActivity extends Activity {
         setContentView(web);
         web.loadUrl(new Uri.Builder().scheme("https").authority(WebViewAssetLoader.DEFAULT_DOMAIN)
                 .path("/assets/nagomi/index.html")
-                .appendQueryParameter("tv", "1")
                 .appendQueryParameter("seed", String.valueOf(seed))
                 .appendQueryParameter("weather", look.preset)
                 .appendQueryParameter("rain", look.rain ? "1" : "0")

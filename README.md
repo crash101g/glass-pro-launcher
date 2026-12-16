@@ -111,7 +111,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
 
 **Also:** 🎵 Now Playing in the top bar · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
 Glass Pro Launcher on the dock's first app, on Fire OS 6 too · 🆕 shows what's new after each update · ⬆️ updates itself from GitHub ·
-🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 1.5 MB, open source, no trackers, no ads
+🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 1.1 MB, open source, no trackers, no ads
 
 ## Get it
 
