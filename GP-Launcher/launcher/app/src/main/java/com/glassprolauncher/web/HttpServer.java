@@ -72,7 +72,9 @@ public final class HttpServer {
             try {
                 ServerSocket s = new ServerSocket();
                 s.setReuseAddress(true);
-                s.bind(new InetSocketAddress(port), 16);
+                // A queue deep enough for a page's burst of thumbnails: Linux makes extra connections wait, but
+                // Windows (where the tests run) refuses them once the queue is full
+                s.bind(new InetSocketAddress(port), 50);
                 socket = s;
                 break;
             } catch (IOException e) {

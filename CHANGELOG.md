@@ -3,6 +3,24 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.4 · 2026-12-15
+
+### Fixed
+
+- **The update dot shows on the compact clock's time pill.** The pill cut it off, so an update waiting showed no dot
+  while the buttons were folded away.
+- **Top-bar menus no longer cover the dock or the other buttons.** A long menu, like Settings with updates waiting,
+  used to move up over the top bar and down over the dock's tiles, which with clear glass showed through its words.
+  It now hangs under its button and stops above the dock; what doesn't fit scrolls as you move through it.
+- **The QR panel stops above the dock.** The code now sits left of the words, so the panel is wide and low, and the
+  code is as big as fits between the QR button and the dock (140 to 200 dp), still sharp for the phone's camera. With
+  long words or a large font size the words get a wider column first (never reaching over the clock), then the code
+  gets smaller (to 120 dp), then the panel's words (to the standard font size).
+- **The home screen looks the same on every TV.** It is laid out for a 960 × 540 dp screen, which is what TVs report,
+  but a TV with another screen density, or with its Display size changed, had the dock pushed off the bottom or
+  everything small and high. Glass Pro Launcher now works out its own density from the screen's pixels: standard TVs
+  are unchanged, others show the same home screen scaled to fit.
+
 ## 4.3 · 2026-12-15
 
 ### Added

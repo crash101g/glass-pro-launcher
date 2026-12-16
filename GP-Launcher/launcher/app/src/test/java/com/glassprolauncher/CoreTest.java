@@ -598,6 +598,16 @@ public class CoreTest {
         assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(tv, tv + ".SettingsActivity", own, tv, tvHome, visiting));
     }
 
+    @Test public void homeIsLaidOutFor960By540OnEveryScreen() {
+        // Standard TVs keep the density they have: nothing changes there
+        assertEquals(320, HomeActivity.layoutDpi(1920, 1080));
+        assertEquals(640, HomeActivity.layoutDpi(3840, 2160));
+        assertEquals(213, HomeActivity.layoutDpi(1280, 720));
+        // Wider than 16:9: the height decides, so the dock stays on screen
+        assertEquals(320, HomeActivity.layoutDpi(2560, 1080));
+        assertEquals(0, HomeActivity.layoutDpi(0, 1080));
+    }
+
     @Test public void pondStartsBeforeTheTvsOwnScreensaver() {
         long min = 60_000L;
         assertEquals(0, HomeButtonService.pondDelay(0, 5 * min)); // off stays off

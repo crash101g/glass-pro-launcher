@@ -212,10 +212,38 @@ public class HomeActivity extends Activity {
     /** Glass's own language (Settings › Language), English unless another was picked. */
     @Override
     protected void attachBaseContext(Context base) {
-        Context wrapped = Lang.wrap(base);
+        Context wrapped = fixedLayout(Lang.wrap(base));
         // The clock's date and the A–Z order of the grid use the default locale: make it Glass's language too
         Locale.setDefault(wrapped.getResources().getConfiguration().getLocales().get(0));
         super.attachBaseContext(wrapped);
+    }
+
+    /** The screen the home view is laid out for, in dp; every screen shows it scaled to fit. */
+    static final int LAYOUT_W_DP = 960, LAYOUT_H_DP = 540;
+
+    /**
+     * The home view is laid out in dp from the top for a 960 × 540 dp screen, which is what TVs report
+     * (1080p and 4K at 320 dpi, 720p at 213). A TV with another density, or its Display size changed, had
+     * the dock pushed off the bottom (a higher density) or everything small and high (a lower one). So the
+     * density comes from the screen's own pixels: on a standard TV it is the one the TV already uses and
+     * nothing changes; elsewhere the same layout shows, scaled. The system's font size still applies.
+     */
+    static Context fixedLayout(Context base) {
+        android.util.DisplayMetrics m = base.getResources().getDisplayMetrics();
+        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        int dpi = layoutDpi(m.widthPixels, m.heightPixels);
+        if (dpi <= 0 || dpi == c.densityDpi) return base;
+        c.densityDpi = dpi;
+        c.screenWidthDp = Math.round(m.widthPixels * 160f / dpi);
+        c.screenHeightDp = Math.round(m.heightPixels * 160f / dpi);
+        c.smallestScreenWidthDp = Math.min(c.screenWidthDp, c.screenHeightDp);
+        return base.createConfigurationContext(c);
+    }
+
+    /** The density that fits LAYOUT_W_DP × LAYOUT_H_DP on a screen of this many pixels. */
+    static int layoutDpi(int widthPx, int heightPx) {
+        if (widthPx <= 0 || heightPx <= 0) return 0;
+        return Math.round(160f * Math.min((float) widthPx / LAYOUT_W_DP, (float) heightPx / LAYOUT_H_DP));
     }
 
     @Override
@@ -1181,6 +1209,8 @@ public class HomeActivity extends Activity {
             endNotice.run();
         }
         inputsMenu.removeAllViews();
+        inputsMenu.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT; // as tall as it needs (fitMenu may cap it)
+        menuOffset = 0;
         // Menus keep the layout's 220dp minimum; a status peek is only as wide as its text
         inputsMenu.setMinimumWidth(peek ? 0 : (int) dp(220));
         inputsMenu.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -1191,6 +1221,27 @@ public class HomeActivity extends Activity {
         scrollHint = null;
         boolean panel = false;
         for (MenuItem item : items) panel |= item.picture != null;
+        // The QR panel: the code on the left and the words beside it, so the panel is wide and low, and the code
+        // as big as fits between its button and the dock (QR_MIN_DP at the least), whatever the screen
+        menuRows.clear();
+        menuColumn = null;
+        inputsMenu.setOrientation(LinearLayout.VERTICAL);
+        int qrSide = 0;
+        float qrRoom = 0;
+        if (panel && !center) {
+            inputsMenu.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout column = new LinearLayout(this);
+            column.setOrientation(LinearLayout.VERTICAL);
+            menuColumn = column;
+            int[] at = new int[2], in = new int[2];
+            anchor.getLocationInWindow(at);
+            root.getLocationInWindow(in);
+            float scale = anchor.getParent() == pillRow ? pillScale : 1f;
+            float top = at[1] - in[1] + anchor.getHeight() * anchor.getScaleY() * scale + dp(12);
+            qrRoom = dockTop() - dp(16) - top; // the whole panel, padding and all, fits in this
+            float room = qrRoom - inputsMenu.getPaddingTop() - inputsMenu.getPaddingBottom() - dp(12);
+            qrSide = (int) Math.max(dp(QR_MIN_DP), Math.min(dp(QR_DP), room));
+        }
         panel |= center;
         for (int i = 0; i < items.size(); i++) {
             MenuItem item = items.get(i);
@@ -1199,7 +1250,7 @@ public class HomeActivity extends Activity {
                 line.setBackgroundColor(0x66FFFFFF);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) dp(1));
                 lp.setMargins((int) dp(12), (int) dp(6), (int) dp(12), (int) dp(6));
-                inputsMenu.addView(line, lp);
+                menuAdd(line, lp);
                 continue;
             }
             if (item.picture != null) { // the QR code: square, sharp (no filtering), padded by its own white quiet zone
@@ -1210,11 +1261,13 @@ public class HomeActivity extends Activity {
                 pic.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 pic.setContentDescription(item.label);
                 int px = item.picture.getWidth(); // whole screen pixels per module: every square the same size
-                int side = Math.max(px, (int) dp(QR_DP) / px * px);
+                int side = Math.max(px, (qrSide > 0 ? qrSide : (int) dp(QR_DP)) / px * px);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(side, side);
                 lp.gravity = Gravity.CENTER_HORIZONTAL;
                 lp.setMargins((int) dp(12), (int) dp(6), (int) dp(12), (int) dp(6));
+                if (menuColumn != null) lp.gravity = Gravity.CENTER_VERTICAL; // QR panel: the code left of the words
                 inputsMenu.addView(pic, lp);
+                menuRows.add(pic);
                 continue;
             }
             TextView row = (TextView) inflater.inflate(R.layout.item_input, inputsMenu, false);
@@ -1317,18 +1370,24 @@ public class HomeActivity extends Activity {
                         scrollIdx = i;
                         scrollView = scroll;
                         scrollHint = more;
-                        inputsMenu.addView(box);
+                        menuAdd(box, null);
                         continue;
                     }
                 }
             }
             if (item.action != null && menuIdx < 0) menuIdx = i; // status lines and captions aren't selectable
-            inputsMenu.addView(row);
+            menuAdd(row, null);
+        }
+        if (menuColumn != null) { // the words, right of the code
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) dp(QR_TEXT_DP), ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.gravity = Gravity.CENTER_VERTICAL;
+            inputsMenu.addView(menuColumn, lp);
         }
         updateMenuSelection();
 
-        inputsMenu.measure(panel ? View.MeasureSpec.makeMeasureSpec((int) dp(center ? CENTER_PANEL_DP : QR_PANEL_DP), View.MeasureSpec.EXACTLY)
+        inputsMenu.measure(panel && menuColumn == null ?View.MeasureSpec.makeMeasureSpec((int) dp(center ? CENTER_PANEL_DP : QR_PANEL_DP), View.MeasureSpec.EXACTLY)
                 : View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        if (menuColumn != null) fitQrPanel(anchor, qrRoom);
         // Lock the width to the content: a divider (a plain View) would otherwise stretch the menu
         // across the whole screen in the real layout pass
         inputsMenu.getLayoutParams().width = inputsMenu.getMeasuredWidth();
@@ -1354,6 +1413,12 @@ public class HomeActivity extends Activity {
         } else if (panel) {
             // The QR panel stays under its pill, nudged up as far as it needs to fit on screen
             y = Math.max(dp(16), Math.min(y, root.getHeight() - menuH - dp(16)));
+        } else if (anchor.getParent() == pillRow) {
+            // A top-bar button's menu hangs under it and never reaches down over the dock (it used to move up
+            // over the other buttons, and down over the tiles, which with clear glass mixed with its words):
+            // what doesn't fit scrolls as the selection moves
+            int room = (int) (dockTop() - dp(16) - y);
+            if (menuH > room) fitMenu(Math.max(room, (int) dp(140)));
         } else if (y + menuH > root.getHeight() - dp(16)) {
             y = anchorY - menuH - dp(12);
             if (y < dp(16)) {
@@ -1534,10 +1599,139 @@ public class HomeActivity extends Activity {
     }
 
     private void updateMenuSelection() {
-        for (int i = 0; i < inputsMenu.getChildCount(); i++) {
-            View child = inputsMenu.getChildAt(i);
+        for (int i = 0; i < menuRows.size(); i++) {
+            View child = menuRows.get(i);
             if (!(child instanceof TextView) && i != scrollIdx) continue; // dividers keep their own colour
             child.setBackgroundResource(i == menuIdx ? R.drawable.menu_row_selected : 0);
+        }
+        keepSelectionInView();
+    }
+
+    /** The open menu's views, one per item (in the QR panel the code sits apart from the words' column). */
+    private final List<View> menuRows = new ArrayList<>();
+    /** The QR panel's column of words, right of the code; null in other menus. */
+    private LinearLayout menuColumn;
+
+    /**
+     * The QR panel is still taller than the room above the dock (a language with long words, a large font
+     * size). First the words get a wider column, so they wrap to fewer lines, but the panel never reaches
+     * over the big clock and date; then the code gets smaller, down to QR_FLOOR_DP, still a whole number of
+     * pixels per square so it stays sharp; last the panel's words get smaller, down to the standard font
+     * size, where every language fits.
+     */
+    private void fitQrPanel(View anchor, float room) {
+        LinearLayout column = menuColumn;
+        int[] at = new int[2], in = new int[2];
+        anchor.getLocationInWindow(at);
+        root.getLocationInWindow(in);
+        float scale = anchor.getParent() == pillRow ? pillScale : 1f;
+        float right = at[0] - in[0] + anchor.getWidth() * anchor.getScaleX() * scale; // the panel ends here
+        float left = dp(24); // and may start here: right of the clock and date, when they show
+        if (header.getVisibility() == View.VISIBLE && header.getAlpha() > 0) {
+            for (View v : new View[] {clock, date}) {
+                android.graphics.Rect r = new android.graphics.Rect();
+                if (v.getVisibility() == View.VISIBLE && v.getGlobalVisibleRect(r)) left = Math.max(left, r.right - in[0] + dp(24));
+            }
+        }
+        float maxWidth = Math.max(0, right - left);
+        for (int w = QR_TEXT_DP + 40; inputsMenu.getMeasuredHeight() > room && w <= QR_TEXT_MAX_DP; w += 40) {
+            int was = column.getLayoutParams().width;
+            column.getLayoutParams().width = (int) dp(w);
+            remeasureMenu();
+            if (inputsMenu.getMeasuredWidth() > maxWidth) { // over the clock: back to the last width that wasn't
+                column.getLayoutParams().width = was;
+                remeasureMenu();
+                break;
+            }
+        }
+        View code = inputsMenu.getChildAt(0);
+        if (code instanceof ImageView && inputsMenu.getMeasuredHeight() > room) {
+            android.graphics.drawable.Drawable d = ((ImageView) code).getDrawable();
+            int px = d instanceof android.graphics.drawable.BitmapDrawable // squares in the code: one bitmap pixel each
+                    ? Math.max(1, ((android.graphics.drawable.BitmapDrawable) d).getBitmap().getWidth()) : 1;
+            ViewGroup.LayoutParams lp = code.getLayoutParams();
+            int over = (int) Math.ceil(inputsMenu.getMeasuredHeight() - room);
+            int side = Math.max((int) dp(QR_FLOOR_DP), lp.height - over) / px * px;
+            lp.width = lp.height = Math.max(px, side);
+            remeasureMenu();
+        }
+        // The words, smaller step by step, no smaller than at the standard font size
+        float floor = 1f / Math.max(1f, getResources().getConfiguration().fontScale);
+        List<TextView> words = new ArrayList<>();
+        for (int i = 0; i < column.getChildCount(); i++) {
+            if (column.getChildAt(i) instanceof TextView) words.add((TextView) column.getChildAt(i));
+        }
+        float[] sizes = new float[words.size()];
+        for (int i = 0; i < sizes.length; i++) sizes[i] = words.get(i).getTextSize();
+        for (float k = 0.95f; inputsMenu.getMeasuredHeight() > room && k >= floor - 0.001f; k -= 0.05f) {
+            for (int i = 0; i < sizes.length; i++) words.get(i).setTextSize(TypedValue.COMPLEX_UNIT_PX, sizes[i] * k);
+            remeasureMenu();
+        }
+    }
+
+    private void remeasureMenu() {
+        inputsMenu.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+    }
+
+    private void menuAdd(View v, ViewGroup.LayoutParams lp) {
+        ViewGroup into = menuColumn != null ? menuColumn : inputsMenu;
+        if (lp != null) into.addView(v, lp);
+        else into.addView(v);
+        menuRows.add(v);
+    }
+
+    /** How far a capped menu (fitMenu) is scrolled, in pixels. */
+    private int menuOffset;
+
+    /** Where the dock starts (its app name, else the glass band), in root coordinates. */
+    private float dockTop() {
+        int[] at = new int[2], r = new int[2];
+        root.getLocationInWindow(r);
+        View top = dockTitle.getVisibility() == View.VISIBLE && dockTitle.getAlpha() > 0 ? dockTitle : band;
+        top.getLocationInWindow(at);
+        return at[1] - r[1];
+    }
+
+    /**
+     * Caps the open menu at the given height. Every row keeps the height it measured (so the capped
+     * menu doesn't squeeze them), and the rows slide inside the menu's padding, which clips them.
+     */
+    private void fitMenu(int height) {
+        for (int i = 0; i < inputsMenu.getChildCount(); i++) {
+            View c = inputsMenu.getChildAt(i);
+            c.getLayoutParams().height = c.getMeasuredHeight();
+        }
+        inputsMenu.getLayoutParams().height = height;
+        inputsMenu.requestLayout();
+        keepSelectionInView();
+    }
+
+    /** In a capped menu, scrolls so the selected row shows whole (the first one: from the top, with what's above it). */
+    private void keepSelectionInView() {
+        int window = inputsMenu.getLayoutParams().height;
+        if (window <= 0 || menuIdx < 0 || menuIdx >= inputsMenu.getChildCount()) return;
+        window -= inputsMenu.getPaddingTop() + inputsMenu.getPaddingBottom();
+        int top = 0, bottom = 0, total = 0, first = -1;
+        for (int i = 0; i < inputsMenu.getChildCount(); i++) {
+            View c = inputsMenu.getChildAt(i);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) c.getLayoutParams();
+            if (i == menuIdx) {
+                top = total;
+                bottom = total + lp.topMargin + c.getLayoutParams().height + lp.bottomMargin;
+            }
+            if (first < 0 && i < menuEntries.size() && selectable(i)) first = i;
+            total += lp.topMargin + Math.max(0, c.getLayoutParams().height) + lp.bottomMargin;
+        }
+        int offset = menuOffset;
+        if (menuIdx == first) offset = 0;
+        else if (top < offset) offset = top;
+        else if (bottom > offset + window) offset = bottom - window;
+        offset = Math.max(0, Math.min(offset, total - window));
+        if (offset == menuOffset) return;
+        menuOffset = offset;
+        for (int i = 0; i < inputsMenu.getChildCount(); i++) {
+            View c = inputsMenu.getChildAt(i);
+            c.animate().translationY(-offset).setDuration(140).setInterpolator(ease).start();
         }
     }
 
@@ -2788,7 +2982,7 @@ public class HomeActivity extends Activity {
 
     // ---------------------------------------------------------------- Advanced Settings (QR pill, phone page)
 
-    private static final int QR_DP = 200, QR_PANEL_DP = 300;
+    private static final int QR_DP = 200, QR_PANEL_DP = 300, QR_MIN_DP = 140, QR_FLOOR_DP = 120, QR_TEXT_DP = 260, QR_TEXT_MAX_DP = 560;
     /** The centred panel (What's new, release notes): its width, and the room its title, buttons and margins take. */
     private static final int CENTER_PANEL_DP = 640, CENTER_CHROME_DP = 230;
     private static final int NOTE_DP = 340; // a note under a settings menu wraps at this width
@@ -2884,11 +3078,17 @@ public class HomeActivity extends Activity {
         super.onConfigurationChanged(c);
         android.content.res.Configuration was = layoutConfig;
         layoutConfig = new android.content.res.Configuration(c);
-        if (was != null && (c.densityDpi != was.densityDpi || c.screenWidthDp != was.screenWidthDp
-                || c.screenHeightDp != was.screenHeightDp)) {
+        // The layout follows the screen's pixels, not the system's density (fixedLayout): a new density alone
+        // (Display size) changes nothing here; a new screen size lays it out again
+        if (was != null && (screenPx(c, true) != screenPx(was, true) || screenPx(c, false) != screenPx(was, false))) {
             SafeMode.ready(getFilesDir()); // a restart we asked for is not a crash
             recreate();
         }
+    }
+
+    /** The screen's width or height in pixels, to the nearest 8 (dp sizes are rounded). */
+    private static int screenPx(android.content.res.Configuration c, boolean width) {
+        return Math.round((width ? c.screenWidthDp : c.screenHeightDp) * c.densityDpi / 160f / 8f);
     }
 
     private final BroadcastReceiver webReceiver = new BroadcastReceiver() {
