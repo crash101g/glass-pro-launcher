@@ -20,7 +20,7 @@ No ads, no clutter, no computer needed.
 
 <br>
 
-https://github.com/user-attachments/assets/d80f9010-a4d4-4c98-b9ee-e03829056404
+https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 
 </div>
 
