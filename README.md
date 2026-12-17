@@ -40,25 +40,16 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 Real glass</h3>
-      <b>Frosted</b> panels blur the video behind them live, done by the GPU on Android 12 and later (before that, a video background gets Clear glass).
-      <b>Clear</b> glass lets the background show through. The glass has a bright bevel that catches the light on the side nearest the focus frame;
-      over a picture, clear glass's edges bend it like a lens, with faint colour fringes (Quality effects). Also,
-      frosted glass is lighter, less blurred and keeps the colours vivid, bends what's behind it at its edges like thick glass (Quality effects)
-      and darkens a little over a bright background (lightens over a very dark one), so the words stay
-      readable; clear glass stays fully see-through. The panels cast a soft shadow and have a little depth, and the focus frame matches, with the same bevel. These need the Effects setting (Advanced Settings) at Balanced or Quality. Make the dock and clock smaller, and pick 4, 5 or 6 apps in
-      the dock. Or go <b>Compact</b>: no big clock, just the time in a small glass pill that bursts into the top-bar
-      buttons when you go up to it, and gathers them back in when you leave them. The buttons' menus pop out with the
-      same bounce and reach down to the dock's glass (the app name above it fades out while they're open), scrolling
-      when they're long (part of the next row shows, so you know there's more). The glass focus frame bounces too, as
-      it crosses between the top bar, the dock and the apps, as a menu's selection moves, and as you pick up and set
-      down an app to move it.
+      <b>Frosted</b> glass blurs your video live; <b>Clear</b> glass lets it shine through. Keep the big clock, or go
+      <b>Compact</b>: the time sits in a small glass pill that bursts into buttons when you reach it. Menus and the focus
+      frame bounce as you move.
     </td>
     <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="Frosted glass and the compact clock's Settings menu over a video background"></td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
       <h3>💎 New in 4.6: glass that catches the light</h3>
-      Basic, Frosted and Clear glass (top to bottom) with Quality effects: a bright bevel along the rim, a soft shadow below, frosted glass that keeps the colours behind it and bends them at its edges, and clear glass whose edges bend the picture like a lens. The menus and the Wi-Fi / Bluetooth status are the same glass.
+      Basic, Frosted and Clear glass, top to bottom. A bright rim catches the light, a soft shadow adds depth, and the edges bend what's behind them like real glass. Set Effects to Quality to see it all.
       <br><br>
       <img src="docs/glass-4.6.jpg" alt="The dock in basic, frosted and clear glass over a colourful picture" width="640">
       <br><br>

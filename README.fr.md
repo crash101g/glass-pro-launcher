@@ -31,14 +31,16 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 Du vrai verre</h3>
-      Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU, sous Android 12 et plus ; avant, un fond vidéo passe au verre clair). Le <b>verre clair</b> laisse voir le fond. Le bord du verre a un biseau lumineux qui accroche la lumière du côté du cadre de sélection ; sur une image, les bords du verre clair la courbent comme une lentille, avec de légères franges colorées (effets « Qualité ») ; le verre dépoli est plus clair, moins flou, garde des couleurs vives, courbe le fond sur ses bords comme un verre épais (effets « Qualité »), fonce un peu sur un fond clair (s'éclaircit sur un fond très sombre) pour que le texte reste lisible, et le verre clair reste parfaitement transparent. Le verre projette une ombre douce et a de l'épaisseur, et le cadre de sélection prend le même biseau. Ces effets demandent les effets visuels « Équilibré » ou « Qualité » (réglages avancés). Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock. Ou passez en <b>Compact</b> : plus de grande horloge, juste l'heure dans une petite pastille de verre qui s'ouvre en boutons quand vous montez dessus, et les rassemble quand vous les quittez. Les menus des boutons surgissent avec le même rebond, descendent jusqu'au verre du dock (le nom de l'appli au-dessus s'efface tant qu'ils sont ouverts) et défilent quand ils sont longs (un bout de la ligne suivante dépasse, pour montrer qu'il y a une suite). Le cadre de sélection en verre rebondit aussi : entre la barre du haut, le dock et les applis, quand la sélection d'un menu bouge, et quand vous prenez puis posez une appli pour la déplacer.
+      Le verre <b>dépoli</b> floute votre vidéo en direct ; le verre <b>clair</b> la laisse transparaître. Gardez la grande
+      horloge, ou passez en <b>Compact</b> : l'heure tient dans une petite pastille de verre qui s'ouvre en boutons quand
+      vous y montez. Les menus et le cadre de sélection rebondissent quand vous bougez.
     </td>
     <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="Verre dépoli et menu Réglages de l'horloge compacte sur une vidéo"></td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
       <h3>💎 Nouveau dans 4.6 : un verre qui accroche la lumière</h3>
-      De haut en bas, le verre simple, dépoli et clair en effets « Qualité » : un biseau lumineux sur le bord, une ombre douce dessous ; le verre dépoli garde les couleurs du fond et les courbe sur ses bords, et les bords du verre clair courbent l'image comme une lentille. Les menus et l'état Wi-Fi / Bluetooth sont du même verre.
+      Verre basique, dépoli et clair, de haut en bas. Le bord accroche la lumière, une ombre douce donne du relief, et les bords courbent ce qui est derrière comme du vrai verre. Mettez les effets sur Qualité pour tout voir.
       <br><br>
       <img src="docs/glass-4.6.jpg" alt="Le dock en verre simple, dépoli et clair sur une image colorée" width="640">
       <br><br>
