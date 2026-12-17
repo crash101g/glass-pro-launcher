@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🎬 내 동영상을 배경으로</h3>
       휴대폰에서 사진이나 짧은 동영상(최대 4K)을 보내면 홈 화면 배경이 됩니다. 동영상은 먼저 TV에서 시험 재생해 부드럽게 재생되는 것만 사용합니다. 리모컨을 잠시 놓아두면 Dock이 사라지고 시계와 동영상만 남습니다. 아무 버튼이나 누르면 돌아옵니다.
       <br><br>
-      <img src="docs/live-background-4.0.gif" alt="동영상 배경: Dock과 버튼이 사라져 시계만 남음" width="640">
+      <img src="docs/live-background-4.6.gif" alt="동영상 배경: Dock과 버튼이 사라져 시계만 남음" width="640">
     </td>
   </tr>
   <tr>
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🪟 진짜 유리</h3>
       <b>젖빛 유리</b>는 뒤의 동영상을 실시간으로 흐리게 합니다(Android 12 이상, GPU가 처리. 그 이전에는 동영상 배경이면 투명 유리로 바뀝니다). <b>투명 유리</b>는 배경이 비쳐 보입니다. 유리 테두리에는 밝은 베벨이 있어 포커스 테두리에 가까운 쪽에서 빛납니다. 사진 배경에서는 투명 유리의 가장자리가 렌즈처럼 배경을 휘게 하고 옅은 색 번짐도 생깁니다("품질"). 젖빛 유리는 더 밝고 덜 흐리며 색을 선명하게 유지하고, 가장자리에서는 두꺼운 유리처럼 배경을 굴절시키며("품질"), 배경이 밝으면 조금 어두워져(아주 어두우면 조금 밝아져) 글자가 늘 잘 보이고, 투명 유리는 그대로 투명합니다. 유리에는 부드러운 그림자와 두께가 있고, 포커스 테두리도 같은 베벨로 유리와 어울립니다. 이 효과들은 고급 설정의 "화면 효과"를 "균형" 또는 "품질"로 하면 적용됩니다. Dock과 시계를 작게 할 수 있고, Dock에 앱을 4, 5, 6개 둘 수 있습니다. <b>컴팩트</b>로 하면 큰 시계 대신 작은 유리 시간 표시만 남고, 위로 이동하면 상단 버튼으로 펼쳐지며 벗어나면 다시 접힙니다. 버튼 메뉴도 같은 통통 튀는 움직임으로 튀어나와 Dock 유리 바로 위까지 내려오고(열려 있는 동안 Dock 위의 앱 이름은 사라집니다), 길면 스크롤됩니다(다음 줄이 살짝 보여 더 있다는 걸 알 수 있습니다). 유리 포커스 테두리도 상단 바, Dock, 앱 사이를 오갈 때, 메뉴 선택이 움직일 때, 앱을 옮기려고 집어 들고 내려놓을 때 통통 튑니다.
     </td>
-    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="동영상 배경 위의 젖빛 유리와 컴팩트 시계의 설정 메뉴"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="동영상 배경 위의 젖빛 유리와 컴팩트 시계의 설정 메뉴"></td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
@@ -42,7 +42,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <img src="docs/glass-4.6.jpg" alt="화려한 사진 위의 기본, 젖빛, 투명 유리 Dock" width="640">
       <br><br>
-      <img src="docs/glass-menus-4.6.jpg" alt="젖빛 유리의 앱 메뉴와 블루투스 상태" width="640">
+      <img src="docs/glass-menus-4.6.jpg" alt="젖빛 유리의 앱 메뉴와 네트워크 상태" width="640">
     </td>
   </tr>
   <tr>
@@ -50,14 +50,14 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>✨ Apple TV처럼 깔끔하게</h3>
       큼직한 유리 타일, 조용한 Dock과 시계. 광고도 추천 줄도 없습니다. 아래를 누르면 모든 앱이 깔끔하게 정렬됩니다.
     </td>
-    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Dock 아래의 모든 앱"></td>
+    <td valign="top"><img src="docs/all-apps-4.6.jpg" alt="Dock 아래의 모든 앱"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 내 마음대로</h3>
       앱에서 메뉴를 누르면 <b>이동</b>, <b>숨기기</b>, <b>이름 바꾸기</b>, 나만의 <b>아이콘</b> 지정을 할 수 있습니다. 가끔 쓰는 앱은 🔗 버튼 뒤의 <b>바로가기</b>에 넣으세요.
     </td>
-    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="앱 메뉴: 앱 정보, 이동, 숨기기, 더 보기"></td>
+    <td valign="top"><img src="docs/app-menu-4.6.jpg" alt="앱 메뉴: 앱 정보, 이동, 숨기기, 더 보기"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,7 +72,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       </ul>
       모두 집 네트워크 안에서만 이루어집니다.
     </td>
-    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="휴대폰 설정 페이지의 디스플레이 탭: 유리 스타일, Dock 크기" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.6.jpg" alt="휴대폰 설정 페이지의 디스플레이 탭: 화면 효과" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -81,21 +81,21 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <sub>설정하는 동안에만 VPN을 켜서 TV 자체의 adb에 연결합니다. 데이터는 TV 밖으로 나가지 않습니다. 실패하면 <a href="README.md#get-it">컴퓨터로 권한을 설정</a>하세요.</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.4.jpg" alt="ADB Shell 옆에 초록 점이 있는 설정 메뉴"></td>
+    <td valign="top"><img src="docs/settings-4.6.jpg" alt="ADB Shell 옆에 초록 점이 있는 설정 메뉴"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 잉어 연못 화면 보호기</h3>
       연못은 사는 곳의 실제 하늘을 따라 바뀝니다: 맑음, 노을, 안개, 비, 밤.
     </td>
-    <td valign="top"><img src="docs/pond-4.0.jpg" alt="밤의 잉어 연못 화면 보호기"></td>
+    <td valign="top"><img src="docs/pond-4.6.jpg" alt="밤의 잉어 연못 화면 보호기"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 11개 언어</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский. TV 언어 설정과 상관없이 고를 수 있습니다.
     </td>
-    <td valign="top"><img src="docs/language-4.4.jpg" alt="언어 메뉴"></td>
+    <td valign="top"><img src="docs/language-4.6.jpg" alt="언어 메뉴"></td>
   </tr>
 </table>
 

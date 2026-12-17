@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       test-played on your TV first, so only ones it plays smoothly are used. Leave the remote alone and the dock fades
       away, leaving just the clock and your video; any button brings it back.
       <br><br>
-      <img src="docs/live-background-4.0.gif" alt="A video as the background: the dock and buttons fade away, leaving the clock" width="640">
+      <img src="docs/live-background-4.6.gif" alt="A video as the background: the dock and buttons fade away, leaving the clock" width="640">
     </td>
   </tr>
   <tr>
@@ -53,7 +53,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       it crosses between the top bar, the dock and the apps, as a menu's selection moves, and as you pick up and set
       down an app to move it.
     </td>
-    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Frosted glass and the compact clock's Settings menu over a video background"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="Frosted glass and the compact clock's Settings menu over a video background"></td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
@@ -62,7 +62,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <img src="docs/glass-4.6.jpg" alt="The dock in basic, frosted and clear glass over a colourful picture" width="640">
       <br><br>
-      <img src="docs/glass-menus-4.6.jpg" alt="An app menu and the Bluetooth status in frosted glass" width="640">
+      <img src="docs/glass-menus-4.6.jpg" alt="An app menu and the network status in frosted glass" width="640">
     </td>
   </tr>
   <tr>
@@ -70,7 +70,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>✨ Clean, like Apple TV</h3>
       Big glassy tiles, a quiet dock and a clock. No sponsored rows, no ads. Press down for every app in a tidy grid.
     </td>
-    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Every app in a grid under the dock"></td>
+    <td valign="top"><img src="docs/all-apps-4.6.jpg" alt="Every app in a grid under the dock"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -78,7 +78,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       Press Menu on any app to <b>move</b> it, <b>hide</b> it, <b>rename</b> it or give it your own <b>icon</b>.
       Apps you only need now and then go in <b>Shortcuts</b>, behind the 🔗 button.
     </td>
-    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="An app's menu: App Info, Move, Hide, More"></td>
+    <td valign="top"><img src="docs/app-menu-4.6.jpg" alt="An app's menu: App Info, Move, Hide, More"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -93,7 +93,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       </ul>
       It all stays on your home network.
     </td>
-    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="The phone page's Display tab: glass style, dock size slider" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.6.jpg" alt="The phone page's Display tab: the Effects setting" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -104,14 +104,14 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <sub>Setup turns on a VPN only while it runs, just to reach the TV's own adb; nothing leaves the TV. If it
       fails, give the permissions <a href="#get-it">from a computer</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.4.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
+    <td valign="top"><img src="docs/settings-4.6.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 Koi pond screensaver</h3>
       The pond follows the real sky where you are: sun, sunset, mist, rain and night.
     </td>
-    <td valign="top"><img src="docs/pond-4.0.jpg" alt="The koi pond screensaver at night"></td>
+    <td valign="top"><img src="docs/pond-4.6.jpg" alt="The koi pond screensaver at night"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -119,7 +119,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano and Русский,
       whatever the TV is set to.
     </td>
-    <td valign="top"><img src="docs/language-4.4.jpg" alt="The Language menu"></td>
+    <td valign="top"><img src="docs/language-4.6.jpg" alt="The Language menu"></td>
   </tr>
 </table>
 

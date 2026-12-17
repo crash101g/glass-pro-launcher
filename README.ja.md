@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🎬 自分の動画を背景に</h3>
       スマホから写真や短い動画（最大 4K）を送ると、ホーム画面の背景になります。動画はまずテレビで試し再生し、なめらかに再生できるものだけを使います。リモコンを置いてしばらくすると Dock が消え、時計と動画だけが残ります。ボタンを押せば戻ります。
       <br><br>
-      <img src="docs/live-background-4.0.gif" alt="動画が背景：Dock とボタンが消えて時計だけになる" width="640">
+      <img src="docs/live-background-4.6.gif" alt="動画が背景：Dock とボタンが消えて時計だけになる" width="640">
     </td>
   </tr>
   <tr>
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🪟 本物のガラス</h3>
       <b>すりガラス</b>は後ろの動画をリアルタイムでぼかします（Android 12 以降、GPU で処理。それより前は動画の背景ならクリアガラスになります）。<b>クリアガラス</b>は背景が透けて見えます。ガラスの縁には明るいベベルがあり、フォーカス枠に近い側で光ります。画像の背景では、クリアガラスの縁がレンズのように背景を曲げ、かすかな色のにじみも出ます（「画質」）。すりガラスは明るく、ぼかしが控えめで、色鮮やかさを保ち、縁では厚いガラスのように背景を屈折させ（「画質」）、明るい背景では少し暗く（とても暗い背景では少し明るく）なるので文字が読みやすく、クリアガラスは透明なままです。ガラスには柔らかい影と厚みがあり、フォーカス枠も同じベベルでガラスに揃えています。これらの効果は、詳細設定の「画面効果」を「バランス」か「画質」にすると働きます。Dock と時計は小さくでき、Dock には 4、5、6 個のアプリを置けます。<b>コンパクト</b>にすると、大きな時計の代わりに小さなガラスの時刻表示だけになり、上に移動するとトップバーのボタンに弾けて広がり、離れると元に戻ります。ボタンのメニューも同じ弾む動きで飛び出し、Dock のガラスのすぐ上まで伸び（開いている間は Dock 上のアプリ名が消えます）、長いときはスクロールします（次の行が少し見えるので、続きがあると分かります）。ガラスのフォーカス枠も、トップバー・Dock・アプリの間を移るとき、メニューの選択が動くとき、アプリを移動で持ち上げて置くときに弾みます。
     </td>
-    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="動画背景の上のすりガラスとコンパクト時計の設定メニュー"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="動画背景の上のすりガラスとコンパクト時計の設定メニュー"></td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
@@ -42,7 +42,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <img src="docs/glass-4.6.jpg" alt="カラフルな画像の上のベーシック、すりガラス、クリアガラスの Dock" width="640">
       <br><br>
-      <img src="docs/glass-menus-4.6.jpg" alt="すりガラスのアプリメニューと Bluetooth の状態" width="640">
+      <img src="docs/glass-menus-4.6.jpg" alt="すりガラスのアプリメニューとネットワークの状態" width="640">
     </td>
   </tr>
   <tr>
@@ -50,14 +50,14 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>✨ Apple TV のようにすっきり</h3>
       大きなガラスのタイル、静かな Dock と時計。広告もおすすめ枠もありません。下を押すと、すべてのアプリが整然と並びます。
     </td>
-    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Dock の下にすべてのアプリ"></td>
+    <td valign="top"><img src="docs/all-apps-4.6.jpg" alt="Dock の下にすべてのアプリ"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 自分好みに</h3>
       アプリでメニューを押すと、<b>移動</b>、<b>非表示</b>、<b>名前の変更</b>、自分の<b>アイコン</b>への変更ができます。たまにしか使わないアプリは 🔗 ボタンの<b>ショートカット</b>へ。
     </td>
-    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="アプリのメニュー：アプリ情報、移動、非表示、その他"></td>
+    <td valign="top"><img src="docs/app-menu-4.6.jpg" alt="アプリのメニュー：アプリ情報、移動、非表示、その他"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,7 +72,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       </ul>
       すべて家のネットワーク内で完結します。
     </td>
-    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="スマホ設定ページの表示タブ：ガラスの種類、Dock のサイズ" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.6.jpg" alt="スマホ設定ページの表示タブ：画面効果" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -81,21 +81,21 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <sub>設定中だけ VPN を使い、テレビ自身の adb に接続します。データはテレビの外に出ません。うまくいかない場合は<a href="README.md#get-it">パソコンから権限を設定</a>してください。</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.4.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
+    <td valign="top"><img src="docs/settings-4.6.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 鯉の池のスクリーンセーバー</h3>
       池はあなたの地域の本当の空に合わせて変わります：晴れ、夕暮れ、霧、雨、夜。
     </td>
-    <td valign="top"><img src="docs/pond-4.0.jpg" alt="夜の鯉の池のスクリーンセーバー"></td>
+    <td valign="top"><img src="docs/pond-4.6.jpg" alt="夜の鯉の池のスクリーンセーバー"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 11 言語</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский。テレビの言語設定に関係なく選べます。
     </td>
-    <td valign="top"><img src="docs/language-4.4.jpg" alt="言語メニュー"></td>
+    <td valign="top"><img src="docs/language-4.6.jpg" alt="言語メニュー"></td>
   </tr>
 </table>
 

@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🎬 用你自己的视频做背景</h3>
       在手机选一张照片或一段短视频（最高 4K），就会变成主界面背景。每段视频都会先在电视试播，只用播得流畅的。放下遥控器一会儿，Dock 会淡出，只留下时钟和你的视频；按任意按钮就回来。
       <br><br>
-      <img src="docs/live-background-4.0.gif" alt="视频做背景：Dock 和按钮淡出，只剩时钟" width="640">
+      <img src="docs/live-background-4.6.gif" alt="视频做背景：Dock 和按钮淡出，只剩时钟" width="640">
     </td>
   </tr>
   <tr>
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🪟 真正的玻璃</h3>
       <b>毛玻璃</b>实时模糊后面的视频，由 GPU 处理，需要 Android 12 及以上（更旧的系统用视频背景时会改用透明玻璃）。<b>透明玻璃</b>让背景透出来。玻璃边缘有明亮的斜面高光，在靠近焦点框的一侧最亮；图片背景下，透明玻璃的边缘会像透镜一样弯曲背景，并带有淡淡的彩色光边（“画质”）。毛玻璃更明亮、模糊较少，并保持颜色鲜艳，边缘像厚玻璃一样折射背景（“画质”），背景较亮时会自动稍微变暗（很暗时稍微变亮），文字始终清晰，透明玻璃则保持完全通透。玻璃有柔和的阴影和厚度，焦点框也采用相同的斜面高光。这些效果需要在高级设置的“画面效果”中选择“均衡”或“画质”。Dock 和时钟可以缩小，Dock 可放 4、5 或 6 个应用。或改用<b>精简</b>模式：不显示大时钟，只有一个小玻璃时间框，移上去时会弹开成顶栏按钮，离开后再收起。按钮的菜单以同样的弹跳弹出，一直伸到 Dock 玻璃上方（打开时 Dock 上的大字应用名会淡出），太长时可滚动（会露出下一行的一部分，让你知道还有更多）。玻璃焦点框也会弹跳：在顶栏、Dock 和应用之间移动时、菜单选项移动时，以及移动应用时拿起和放下。
     </td>
-    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="视频背景上的毛玻璃和精简模式的设置菜单"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="视频背景上的毛玻璃和精简模式的设置菜单"></td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
@@ -42,7 +42,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <img src="docs/glass-4.6.jpg" alt="彩色图片上的基本、毛玻璃和透明玻璃 Dock" width="640">
       <br><br>
-      <img src="docs/glass-menus-4.6.jpg" alt="毛玻璃的应用菜单和蓝牙状态" width="640">
+      <img src="docs/glass-menus-4.6.jpg" alt="毛玻璃的应用菜单和网络状态" width="640">
     </td>
   </tr>
   <tr>
@@ -50,14 +50,14 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>✨ 像 Apple TV 一样简洁</h3>
       大玻璃图块、安静的 Dock 和时钟。没有推广内容，没有广告。按下，所有应用整齐排列。
     </td>
-    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Dock 下面的所有应用"></td>
+    <td valign="top"><img src="docs/all-apps-4.6.jpg" alt="Dock 下面的所有应用"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 随你喜欢</h3>
       在任何应用上按 Menu，就可以<b>移动</b>、<b>隐藏</b>、<b>改名</b>或换上自己的<b>图标</b>。偶尔才用的应用可放进 🔗 按钮后面的<b>快捷方式</b>。
     </td>
-    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="应用菜单：应用信息、移动、隐藏、更多"></td>
+    <td valign="top"><img src="docs/app-menu-4.6.jpg" alt="应用菜单：应用信息、移动、隐藏、更多"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,7 +72,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       </ul>
       全部只在你家的网络内进行。
     </td>
-    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="手机设置页的显示标签：玻璃样式、Dock 大小" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.6.jpg" alt="手机设置页的显示标签：画面效果" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -81,21 +81,21 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <sub>设置期间只会临时开启 VPN，用来连接电视自己的 adb，数据不会离开电视。如果失败，可以<a href="README.md#get-it">用电脑设置权限</a>。</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.4.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
+    <td valign="top"><img src="docs/settings-4.6.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 锦鲤池屏保</h3>
       锦鲤池跟着你所在地的真实天空变化：晴天、日落、雾、雨和夜晚。
     </td>
-    <td valign="top"><img src="docs/pond-4.0.jpg" alt="夜晚的锦鲤池屏保"></td>
+    <td valign="top"><img src="docs/pond-4.6.jpg" alt="夜晚的锦鲤池屏保"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 11 种语言</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский，不受电视语言影响。
     </td>
-    <td valign="top"><img src="docs/language-4.4.jpg" alt="语言菜单"></td>
+    <td valign="top"><img src="docs/language-4.6.jpg" alt="语言菜单"></td>
   </tr>
 </table>
 

@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🎬 Votre propre vidéo derrière vos applis</h3>
       Envoyez une photo ou une courte vidéo (jusqu'en 4K) depuis votre téléphone : elle devient le fond d'écran. Chaque vidéo est d'abord testée sur votre TV, et seules celles qui passent sans saccades sont utilisées. Posez la télécommande : le dock s'efface, il ne reste que l'horloge et votre vidéo. Un appui sur un bouton le fait revenir.
       <br><br>
-      <img src="docs/live-background-4.0.gif" alt="Une vidéo en fond : le dock et les boutons s'effacent, l'horloge reste" width="640">
+      <img src="docs/live-background-4.6.gif" alt="Une vidéo en fond : le dock et les boutons s'effacent, l'horloge reste" width="640">
     </td>
   </tr>
   <tr>
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>🪟 Du vrai verre</h3>
       Le <b>verre dépoli</b> floute la vidéo en direct (par le GPU, sous Android 12 et plus ; avant, un fond vidéo passe au verre clair). Le <b>verre clair</b> laisse voir le fond. Le bord du verre a un biseau lumineux qui accroche la lumière du côté du cadre de sélection ; sur une image, les bords du verre clair la courbent comme une lentille, avec de légères franges colorées (effets « Qualité ») ; le verre dépoli est plus clair, moins flou, garde des couleurs vives, courbe le fond sur ses bords comme un verre épais (effets « Qualité »), fonce un peu sur un fond clair (s'éclaircit sur un fond très sombre) pour que le texte reste lisible, et le verre clair reste parfaitement transparent. Le verre projette une ombre douce et a de l'épaisseur, et le cadre de sélection prend le même biseau. Ces effets demandent les effets visuels « Équilibré » ou « Qualité » (réglages avancés). Réduisez le dock et l'horloge, et mettez 4, 5 ou 6 applis dans le dock. Ou passez en <b>Compact</b> : plus de grande horloge, juste l'heure dans une petite pastille de verre qui s'ouvre en boutons quand vous montez dessus, et les rassemble quand vous les quittez. Les menus des boutons surgissent avec le même rebond, descendent jusqu'au verre du dock (le nom de l'appli au-dessus s'efface tant qu'ils sont ouverts) et défilent quand ils sont longs (un bout de la ligne suivante dépasse, pour montrer qu'il y a une suite). Le cadre de sélection en verre rebondit aussi : entre la barre du haut, le dock et les applis, quand la sélection d'un menu bouge, et quand vous prenez puis posez une appli pour la déplacer.
     </td>
-    <td width="50%" valign="top"><img src="docs/compact-menu-4.4.jpg" alt="Verre dépoli et menu Réglages de l'horloge compacte sur une vidéo"></td>
+    <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="Verre dépoli et menu Réglages de l'horloge compacte sur une vidéo"></td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
@@ -42,7 +42,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <img src="docs/glass-4.6.jpg" alt="Le dock en verre simple, dépoli et clair sur une image colorée" width="640">
       <br><br>
-      <img src="docs/glass-menus-4.6.jpg" alt="Un menu d'appli et l'état Bluetooth en verre dépoli" width="640">
+      <img src="docs/glass-menus-4.6.jpg" alt="Un menu d'appli et l'état du réseau en verre dépoli" width="640">
     </td>
   </tr>
   <tr>
@@ -50,14 +50,14 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <h3>✨ Épuré, comme Apple TV</h3>
       De grandes tuiles en verre, un dock discret et une horloge. Ni pubs, ni contenus sponsorisés. Appuyez vers le bas pour voir toutes vos applis bien rangées.
     </td>
-    <td valign="top"><img src="docs/all-apps-4.4.jpg" alt="Toutes les applis sous le dock"></td>
+    <td valign="top"><img src="docs/all-apps-4.6.jpg" alt="Toutes les applis sous le dock"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎨 À votre goût</h3>
       Appuyez sur Menu sur une appli pour la <b>déplacer</b>, la <b>masquer</b>, la <b>renommer</b> ou lui donner votre propre <b>icône</b>. Les applis dont vous avez rarement besoin vont dans les <b>Raccourcis</b>, derrière le bouton 🔗.
     </td>
-    <td valign="top"><img src="docs/app-menu-4.4.jpg" alt="Le menu d'une appli : Infos, Déplacer, Masquer, Plus"></td>
+    <td valign="top"><img src="docs/app-menu-4.6.jpg" alt="Le menu d'une appli : Infos, Déplacer, Masquer, Plus"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -72,7 +72,7 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       </ul>
       Tout reste sur votre réseau domestique.
     </td>
-    <td valign="top"><img src="docs/phone-settings-4.0.jpg" alt="L'onglet Affichage de la page téléphone : style de verre, taille du dock" width="400"></td>
+    <td valign="top"><img src="docs/phone-settings-4.6.jpg" alt="L'onglet Affichage de la page téléphone : les effets visuels" width="400"></td>
   </tr>
   <tr>
     <td valign="top">
@@ -81,21 +81,21 @@ https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
       <br><br>
       <sub>Un VPN n'est activé que pendant la configuration, pour joindre l'adb de la TV elle-même ; rien ne quitte la TV. En cas d'échec, <a href="README.md#get-it">donnez les autorisations depuis un ordinateur</a>.</sub>
     </td>
-    <td valign="top"><img src="docs/settings-4.4.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
+    <td valign="top"><img src="docs/settings-4.6.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎏 Un étang de koïs en économiseur</h3>
       L'étang suit le vrai ciel de chez vous : soleil, coucher de soleil, brume, pluie et nuit.
     </td>
-    <td valign="top"><img src="docs/pond-4.0.jpg" alt="L'étang de koïs la nuit"></td>
+    <td valign="top"><img src="docs/pond-4.6.jpg" alt="L'étang de koïs la nuit"></td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🌏 Onze langues</h3>
       English, 繁體中文, 简体中文, Français, 日本語, 한국어, Deutsch, Español, Português (Brasil), Italiano, Русский, quelle que soit la langue de la TV.
     </td>
-    <td valign="top"><img src="docs/language-4.4.jpg" alt="Le menu Langue"></td>
+    <td valign="top"><img src="docs/language-4.6.jpg" alt="Le menu Langue"></td>
   </tr>
 </table>
 
