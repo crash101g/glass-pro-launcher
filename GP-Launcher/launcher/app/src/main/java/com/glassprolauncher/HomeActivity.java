@@ -2740,13 +2740,16 @@ public class HomeActivity extends Activity {
         // the bar sits there. On the home view the dock fills the bottom, so the bar hangs under the
         // top bar instead, left-aligned with the Now Playing pill it most often describes.
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) moveHint.getLayoutParams();
-        // Notices up there are right-aligned with the pill row instead, so a long one stays inside the margin.
+        // Notices up there line up with the pill row's outer edge instead (its right edge, or its left edge when
+        // the compact pill sits on the left) and grow inwards, so a long one stays inside the margin.
         boolean bottom = moving || zone == GRID;
         boolean underPill = !bottom && style == HINT_CAPTION;
+        boolean fromLeft = !bottom && !underPill && barLeft();
         int gravity = bottom ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
-                : underPill ? Gravity.TOP | Gravity.START : Gravity.TOP | Gravity.END;
-        int left = underPill ? Math.round(pillX(pillRow.getLeft() + pills[PILL_MEDIA].getLeft())) : 0;
-        int right = !bottom && !underPill ? root.getWidth() - pillRow.getRight() : 0;
+                : underPill || fromLeft ? Gravity.TOP | Gravity.START : Gravity.TOP | Gravity.END;
+        int left = underPill ? Math.round(pillX(pillRow.getLeft() + pills[PILL_MEDIA].getLeft()))
+                : fromLeft ? pillRow.getLeft() : 0;
+        int right = !bottom && !underPill && !fromLeft ? root.getWidth() - pillRow.getRight() : 0;
         int top = bottom ? 0 : (int) (dp(96) - pillRow.getHeight() * (1f - pillScale));
         if (lp.gravity != gravity || lp.leftMargin != left || lp.rightMargin != right || lp.topMargin != top) {
             lp.gravity = gravity;

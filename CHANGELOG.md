@@ -3,6 +3,14 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7.1 · 2026-12-17
+
+### Fixed
+
+- **Notices on the left.** With the compact clock on the left (**Dock's left edge** or **Top left**), notices such as
+  downloading an update, an app placed or hidden still lined up with the buttons' right edge and grew leftwards, so a
+  long one could run off the screen. They now line up with the left edge, under the time pill, and grow to the right.
+
 ## 4.7 · 2026-12-17
 
 ### Added
