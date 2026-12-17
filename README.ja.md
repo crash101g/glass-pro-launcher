@@ -54,6 +54,15 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
   <tr>
     <td valign="top">
+      <h3>📦 スマホからアプリをインストール・更新</h3>
+      <b>Push APK</b>：スマホで .apk、.apks、.xapk を選ぶだけでテレビにインストール。Downloader も USB も不要です。
+      <br><br>
+      <b>GitHub サブスクリプション</b>：アプリを GitHub のページに紐づけると、自分で更新できないアプリも常に最新に保たれます。
+    </td>
+    <td valign="top"><img src="docs/phone-more-4.6.jpg" alt="スマホページの Push APK と GitHub サブスクリプション" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
       <h3>🎨 自分好みに</h3>
       アプリでメニューを押すと、<b>移動</b>、<b>非表示</b>、<b>名前の変更</b>、自分の<b>アイコン</b>への変更ができます。たまにしか使わないアプリは 🔗 ボタンの<b>ショートカット</b>へ。
     </td>
@@ -66,8 +75,6 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
       <ul>
         <li>背景、ガラス、Dock、アイコンを変更</li>
         <li>アプリをドラッグして並べ替え（Dock への出し入れも）</li>
-        <li><b>Push APK</b> でアプリをテレビに送る</li>
-        <li><b>GitHub サブスクリプション</b>で GitHub のアプリを最新に保つ</li>
         <li>設定をバックアップして別のテレビで復元</li>
       </ul>
       すべて家のネットワーク内で完結します。

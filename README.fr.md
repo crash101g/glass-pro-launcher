@@ -56,6 +56,15 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
   <tr>
     <td valign="top">
+      <h3>📦 Installer et mettre à jour des applis depuis le téléphone</h3>
+      <b>Push APK</b> : choisissez un .apk, .apks ou .xapk sur votre téléphone et la TV l'installe. Ni Downloader, ni USB.
+      <br><br>
+      <b>Abonnements GitHub</b> : reliez une appli à sa page GitHub et elle reste à jour, même si elle ne sait pas se mettre à jour seule.
+    </td>
+    <td valign="top"><img src="docs/phone-more-4.6.jpg" alt="Push APK et les Abonnements GitHub sur la page téléphone" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
       <h3>🎨 À votre goût</h3>
       Appuyez sur Menu sur une appli pour la <b>déplacer</b>, la <b>masquer</b>, la <b>renommer</b> ou lui donner votre propre <b>icône</b>. Les applis dont vous avez rarement besoin vont dans les <b>Raccourcis</b>, derrière le bouton 🔗.
     </td>
@@ -68,8 +77,6 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
       <ul>
         <li>changer le fond, le verre, le dock et les icônes</li>
         <li>réorganiser vos applis en les faisant glisser, dans le dock ou hors du dock</li>
-        <li>envoyer une appli à la TV avec <b>Push APK</b></li>
-        <li>garder vos applis GitHub à jour avec les <b>Abonnements GitHub</b></li>
         <li>sauvegarder vos réglages et les restaurer sur une autre TV</li>
       </ul>
       Tout reste sur votre réseau domestique.

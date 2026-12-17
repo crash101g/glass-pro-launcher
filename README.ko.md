@@ -54,6 +54,15 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
   <tr>
     <td valign="top">
+      <h3>📦 휴대폰으로 앱 설치·업데이트</h3>
+      <b>Push APK</b>: 휴대폰에서 .apk, .apks, .xapk 파일을 고르면 TV에 설치됩니다. Downloader도 USB도 필요 없습니다.
+      <br><br>
+      <b>GitHub 구독</b>: 앱을 GitHub 페이지에 연결하면 스스로 업데이트하지 못하는 앱도 늘 최신으로 유지됩니다.
+    </td>
+    <td valign="top"><img src="docs/phone-more-4.6.jpg" alt="휴대폰 페이지의 Push APK와 GitHub 구독" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
       <h3>🎨 내 마음대로</h3>
       앱에서 메뉴를 누르면 <b>이동</b>, <b>숨기기</b>, <b>이름 바꾸기</b>, 나만의 <b>아이콘</b> 지정을 할 수 있습니다. 가끔 쓰는 앱은 🔗 버튼 뒤의 <b>바로가기</b>에 넣으세요.
     </td>
@@ -66,8 +75,6 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
       <ul>
         <li>배경, 유리, Dock, 아이콘 변경</li>
         <li>앱을 끌어서 순서 변경(Dock에 넣고 빼기도)</li>
-        <li><b>Push APK</b>로 앱을 TV에 보내기</li>
-        <li><b>GitHub 구독</b>으로 GitHub 앱을 최신으로 유지</li>
         <li>설정을 백업하고 다른 TV에서 복원</li>
       </ul>
       모두 집 네트워크 안에서만 이루어집니다.

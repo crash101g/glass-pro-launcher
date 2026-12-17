@@ -65,6 +65,15 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
   <tr>
     <td valign="top">
+      <h3>📦 Install and update apps from your phone</h3>
+      <b>Push APK</b>: pick an .apk, .apks or .xapk on your phone and the TV installs it. No Downloader, no USB.
+      <br><br>
+      <b>GitHub Subscriptions</b>: link an app to its GitHub page and it stays up to date, even apps that can't update themselves.
+    </td>
+    <td valign="top"><img src="docs/phone-more-4.6.jpg" alt="Push APK and GitHub Subscriptions on the phone page" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
       <h3>🎨 Make it yours</h3>
       Press Menu on any app to <b>move</b> it, <b>hide</b> it, <b>rename</b> it or give it your own <b>icon</b>.
       Apps you only need now and then go in <b>Shortcuts</b>, behind the 🔗 button.
@@ -78,8 +87,6 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
       <ul>
         <li>change the background, glass, dock and icons</li>
         <li>reorder your apps by dragging them, in and out of the dock</li>
-        <li>send an app to the TV with <b>Push APK</b></li>
-        <li>keep GitHub apps up to date with <b>GitHub Subscriptions</b></li>
         <li>back up your setup and restore it on another TV</li>
       </ul>
       It all stays on your home network.

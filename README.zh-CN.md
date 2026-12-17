@@ -54,6 +54,15 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
   <tr>
     <td valign="top">
+      <h3>📦 用手机安装和更新应用</h3>
+      <b>Push APK</b>：在手机上选一个 .apk、.apks 或 .xapk，电视就会安装。不用 Downloader，不用 USB。
+      <br><br>
+      <b>GitHub 订阅</b>：把应用关联到它的 GitHub 页面，就会自动保持最新，连不会自己更新的应用也可以。
+    </td>
+    <td valign="top"><img src="docs/phone-more-4.6.jpg" alt="手机页上的 Push APK 和 GitHub 订阅" width="400"></td>
+  </tr>
+  <tr>
+    <td valign="top">
       <h3>🎨 随你喜欢</h3>
       在任何应用上按 Menu，就可以<b>移动</b>、<b>隐藏</b>、<b>改名</b>或换上自己的<b>图标</b>。偶尔才用的应用可放进 🔗 按钮后面的<b>快捷方式</b>。
     </td>
@@ -66,8 +75,6 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
       <ul>
         <li>更换背景、玻璃、Dock 和图标</li>
         <li>拖动应用来排序，也可以移入或移出 Dock</li>
-        <li>用 <b>Push APK</b> 把应用传到电视</li>
-        <li>用 <b>GitHub 订阅</b>让 GitHub 应用保持最新</li>
         <li>备份设置，并在另一台电视恢复</li>
       </ul>
       全部只在你家的网络内进行。
