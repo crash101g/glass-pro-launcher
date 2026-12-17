@@ -86,8 +86,8 @@ label.field { display: block; margin: 10px 0 4px; color: var(--muted); font-size
 .choice b { display: block; font-weight: 600; }
 .choice span { color: var(--muted); font-size: 13px; }
 .slider-row { display: flex; align-items: center; gap: 14px; }
-.slider-row input[type="range"] { flex: 1; min-width: 0; height: 32px; accent-color: var(--accent); }
-.slider-row .value { flex: none; min-width: 7.5em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider-row input[type="range"] { flex: 1; min-width: 0; margin: 0; height: 32px; accent-color: var(--accent); }
+.slider-row .value { flex: none; min-width: 7.5em; text-align: right; padding-right: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .slider .desc { margin-top: 4px; }
 .slider.off .slider-row { opacity: 0.45; }
 .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
@@ -166,3 +166,23 @@ a.btn { text-decoration: none; }
 .reorder .app.dragging { z-index: 20; border-color: var(--accent); background: rgba(30, 34, 44, 0.96);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); transform: scale(1.03); pointer-events: none; }
 .reorder .app.gap { border: 1px dashed var(--accent); background: rgba(77, 155, 255, 0.08); cursor: default; }
+/* A few short choices side by side; only the picked one's explanation shows (seg in app.js) */
+.seg { display: grid; gap: 6px; padding: 4px; margin-left: 0; margin-right: 0; border-radius: 14px; background: rgba(0, 0, 0, 0.22); }
+.seg-item { appearance: none; border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit;
+  font: inherit; font-weight: 600; font-size: 14px; line-height: 1.25; padding: 10px 6px; min-height: 42px; cursor: pointer;
+  overflow-wrap: anywhere; }
+.seg-item.on { border-color: var(--accent); background: rgba(77, 155, 255, 0.18); }
+.seg-item:disabled { opacity: 0.4; cursor: default; }
+.seg-desc { margin: 8px 2px 0; }
+/* A wheel like the iPhone's alarm clock (wheel in app.js): the picked row, the values either side peeking in */
+.wheel-wrap { position: relative; border-radius: 14px; background: rgba(0, 0, 0, 0.22); }
+.wheel-wrap::before { content: ''; position: absolute; left: 4px; right: 4px; top: 20px; height: 40px; border-radius: 10px;
+  background: rgba(77, 155, 255, 0.18); border: 1px solid var(--accent); pointer-events: none; }
+.wheel { position: relative; height: 80px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain;
+  scrollbar-width: none; -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.5), #000 25%, #000 75%, rgba(0, 0, 0, 0.5));
+  mask-image: linear-gradient(rgba(0, 0, 0, 0.5), #000 25%, #000 75%, rgba(0, 0, 0, 0.5)); outline: none; }
+.wheel::-webkit-scrollbar { display: none; }
+.wheel-pad { height: 20px; }
+.wheel-item { height: 40px; line-height: 40px; text-align: center; scroll-snap-align: center; font-size: 17px;
+  font-variant-numeric: tabular-nums; color: var(--muted); cursor: pointer; }
+.wheel-item.on { color: inherit; font-weight: 600; }

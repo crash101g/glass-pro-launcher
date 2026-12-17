@@ -227,7 +227,7 @@
 
   /** While reordering: the dock's packages and the ones below, in their new order, and the one picked up. */
   let reorder = null;
-  let saveTimer = null, saving = Promise.resolve();
+  let saving = Promise.resolve();
 
   function startReorder() {
     const of = place => S.apps.filter(a => a.place === place).map(a => a.pkg);
@@ -236,12 +236,19 @@
     scrollTo(0, 0);
   }
 
+  /** Done: the new order goes to the TV now, once (moving apps around only changes this page). */
   async function endReorder() {
-    clearTimeout(saveTimer);
     if (reorder && reorder.dirty) await saveOrder();
     await saving;
     reorder = null;
     try { await load(); } catch (err) { toast(errorText(err), true); }
+  }
+
+  /** Cancel: nothing was sent, so the TV keeps its order; the page goes back to it. */
+  function cancelReorder() {
+    reorder = null;
+    drag = null;
+    render();
   }
 
   /**
@@ -261,9 +268,7 @@
     else if (fromDock && !intoDock) n--;
     r.dock = all.slice(0, n);
     r.grid = all.slice(n);
-    r.dirty = true;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveOrder, 500); // a few quick taps save once
+    r.dirty = true; // sent with Done
   }
 
 
@@ -298,7 +303,9 @@
     const card = el('section', { class: 'card' },
       el('div', { class: 'card-head' },
         el('h2', { text: t('reorder_title') }),
-        el('button', { class: 'btn primary', text: t('done'), onclick: endReorder })),
+        el('div', { class: 'row' },
+          el('button', { class: 'btn', text: t('cancel'), onclick: cancelReorder }),
+          el('button', { class: 'btn primary', text: t('done'), onclick: endReorder }))),
       el('p', { class: 'desc', text: t('reorder_hint') }),
       list);
     main.append(card);
@@ -744,6 +751,57 @@
       onclick: disabled ? null : onclick }, el('i', { class: 'dot' }), el('div', {}, el('b', { text: title }), desc ? el('span', { text: desc }) : null));
   }
 
+  /**
+   * A few short choices side by side in one row (or a grid of `cols`), the picked one lit; only the picked
+   * one's explanation shows under them, so the page stays short. items: { on, label, desc, onclick, disabled }.
+   */
+  function seg(items, cols) {
+    const list = items.filter(Boolean);
+    const picked = list.find(i => i.on);
+    return el('div', { class: 'seg-wrap' },
+      el('div', { class: 'seg', role: 'radiogroup', style: 'grid-template-columns: repeat(' + (cols || list.length) + ', minmax(0, 1fr))' },
+        list.map(i => el('button', { class: 'seg-item' + (i.on ? ' on' : ''), role: 'radio', 'aria-checked': String(!!i.on),
+          disabled: i.disabled ? '' : null, text: i.label, onclick: i.on || i.disabled ? null : i.onclick }))),
+      picked && picked.desc ? el('p', { class: 'desc seg-desc', text: picked.desc }) : null);
+  }
+
+  /**
+   * A wheel like the iPhone's alarm clock: flick through the values, the one in the middle band is picked.
+   * The TV is told once the wheel comes to rest. A tap on a value turns the wheel to it. explain (optional):
+   * a value's explanation, shown under the wheel for the value in the middle as it turns.
+   */
+  function wheel(values, current, label, onpick, explain) {
+    const ROW = 40; // one value's row: the same height as .wheel-item (style.css), the values either side peeking in
+    const items = values.map(v => el('div', { class: 'wheel-item', text: label(v) }));
+    const box = el('div', { class: 'wheel', role: 'listbox', tabindex: '0' }, el('div', { class: 'wheel-pad' }), items, el('div', { class: 'wheel-pad' }));
+    let idx = Math.max(0, values.indexOf(current)), settle = null;
+    const note = explain ? el('p', { class: 'desc seg-desc' }) : null;
+    const shade = () => { // the farther from the middle, the fainter and the more turned away
+      const mid = box.scrollTop / ROW;
+      items.forEach((it, i) => {
+        const d = Math.min(2, Math.abs(i - mid));
+        it.style.opacity = String(1 - d * 0.38);
+        it.style.transform = 'perspective(300px) rotateX(' + ((i - mid) * -22) + 'deg) scale(' + (1 - d * 0.08) + ')';
+        it.classList.toggle('on', d < 0.5);
+      });
+      if (note) note.textContent = explain(values[Math.max(0, Math.min(values.length - 1, Math.round(mid)))]) || '';
+    };
+    const rest = () => {
+      const i = Math.max(0, Math.min(values.length - 1, Math.round(box.scrollTop / ROW)));
+      if (i !== idx) { idx = i; onpick(values[i]); }
+    };
+    box.addEventListener('scroll', () => { shade(); clearTimeout(settle); settle = setTimeout(rest, 180); }, { passive: true });
+    items.forEach((it, i) => it.addEventListener('click', () => box.scrollTo({ top: i * ROW, behavior: 'smooth' })));
+    box.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      box.scrollTo({ top: Math.max(0, Math.min(values.length - 1, idx + d)) * ROW, behavior: 'smooth' });
+    });
+    requestAnimationFrame(() => { box.scrollTop = idx * ROW; shade(); });
+    return el('div', {}, el('div', { class: 'wheel-wrap' }, box), note);
+  }
+
   async function setSetting(json) {
     try { await api('/api/settings', { method: 'POST', json }); toast(t('saved')); await load(); }
     catch (err) { toast(errorText(err), true); }
@@ -762,7 +820,7 @@
       oninput: e => { value.textContent = label(+e.target.value); },
       onchange: e => { const n = +e.target.value; if (n !== size) setSetting({ [key]: n }); } });
     return el('div', { class: 'slider' + (disabled ? ' off' : '') }, el('div', { class: 'slider-row' }, range, value),
-      el('p', { class: 'desc', text: t(desc) }));
+      desc ? el('p', { class: 'desc', text: t(desc) }) : null);
   }
 
   function renderDisplay(main) {
@@ -771,73 +829,66 @@
     // Before Android 12 frosted glass can't follow a video: the TV shows clear glass, and frost can't be picked
     const frostBarred = S.background === 'video' && d.frostVideo === false;
     const glass = frostBarred && s.glass === 'frost' ? 'clear' : s.glass;
+    const secs = n => t('fade_n', { n });
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('glass_title') }),
-      el('div', { class: 'choices' },
-        choice(glass === 'basic', t('glass_basic'), t('glass_basic_desc'), () => setSetting({ glass: 'basic' })),
-        choice(glass === 'frost', t('glass_frost'), t('glass_frost_desc'), () => setSetting({ glass: 'frost' }), frostBarred),
-        choice(glass === 'clear', t('glass_clear'), t('glass_clear_desc'), () => setSetting({ glass: 'clear' }))),
+      seg([
+        { on: glass === 'basic', label: t('glass_basic'), desc: t('glass_basic_desc'), onclick: () => setSetting({ glass: 'basic' }) },
+        { on: glass === 'frost', label: t('glass_frost'), desc: t('glass_frost_desc'), onclick: () => setSetting({ glass: 'frost' }), disabled: frostBarred },
+        { on: glass === 'clear', label: t('glass_clear'), desc: t('glass_clear_desc'), onclick: () => setSetting({ glass: 'clear' }) }]),
       !custom ? el('p', { class: 'note', text: t('glass_frost_need_bg') }) : null,
       frostBarred ? el('p', { class: 'note', text: t('glass_frost_video_old') }) : null,
       custom && !frostBarred && S.background === 'video' && glass === 'frost' && !d.liveFrost ? el('p', { class: 'note', text: t('glass_frost_still') }) : null));
 
     main.append(el('section', { class: 'card' },
-      el('h2', { text: t('dock_title') }), el('p', { class: 'desc', text: t('dock_desc') }),
+      el('h2', { text: t('dock_title') }),
       el('h3', { text: t('dock_size') }),
       sizeSlider('dockSize', s.dockSize || 100, 'dock_size_desc'),
       el('h3', { text: t('dock_apps') }),
-      el('div', { class: 'choices' }, [4, 5, 6].map(n =>
-        choice((s.dockApps || 4) === n, t('dock_apps_n', { n }), n === 4 ? t('dock_size_full') : null, () => setSetting({ dockApps: n })))),
-      el('p', { class: 'note', text: t('dock_apps_desc') }),
+      seg([4, 5, 6].map(n => ({ on: (s.dockApps || 4) === n, label: String(n), onclick: () => setSetting({ dockApps: n }) }))),
       el('h3', { text: t('dock_hide') }),
-      el('div', { class: 'choices' },
-        choice(s.dockHide !== 'idle', t('dock_hide_off'), null, () => setSetting({ dockHide: 'off' })),
-        choice(s.dockHide === 'idle', t('dock_hide_idle'), t('dock_hide_idle_desc'), () => setSetting({ dockHide: 'idle' }))),
+      seg([
+        { on: s.dockHide !== 'idle', label: t('dock_hide_off'), onclick: () => setSetting({ dockHide: 'off' }) },
+        { on: s.dockHide === 'idle', label: t('dock_hide_idle'), desc: t('dock_hide_idle_desc'), onclick: () => setSetting({ dockHide: 'idle' }) }]),
       // with the fade on: how soon, and whether the clock and date go too
       s.dockHide === 'idle' ? el('h3', { text: t('fade_after') }) : null,
-      s.dockHide === 'idle' ? el('div', { class: 'choices' }, [5, 10, 20, 30, 60].map(n =>
-        choice((s.fadeSeconds || 10) === n, t('fade_n', { n }), n === 10 ? t('dock_size_full') : null, () => setSetting({ fadeSeconds: n })))) : null,
+      s.dockHide === 'idle' ? wheel([5, 10, 20, 30, 60], s.fadeSeconds || 10, secs, n => setSetting({ fadeSeconds: n })) : null,
       // compact: the same choice is about the time pill, there being no big clock
       s.dockHide === 'idle' ? el('h3', { text: t(s.compact ? 'fade_pill' : 'fade_clock') }) : null,
-      s.dockHide === 'idle' ? el('div', { class: 'choices' },
-        choice(!s.fadeClock, t('fade_clock_stay'), null, () => setSetting({ fadeClock: 'off' })),
-        choice(!!s.fadeClock, t('fade_clock_fade'), null, () => setSetting({ fadeClock: 'on' }))) : null));
+      s.dockHide === 'idle' ? seg([
+        { on: !s.fadeClock, label: t('fade_clock_stay'), onclick: () => setSetting({ fadeClock: 'off' }) },
+        { on: !!s.fadeClock, label: t('fade_clock_fade'), onclick: () => setSetting({ fadeClock: 'on' }) }]) : null,
+      // the glow is the dock's: coloured light behind it
+      el('h3', { text: t('glow_title') }), el('p', { class: 'desc', text: t('glow_desc') }),
+      seg([
+        { on: s.glow === 'auto', label: t('glow_auto'), desc: t('glow_auto_desc'), onclick: () => setSetting({ glow: 'auto' }) },
+        { on: s.glow === 'on', label: t('glow_on'), onclick: () => setSetting({ glow: 'on' }) },
+        { on: s.glow === 'off', label: t('glow_off'), onclick: () => setSetting({ glow: 'off' }) }])));
 
+    const left = s.pillSide === 'left', lineUp = s.alignDock !== false;
+    const place = (align, side) => () => setSetting({ alignDock: align ? 'on' : 'off', pillSide: side });
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('clock_title') }),
       el('h3', { text: t('clock_style') }),
-      el('div', { class: 'choices' },
-        choice(!s.compact, t('clock_standard'), t('clock_standard_desc'), () => setSetting({ compact: 'off' })),
-        choice(!!s.compact, t('clock_compact'), t('clock_compact_desc'), () => setSetting({ compact: 'on' }))),
+      seg([
+        { on: !s.compact, label: t('clock_standard'), desc: t('clock_standard_desc'), onclick: () => setSetting({ compact: 'off' }) },
+        { on: !!s.compact, label: t('clock_compact'), desc: t('clock_compact_desc'), onclick: () => setSetting({ compact: 'on' }) }]),
       // compact: how soon the buttons fold back into the time pill (the same steps as the idle fade)
       s.compact ? el('h3', { text: t('fold_after') }) : null,
-      s.compact ? el('div', { class: 'choices' }, [5, 10, 20, 30, 60].map(n =>
-        choice((s.foldSeconds || 10) === n, t('fade_n', { n }), n === 10 ? t('dock_size_full') : null, () => setSetting({ foldSeconds: n })))) : null,
-      // compact: the time pill and buttons line up with the dock (and the pill goes to the corner when it fades), or stay put
+      s.compact ? wheel([5, 10, 20, 30, 60], s.foldSeconds || 10, secs, n => setSetting({ foldSeconds: n })) : null,
+      // compact: the time pill and buttons line up with the dock's left or right edge (and go to that corner
+      // when it fades), or stay near the top left or top right corner
       s.compact ? el('h3', { text: t('pill_place') }) : null,
-      s.compact ? el('div', { class: 'choices' },
-        choice(s.alignDock !== false, t('pill_dock'), t('pill_dock_desc'), () => setSetting({ alignDock: 'on' })),
-        choice(s.alignDock === false, t('pill_corner'), t('pill_corner_desc'), () => setSetting({ alignDock: 'off' }))) : null,
-      el('h3', { text: t('dock_size') }),
-      sizeSlider('clockSize', s.clockSize || 100, s.compact ? 'clock_size_off' : 'clock_size_desc', !!s.compact)));
+      s.compact ? seg([
+        { on: lineUp && left, label: t('pill_dock_left'), onclick: place(true, 'left') },
+        { on: lineUp && !left, label: t('pill_dock_right'), onclick: place(true, 'right') },
+        { on: !lineUp && left, label: t('pill_corner_left'), onclick: place(false, 'left') },
+        { on: !lineUp && !left, label: t('pill_corner'), onclick: place(false, 'right') }], 2) : null,
+      // the size is the big clock's: compact has none
+      !s.compact ? el('h3', { text: t('dock_size') }) : null,
+      !s.compact ? sizeSlider('clockSize', s.clockSize || 100, 'clock_size_desc') : null));
 
-    main.append(el('section', { class: 'card' },
-      el('h2', { text: t('glow_title') }), el('p', { class: 'desc', text: t('glow_desc') }),
-      el('div', { class: 'choices' },
-        choice(s.glow === 'auto', t('glow_auto'), null, () => setSetting({ glow: 'auto' })),
-        choice(s.glow === 'on', t('glow_on'), null, () => setSetting({ glow: 'on' })),
-        choice(s.glow === 'off', t('glow_off'), null, () => setSetting({ glow: 'off' })))));
 
-    const res = resName(d.uiWidth, d.uiHeight);
-    main.append(el('section', { class: 'card' },
-      el('h2', { text: t('quality_title') }),
-      el('div', { class: 'choices' },
-        choice(s.quality === 'native' || !s.qualityChoice, t('quality_native', { res }), null, () => setSetting({ quality: 'native' }), !s.qualityChoice),
-        // Power saving only exists where the system draws at 1440p or more; elsewhere it would be the same as native
-        s.qualityChoice ? choice(s.quality === 'saver', t('quality_saver'), null, () => setSetting({ quality: 'saver' })) : null),
-      el('p', { class: 'note', text: s.qualityChoice ? t('quality_warn')
-        : d.panelHeight > d.uiHeight ? t('quality_upscaled', { panel: resName(d.panelHeight, d.panelHeight), ui: res })
-        : t('quality_unavailable', { res }) })));
 
     const tiers = ['entry', 'mid', 'high'];
     const auto = d.measuredTier || d.specTier;
@@ -849,11 +900,17 @@
           try { await api('/api/tier/accept', { method: 'POST', json: {} }); toast(t('saved')); setTimeout(load, 600); }
           catch (err) { toast(errorText(err), true); }
         } })) : null,
-      el('div', { class: 'choices' },
-        choice(s.tier === 'auto', t('tier_auto', { tier: tierName(auto) }), null, () => setSetting({ tier: 'auto' })),
-        ...tiers.map(x => choice(s.tier === x, tierName(x), t('tier_' + x + '_desc'), () => setSetting({ tier: x })))),
+      wheel(['auto', ...tiers], s.tier, x => x === 'auto' ? t('tier_auto', { tier: tierName(auto) }) : tierName(x),
+        x => setSetting({ tier: x }), x => x === 'auto' ? null : t('tier_' + x + '_desc')),
       s.tier !== 'auto' && d.lastLate >= 10 ? el('p', { class: 'warn', text: t('tier_struggling', { p: d.lastLate }) })
-        : s.tier !== 'auto' && tiers.indexOf(s.tier) > tiers.indexOf(auto) ? el('p', { class: 'warn', text: t('tier_manual_warn') }) : null));
+        : s.tier !== 'auto' && tiers.indexOf(s.tier) > tiers.indexOf(auto) ? el('p', { class: 'warn', text: t('tier_manual_warn') }) : null,
+      // The resolution the effects are drawn at: a choice only where the system draws at 1440p or more (power
+      // saving draws them at 1080p); elsewhere there is nothing to pick, so it isn't shown
+      s.qualityChoice ? el('h3', { text: t('quality_sub') }) : null,
+      s.qualityChoice ? wheel(['native', 'saver'], s.quality === 'saver' ? 'saver' : 'native',
+        q => q === 'saver' ? t('quality_saver') : t('quality_native', { res: resName(d.uiWidth, d.uiHeight) }),
+        q => setSetting({ quality: q })) : null,
+      s.qualityChoice ? el('p', { class: 'note', text: t('quality_warn') }) : null));
   }
 
   // ---------------------------------------------------------------- more

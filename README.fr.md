@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
       <h3>🪟 Du vrai verre</h3>
       Le verre <b>dépoli</b> floute votre vidéo en direct ; le verre <b>clair</b> la laisse transparaître. Gardez la grande
       horloge, ou passez en <b>Compact</b> : l'heure tient dans une petite pastille de verre qui s'ouvre en boutons quand
-      vous y montez. Les menus et le cadre de sélection rebondissent quand vous bougez.
+      vous y montez, à gauche ou à droite, et s'allonge pour montrer le morceau en cours. Les menus et le cadre de sélection rebondissent quand vous bougez.
     </td>
     <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="Verre dépoli et menu Réglages de l'horloge compacte sur une vidéo"></td>
   </tr>
@@ -108,7 +108,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**Et aussi :** 🎵 la lecture en cours en haut de l'écran · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,1 Mo, open source, sans pistage ni pubs
+**Et aussi :** 🎵 la lecture en cours en haut de l'écran, et les touches retour / avance rapide de la télécommande changent de morceau depuis l'accueil · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,1 Mo, open source, sans pistage ni pubs
 
 ## Installation
 

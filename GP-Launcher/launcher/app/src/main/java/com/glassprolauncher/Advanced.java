@@ -55,6 +55,8 @@ final class Advanced {
     int foldSeconds = FADE_DEFAULT;
     /** Compact: the time pill and the buttons line up with the dock's right edge (off: the usual place). */
     boolean alignDock = true;
+    /** Compact: the time pill and the buttons sit on the left (the dock's left edge, or the top left corner). */
+    boolean pillLeft;
     /** When the phone page last changed something (safe mode looks at this). */
     long changedAt;
 
@@ -74,6 +76,7 @@ final class Advanced {
         a.compact = "on".equals(trim(p.getProperty("compact")));
         a.foldSeconds = number(p.getProperty("foldSeconds"), FADE_DEFAULT, Advanced::validFadeSeconds);
         a.alignDock = !"off".equals(trim(p.getProperty("alignDock")));
+        a.pillLeft = "left".equals(trim(p.getProperty("pillSide")));
         a.glow = pick(p.getProperty("glow"), a.glow, GLOW_AUTO, GLOW_ON, GLOW_OFF);
         a.quality = pick(p.getProperty("quality"), a.quality, QUALITY_NATIVE, QUALITY_SAVER);
         a.tier = pick(p.getProperty("tier"), a.tier, TIER_AUTO, DeviceTier.ENTRY, DeviceTier.MID, DeviceTier.HIGH);
@@ -101,6 +104,7 @@ final class Advanced {
         p.setProperty("compact", compact ? "on" : "off");
         p.setProperty("foldSeconds", String.valueOf(foldSeconds));
         p.setProperty("alignDock", alignDock ? "on" : "off");
+        p.setProperty("pillSide", pillLeft ? "left" : "right");
         p.setProperty("changedAt", String.valueOf(changedAt));
         return p;
     }

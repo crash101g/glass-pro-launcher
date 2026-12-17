@@ -226,6 +226,7 @@ final class WebApi implements HttpServer.Handler {
         settings.put("compact", adv.compact);
         settings.put("foldSeconds", adv.foldSeconds);
         settings.put("alignDock", adv.alignDock);
+        settings.put("pillSide", adv.pillLeft ? "left" : "right");
         settings.put("dockApps", adv.dockApps);
         settings.put("qualityChoice", specs.uiHeight >= 1440);
         o.put("settings", settings);
@@ -539,7 +540,7 @@ final class WebApi implements HttpServer.Handler {
         synchronized (writeLock) {
             Advanced a = Advanced.load(files);
             Properties p = a.toProperties();
-            for (String key : new String[] {"glass", "glow", "quality", "tier", "dockSize", "dockHide", "clockSize", "dockApps", "fadeSeconds", "fadeClock", "compact", "foldSeconds", "alignDock"}) {
+            for (String key : new String[] {"glass", "glow", "quality", "tier", "dockSize", "dockHide", "clockSize", "dockApps", "fadeSeconds", "fadeClock", "compact", "foldSeconds", "alignDock", "pillSide"}) {
                 if (body.has(key)) p.setProperty(key, body.optString(key, ""));
             }
             Advanced updated = Advanced.fromProperties(p); // unknown values fall back to defaults
@@ -551,6 +552,7 @@ final class WebApi implements HttpServer.Handler {
             if (body.has("compact") && !body.optString("compact", "").equals(updated.compact ? "on" : "off")) return error(422, "compact");
             if (body.has("foldSeconds") && !body.optString("foldSeconds", "").equals(String.valueOf(updated.foldSeconds))) return error(422, "foldSeconds");
             if (body.has("alignDock") && !body.optString("alignDock", "").equals(updated.alignDock ? "on" : "off")) return error(422, "alignDock");
+            if (body.has("pillSide") && !body.optString("pillSide", "").equals(updated.pillLeft ? "left" : "right")) return error(422, "pillSide");
             if (body.has("dockApps") && !body.optString("dockApps", "").equals(String.valueOf(updated.dockApps))) return error(422, "dockApps");
             updated.changedAt = System.currentTimeMillis();
             try {

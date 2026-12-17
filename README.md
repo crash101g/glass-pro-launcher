@@ -41,8 +41,8 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
     <td width="50%" valign="top">
       <h3>🪟 Real glass</h3>
       <b>Frosted</b> glass blurs your video live; <b>Clear</b> glass lets it shine through. Keep the big clock, or go
-      <b>Compact</b>: the time sits in a small glass pill that bursts into buttons when you reach it. Menus and the focus
-      frame bounce as you move.
+      <b>Compact</b>: the time sits in a small glass pill that bursts into buttons when you reach it, on
+      the left or the right, and grows to show the song while music plays. Menus and the focus frame bounce as you move.
     </td>
     <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="Frosted glass and the compact clock's Settings menu over a video background"></td>
   </tr>
@@ -121,7 +121,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**Also:** 🎵 Now Playing in the top bar · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
+**Also:** 🎵 Now Playing in the top bar, and the remote's rewind / fast-forward skip songs from the home screen · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
 Glass Pro Launcher on the dock's first app, on Fire OS 6 too · 🆕 shows what's new after each update · ⬆️ updates itself from GitHub ·
 🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 1.1 MB, open source, no trackers, no ads
 

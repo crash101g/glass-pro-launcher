@@ -3,6 +3,48 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7 · 2026-12-17
+
+### Added
+
+- **The time pill shows what's playing.** With the compact clock and music playing, the time pill grows like the
+  Dynamic Island: the album art before the time and a little beat after it, which lies down to three dots when
+  paused. A new song shows its name in the pill for 5 seconds, then the time comes back. It grows towards the dock's
+  middle and never changes height, so it stays level with the dock, and in the corner when the dock fades.
+- **Rewind and fast-forward skip songs on the home screen.** With something playing or paused, the remote's
+  rewind and fast-forward keys (and skip back / forward, where a remote has them) go to the previous and next
+  song or video (many players, Spotify among them, ignore those keys from the background). One step per press;
+  inside an app the keys work as that app decides.
+- **The compact clock on the left.** On the phone page, **Position** now has four choices: **Dock's left edge** and
+  **Dock's right edge** line the time pill and the buttons up with that edge of the dock (and move the pill into that corner
+  when the dock fades), **Top left** and **Top right** keep them near that corner. On the left everything is
+  mirrored: the buttons fly out to the right, menus and the QR panel hang from a button's left edge. Opening the
+  buttons still lands on QR, as on the right. The pill sits at the same heights on either side.
+
+### Changed
+
+- **Now Playing goes a minute after the music stops.** Paused or stopped for a minute, the pill (and the time
+  pill's art and beat) goes; playing again brings it back.
+- **Reordering on the phone saves once, with Done.** Each move used to save at once ("Saved" over and over, and the
+  TV redrawing each time); now moving apps only changes the page, **Done** sends the new order once and **Cancel**
+  leaves the TV as it was.
+- **Menu on Now Playing does nothing.** It used to pause or play; OK still opens the app.
+- **Paused shows as the pause badge only.** Now Playing no longer starts with "Paused ·", so the song's name keeps
+  its room; the badge on the art says it's paused.
+- **A shorter Display tab on the phone page.** Choices with two or three options sit side by side, with only the
+  picked one's explanation under them; **Fade after**, **Fold the buttons back after** and **Effects** are wheels
+  like the iPhone's alarm clock, the values either side just peeking in. Notes that said nothing new are gone, and
+  every choice, slider and wheel lines up with the text. The clock size shows only with the standard clock (compact
+  has no big clock). **Dock glow** is part of the Dock card, as **Glow**; **Apps in the dock** is **Number of apps**
+  (4, 5 or 6); the effects resolution is part of **Effects** (as **Resolution**, a wheel, only on TVs that have a
+  choice: 1440p and up). Seconds are written out ("10 seconds", not "10 s") and labels lose their brackets
+  ("Automatic · Quality", the explanation under it) in every language.
+
+### Fixed
+
+- **Now Playing kept up with the player.** Pausing or a new song sometimes didn't show until you went back to the
+  home screen: the player's updates went to a copy of its connection that had been thrown away.
+
 ## 4.6 · 2026-12-16
 
 ### Added

@@ -31,7 +31,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td width="50%" valign="top">
       <h3>🪟 真正的玻璃</h3>
-      <b>毛玻璃</b>实时模糊你的视频，<b>透明玻璃</b>让背景透出来。可以保留大时钟，或者用<b>精简模式</b>：时间变成一颗小玻璃胶囊，一移上去就弹出按钮。菜单和焦点框移动时都会轻轻弹动。
+      <b>毛玻璃</b>实时模糊你的视频，<b>透明玻璃</b>让背景透出来。可以保留大时钟，或者用<b>精简模式</b>：时间变成一颗小玻璃胶囊，一移上去就弹出按钮，可放左边或右边，播歌时会伸长显示歌名。菜单和焦点框移动时都会轻轻弹动。
     </td>
     <td width="50%" valign="top"><img src="docs/compact-menu-4.6.jpg" alt="视频背景上的毛玻璃和精简模式的设置菜单"></td>
   </tr>
@@ -106,7 +106,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**另外：** 🎵 顶栏显示正在播放 · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher 的 Dock 第一个 App，Fire OS 6 也可以 · 🆕 每次更新后显示新功能 · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.1 MB，开源，没有追踪，没有广告
+**另外：** 🎵 顶栏显示正在播放（主画面上遥控器的快退 / 快进可切上一首 / 下一首） · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher 的 Dock 第一个 App，Fire OS 6 也可以 · 🆕 每次更新后显示新功能 · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.1 MB，开源，没有追踪，没有广告
 
 ## 安装
 

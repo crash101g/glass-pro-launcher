@@ -208,16 +208,61 @@
             android:paddingEnd="15dp"
             android:visibility="gone">
 
-            <TextClock
-                android:id="@+id/timePillClock"
+            <!-- With something playing it grows like a Dynamic Island: the album art, the time, a little beat;
+                 a new song shows its name instead of the time for a few seconds (HomeActivity.updateIsland) -->
+            <LinearLayout
+                android:id="@+id/timePillContent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:format12Hour="h:mm"
-                android:format24Hour="HH:mm"
-                android:includeFontPadding="false"
-                android:textColor="#F2FFFFFF"
-                android:textSize="19sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/islandArt"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="13dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_music"
+                    android:visibility="gone" />
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <TextClock
+                        android:id="@+id/timePillClock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:format12Hour="h:mm"
+                        android:format24Hour="HH:mm"
+                        android:includeFontPadding="false"
+                        android:textColor="#F2FFFFFF"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/islandTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:maxWidth="260dp"
+                        android:singleLine="true"
+                        android:textColor="#F2FFFFFF"
+                        android:textSize="17sp"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <com.glassprolauncher.IslandBars
+                    android:id="@+id/islandBars"
+                    android:layout_width="14dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="13dp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <!-- An update is waiting: the same dot as on the Settings button. It sits in the pill's end padding, so the
                  pill doesn't clip to its padding (it did, and the dot never showed) -->

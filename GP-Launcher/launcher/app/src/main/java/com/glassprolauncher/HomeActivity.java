@@ -97,7 +97,11 @@ public class HomeActivity extends Activity {
     private View root, page, band, glow, pillRow;
     /** Compact clock: the time in one glass pill where the top bar folds away, and its update dot. */
     private View timePill, timePillDot;
-    private TextView timePillClock;
+    private TextView timePillClock, islandTitle;
+    /** The time pill's inside: the time, and with something playing the art and the beat (they move as one). */
+    private View timePillContent;
+    private ImageView islandArt;
+    private IslandBars islandBars;
     private View[] pills;
     private GlassHighlight highlight;
     private View header;
@@ -288,6 +292,17 @@ public class HomeActivity extends Activity {
         timePillDot = findViewById(R.id.timePillDot);
         timePillClock = findViewById(R.id.timePillClock);
         timePillClock.setTypeface(Fonts.outfit(this, 400));
+        timePillContent = findViewById(R.id.timePillContent);
+        islandArt = findViewById(R.id.islandArt);
+        islandTitle = findViewById(R.id.islandTitle);
+        islandTitle.setTypeface(Fonts.outfit(this, 500));
+        islandBars = findViewById(R.id.islandBars);
+        islandArt.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(6));
+            }
+        });
+        islandArt.setClipToOutline(true);
         pills = new View[] {findViewById(R.id.pillMedia), findViewById(R.id.pillWifi), findViewById(R.id.pillBluetooth),
                 findViewById(R.id.pillShortcuts), findViewById(R.id.pillSettings), findViewById(R.id.pillQr)};
         mediaText = findViewById(R.id.mediaText);
@@ -831,6 +846,7 @@ public class HomeActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int key = event.getKeyCode();
+        if (skipKey(event)) return true;
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             lastKeyAt = android.os.SystemClock.uptimeMillis();
             look.noteKey();
@@ -865,7 +881,7 @@ public class HomeActivity extends Activity {
         if (barFolded && zone == TOP && key != KeyEvent.KEYCODE_DPAD_DOWN && key != KeyEvent.KEYCODE_BACK
                 && key != KeyEvent.KEYCODE_MENU) {
             // On the time pill (compact clock): OK, Left or Right open the buttons now, without the rest;
-            // Left lands on the first, OK and Right on the last (the one nearest the pill)
+            // Left lands on the first, OK and Right on the last (QR), with the pill on either side
             if (event.getRepeatCount() == 0 && key != KeyEvent.KEYCODE_DPAD_UP) {
                 openBar(key == KeyEvent.KEYCODE_DPAD_LEFT ? firstPill() : pills.length - 1);
             }
@@ -1013,7 +1029,7 @@ public class HomeActivity extends Activity {
         if (!HomeButtonService.visitOriginalHome(this)) notice(getString(R.string.notice_original_home_missing));
     }
 
-    /** Menu (☰): Now Playing pauses/resumes, Settings opens its menu, a tile gets App Info / Move / Hide / More ›. */
+    /** Menu (☰): Settings opens its menu (on Now Playing it does nothing: OK opens the app), a tile gets App Info / Move / Hide / More ›. */
     private void menuKey() {
         tileMenu(false);
     }
@@ -1021,8 +1037,7 @@ public class HomeActivity extends Activity {
     /** selectMore: start on More › (Back from it). */
     private void tileMenu(boolean selectMore) {
         if (zone == TOP) {
-            if (topIdx == PILL_MEDIA) toggleMedia();
-            else if (topIdx == PILL_SHORTCUTS) settingsMenus.openShortcuts();
+            if (topIdx == PILL_SHORTCUTS) settingsMenus.openShortcuts();
             else if (topIdx == PILL_SETTINGS) settingsMenus.open();
             else if (topIdx == PILL_QR) openQrPanel();
             return;
@@ -1503,7 +1518,8 @@ public class HomeActivity extends Activity {
         float x = a[0] - r[0];
         // Under a top-bar pill the menu hangs from the pill's right edge; under a tile, its left
         float inBar = anchor.getParent() == pillRow ? pillScale : 1f; // the top bar is drawn smaller with a small clock
-        if (zone == TOP) x += anchor.getWidth() * anchor.getScaleX() * inBar - inputsMenu.getMeasuredWidth();
+        // (from its left edge, with the time pill on the left)
+        if (zone == TOP && !barLeft()) x += anchor.getWidth() * anchor.getScaleX() * inBar - inputsMenu.getMeasuredWidth();
         x = Math.max(dp(24), Math.min(x, root.getWidth() - inputsMenu.getMeasuredWidth() - dp(24)));
         int menuW = inputsMenu.getMeasuredWidth(), menuH = inputsMenu.getMeasuredHeight();
         float anchorX = a[0] - r[0], anchorY = a[1] - r[1];
@@ -1634,7 +1650,7 @@ public class HomeActivity extends Activity {
         if (menuPop != null) menuPop.cancel();
         m.setY(y);
         m.setVisibility(View.VISIBLE);
-        boolean fromRight = zone == TOP && !center; // top-bar menus hang from the button's right edge
+        boolean fromRight = zone == TOP && !center && !barLeft(); // top-bar menus hang from the button's right edge (left, on the left)
         // The corner it grows from, from its size as laid out now: until the next layout the view still has the
         // last menu's size, and a corner placed by that made a small peek slide in sideways
         Runnable pivot = () -> {
@@ -1828,6 +1844,10 @@ public class HomeActivity extends Activity {
         float scale = anchor.getParent() == pillRow ? pillScale : 1f;
         float right = at[0] - in[0] + anchor.getWidth() * anchor.getScaleX() * scale; // the panel ends here
         float left = dp(24); // and may start here: right of the clock and date, when they show
+        if (barLeft()) { // the time pill on the left: the panel starts at the button and may reach the right margin
+            left = at[0] - in[0];
+            right = root.getWidth() - dp(24);
+        }
         if (header.getVisibility() == View.VISIBLE && header.getAlpha() > 0) {
             for (View v : new View[] {clock, date}) {
                 android.graphics.Rect r = new android.graphics.Rect();
@@ -2049,8 +2069,9 @@ public class HomeActivity extends Activity {
         }
         if (!hideDockWhenIdle && dockAway) showDock(true);
         foldIdleMs = adv.foldSeconds * 1000L;
-        setCompact(adv.compact);
         alignDock = adv.alignDock;
+        pillLeft = adv.pillLeft;
+        setCompact(adv.compact);
         alignBar(false); // the dock size or the clock style may have changed
         restartDockIdle();
 
@@ -2075,8 +2096,8 @@ public class HomeActivity extends Activity {
         boolean clear = look.clear();
         highlight.setShaded(clear);
         highlight.setLiquid(look.glassExtras()); // mid and high: the frame is glass like the panels
-        for (TextView text : new TextView[] {dockTitle, clock, date, timePillClock}) {
-            float k = text == clock ? clockScale : text == timePillClock ? 0.5f : 1; // a smaller clock, a smaller shadow (the date is scaled as a view)
+        for (TextView text : new TextView[] {dockTitle, clock, date, timePillClock, islandTitle}) {
+            float k = text == clock ? clockScale : text == timePillClock || text == islandTitle ? 0.5f : 1; // a smaller clock, a smaller shadow (the date is scaled as a view)
             if (clear) text.setShadowLayer(dp(6) * k, 0, dp(1) * k, 0x99000000); // drawn past the text's box: header and page don't clip children
             else text.setShadowLayer(0, 0, 0, 0);
         }
@@ -2244,6 +2265,7 @@ public class HomeActivity extends Activity {
             else v.setAlpha(1f);
         }
         updateDockTitle(animate); // the name and the glow come back at their usual strength
+        main.postDelayed(islandBars::invalidate, 300); // the time pill's beat, if it stopped while it had faded
     }
 
     // ---------------------------------------------------------------- compact clock: the top bar folds into the time
@@ -2277,7 +2299,7 @@ public class HomeActivity extends Activity {
     /** How long focus rests on the time pill before the buttons open out of it by themselves. */
     private static final long UNFOLD_DWELL_MS = 1000;
     private final Runnable dwellUnfold = () -> {
-        // As OK: on the last button, the one nearest the pill (not the one used last, which could be anywhere)
+        // As OK: on the last button, QR, with the pill on either side (not the one used last, which could be anywhere)
         if (barFolded && zone == TOP && !menuOpen && !moving && !stopped) openBar(pills.length - 1);
     };
 
@@ -2323,53 +2345,77 @@ public class HomeActivity extends Activity {
     private ValueAnimator pillSlide;
     /** Compact: line up with the dock (the phone page's Position); off, the bar stays at its usual place. */
     private boolean alignDock = true;
+    /** Compact: the time pill and the buttons sit on the left (the phone page's Position), mirrored. */
+    private boolean pillLeft;
+
+    /** The time pill and its buttons are on the left: only with the compact clock (the big clock is there). */
+    private boolean barLeft() {
+        return compact && pillLeft;
+    }
 
     /**
-     * Compact clock: the time pill, and the buttons that open out of it, end on the dock's right edge, so
-     * they line up. With the dock faded away there's nothing to line up with: a pill left floating there
-     * looked lost, so it slides into the corner with the fade, and back when the dock returns.
+     * Compact clock: the time pill, and the buttons that open out of it, end on the dock's right edge (or
+     * start on its left edge), so they line up. With the dock faded away there's nothing to line up with: a
+     * pill left floating there looked lost, so it slides into the corner with the fade, and back when the dock
+     * returns. Every place has the same two heights, whatever the side: in line with the dock, and the corner.
      * The big clock keeps the bar at its usual place (the clock and date sit against the left side).
      */
     private void alignBar(boolean animate) {
         if (page.getWidth() == 0 || band.getWidth() == 0) return;
-        int top = Math.round(dp(BAR_TOP_DP)), end = Math.round(dp(BAR_END_DP));
+        boolean left = barLeft();
+        int top = Math.round(dp(BAR_TOP_DP)), side = Math.round(dp(BAR_END_DP));
         boolean lineUp = compact && alignDock;
         if (lineUp) {
             float cx = page.getWidth() / 2f;
-            float dockRight = cx + (band.getRight() - cx) * homeDockScale; // as on the home view, not grown for the grid
-            end = Math.max(Math.round(dp(CORNER_END_DP)), Math.round(page.getWidth() - dockRight));
+            // as on the home view, not grown for the grid
+            float dockEdge = left ? cx - (cx - band.getLeft()) * homeDockScale : cx + (band.getRight() - cx) * homeDockScale;
+            side = Math.max(Math.round(dp(CORNER_END_DP)), Math.round(left ? dockEdge : page.getWidth() - dockEdge));
         }
-        setTopEnd(pillRow, top, end);
-        int pillTop = top, pillEnd = end;
+        setTopSide(pillRow, top, side, left);
+        int pillTop = top, pillSide = side;
         if (lineUp && barFolded && dockAway) { // in line with nothing: the corner
             pillTop = Math.round(dp(CORNER_TOP_DP));
-            pillEnd = Math.round(dp(CORNER_END_DP));
+            pillSide = Math.round(dp(CORNER_END_DP));
         }
-        ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) timePill.getLayoutParams();
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) timePill.getLayoutParams();
         if (pillSlide != null) pillSlide.cancel();
         pillSlide = null;
-        if (p.topMargin == pillTop && p.getMarginEnd() == pillEnd) return;
-        if (!animate || timePill.getVisibility() != View.VISIBLE) {
-            setTopEnd(timePill, pillTop, pillEnd);
+        boolean sideChanged = sideOf(p) != left;
+        if (!sideChanged && p.topMargin == pillTop && sideMargin(p) == pillSide) return;
+        if (!animate || sideChanged || timePill.getVisibility() != View.VISIBLE) {
+            setTopSide(timePill, pillTop, pillSide, left);
             return;
         }
-        int fromTop = p.topMargin, fromEnd = p.getMarginEnd(), toTop = pillTop, toEnd = pillEnd;
+        int fromTop = p.topMargin, fromSide = sideMargin(p), toTop = pillTop, toSide = pillSide;
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
         a.setDuration(dockAway ? 900 : 380); // out slowly with the fade; back briskly with the dock
         a.setInterpolator(ease);
         a.addUpdateListener(v -> {
             float f = (float) v.getAnimatedValue();
-            setTopEnd(timePill, Math.round(fromTop + (toTop - fromTop) * f), Math.round(fromEnd + (toEnd - fromEnd) * f));
+            setTopSide(timePill, Math.round(fromTop + (toTop - fromTop) * f), Math.round(fromSide + (toSide - fromSide) * f), left);
         });
         pillSlide = a;
         a.start();
     }
 
-    private static void setTopEnd(View v, int top, int end) {
-        ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-        if (p.topMargin == top && p.getMarginEnd() == end) return;
+    private static boolean sideOf(FrameLayout.LayoutParams p) {
+        return (p.gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.START
+                || (p.gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT;
+    }
+
+    private static int sideMargin(FrameLayout.LayoutParams p) {
+        return sideOf(p) ? p.getMarginStart() : p.getMarginEnd();
+    }
+
+    /** Top and left/right margin, hanging from the top left or the top right corner. */
+    private static void setTopSide(View v, int top, int side, boolean left) {
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) v.getLayoutParams();
+        int gravity = Gravity.TOP | (left ? Gravity.START : Gravity.END);
+        if (p.gravity == gravity && p.topMargin == top && sideMargin(p) == side) return;
+        p.gravity = gravity;
         p.topMargin = top;
-        p.setMarginEnd(end);
+        p.setMarginStart(left ? side : 0);
+        p.setMarginEnd(left ? 0 : side);
         v.setLayoutParams(p);
     }
 
@@ -2387,7 +2433,8 @@ public class HomeActivity extends Activity {
 
     /** How far a top-bar button's centre is from the time pill's (x, the bar's own coordinates: unscaled in compact). */
     private float toTimePill(View c) {
-        float pillCentre = pillRow.getWidth() - timePill.getWidth() / 2f; // the pill's right edge is the bar's
+        // the pill's right edge is the bar's (its left edge, on the left)
+        float pillCentre = barLeft() ? timePill.getWidth() / 2f : pillRow.getWidth() - timePill.getWidth() / 2f;
         return pillCentre - (c.getLeft() + c.getWidth() / 2f);
     }
 
@@ -2438,8 +2485,8 @@ public class HomeActivity extends Activity {
         float pillAlpha = dockAway && fadeClock ? 0f : 1f;
         timePill.setPivotX(timePill.getWidth() / 2f);
         timePill.setPivotY(timePill.getHeight() / 2f);
-        timePillClock.setPivotX(timePillClock.getWidth() / 2f);
-        timePillClock.setPivotY(timePillClock.getHeight() / 2f);
+        timePillContent.setPivotX(timePillContent.getWidth() / 2f);
+        timePillContent.setPivotY(timePillContent.getHeight() / 2f);
         if (!animate) {
             for (int i = 0; i < bar().getChildCount(); i++) {
                 View c = bar().getChildAt(i);
@@ -2451,17 +2498,18 @@ public class HomeActivity extends Activity {
             timePill.setAlpha(pillAlpha);
             timePill.setScaleX(1f);
             timePill.setScaleY(1f);
-            timePillClock.setAlpha(1f);
-            timePillClock.setScaleX(1f);
-            timePillClock.setScaleY(1f);
+            timePillContent.setAlpha(1f);
+            timePillContent.setScaleX(1f);
+            timePillContent.setScaleY(1f);
             look.invalidateFrost();
             return;
         }
         List<Animator> parts = new ArrayList<>();
         long step = 40, fly = 300, last = 0;
         int k = 0;
-        for (int i = 0; i < bar().getChildCount(); i++) { // left to right: the farthest first
-            View c = bar().getChildAt(i);
+        int n = bar().getChildCount();
+        for (int j = 0; j < n; j++) { // the farthest first (from the left, or from the right with the pill on the left)
+            View c = bar().getChildAt(barLeft() ? n - 1 - j : j);
             c.animate().cancel();
             if (c.getVisibility() != View.VISIBLE) continue;
             last = k++ * step;
@@ -2484,13 +2532,14 @@ public class HomeActivity extends Activity {
         // ...and a little gulp as the last one goes in
         parts.add(anim(timePill, landed, 260, new android.view.animation.CycleInterpolator(1),
                 prop(View.TRANSLATION_Y, 0f, dp(3))));
-        timePillClock.setAlpha(0f);
-        timePillClock.setScaleX(0.4f);
-        timePillClock.setScaleY(0.4f);
-        parts.add(anim(timePillClock, landed - 40, 160, ease, prop(View.ALPHA, 0f, 1f)));
-        parts.add(anim(timePillClock, landed - 40, 520, new OvershootInterpolator(3f),
+        timePillContent.setAlpha(0f);
+        timePillContent.setScaleX(0.4f);
+        timePillContent.setScaleY(0.4f);
+        parts.add(anim(timePillContent, landed - 40, 160, ease, prop(View.ALPHA, 0f, 1f)));
+        parts.add(anim(timePillContent, landed - 40, 520, new OvershootInterpolator(3f),
                 prop(View.SCALE_X, 0.4f, 1f), prop(View.SCALE_Y, 0.4f, 1f)));
         startBarAnim(parts);
+        main.postDelayed(islandBars::invalidate, landed); // the beat, once the time pill shows again
     }
 
     /**
@@ -2508,14 +2557,14 @@ public class HomeActivity extends Activity {
         timePill.setPivotX(timePill.getWidth() / 2f);
         timePill.setPivotY(timePill.getHeight() / 2f);
         timePill.setTranslationY(0);
-        timePillClock.setPivotX(timePillClock.getWidth() / 2f);
-        timePillClock.setPivotY(timePillClock.getHeight() / 2f);
+        timePillContent.setPivotX(timePillContent.getWidth() / 2f);
+        timePillContent.setPivotY(timePillContent.getHeight() / 2f);
         List<Animator> parts = new ArrayList<>();
         long squash = 160;
         // Breathe in: wider and flatter, the time shrinking away
         parts.add(anim(timePill, 0, squash, ease, prop(View.SCALE_X, timePill.getScaleX(), 1.18f),
                 prop(View.SCALE_Y, timePill.getScaleY(), 0.74f)));
-        parts.add(anim(timePillClock, 0, squash, ease, prop(View.ALPHA, timePillClock.getAlpha(), 0f),
+        parts.add(anim(timePillContent, 0, squash, ease, prop(View.ALPHA, timePillContent.getAlpha(), 0f),
                 prop(View.SCALE_X, 1f, 0.4f), prop(View.SCALE_Y, 1f, 0.4f)));
         // Burst: the bubble swells and vanishes
         parts.add(anim(timePill, squash, 260, ease, prop(View.SCALE_X, 1.18f, 1.75f), prop(View.SCALE_Y, 0.74f, 1.75f),
@@ -2524,8 +2573,9 @@ public class HomeActivity extends Activity {
         if (!dockAway) parts.add(anim(pillRow, squash, 120, ease, prop(View.ALPHA, 0f, 1f)));
         long step = 75, fly = 620;
         int k = 0;
-        for (int i = bar().getChildCount() - 1; i >= 0; i--) { // right to left: the nearest first
-            View c = bar().getChildAt(i);
+        int n = bar().getChildCount();
+        for (int j = 0; j < n; j++) { // the nearest first (from the right, or from the left with the pill on the left)
+            View c = bar().getChildAt(barLeft() ? j : n - 1 - j);
             if (c.getVisibility() != View.VISIBLE) { // Now Playing with nothing playing: in place, should it show up
                 placeButton(c, 0, 1f);
                 c.setTranslationY(0);
@@ -2535,11 +2585,12 @@ public class HomeActivity extends Activity {
             float from = toTimePill(c);
             placeButton(c, from, 0.15f);
             c.setTranslationY(0);
-            c.setRotation(-200);
+            float spin = barLeft() ? 200f : -200f; // rolling the way it flies
+            c.setRotation(spin);
             long at = squash + k++ * step;
             parts.add(anim(c, at, fly, new OvershootInterpolator(2.6f), prop(View.TRANSLATION_X, from, 0f)));
             parts.add(anim(c, at, fly, new android.view.animation.DecelerateInterpolator(), arc(dp(34))));
-            parts.add(anim(c, at, fly, new OvershootInterpolator(1.4f), prop(View.ROTATION, -200f, 0f)));
+            parts.add(anim(c, at, fly, new OvershootInterpolator(1.4f), prop(View.ROTATION, spin, 0f)));
             parts.add(anim(c, at, 900, JELLY, prop(View.SCALE_X, 0.15f, 1f), prop(View.SCALE_Y, 0.15f, 1f)));
         }
         startBarAnim(parts);
@@ -2824,14 +2875,18 @@ public class HomeActivity extends Activity {
         setMedia(pick);
     }
 
+    /**
+     * The callback goes on the controller kept here. Each look at the sessions hands back a new controller,
+     * even for the same player, and a controller only holds its callback weakly: one left registered on a
+     * controller that was then replaced was soon thrown away, and pausing or a new song no longer showed
+     * until the home screen came back.
+     */
     private void setMedia(MediaController next) {
-        if (media != null && (next == null || !media.getSessionToken().equals(next.getSessionToken()))) {
-            media.unregisterCallback(mediaCallback);
+        if (next != media) {
+            if (media != null) media.unregisterCallback(mediaCallback);
+            if (next != null) next.registerCallback(mediaCallback, main);
+            media = next;
         }
-        if (next != null && (media == null || !media.getSessionToken().equals(next.getSessionToken()))) {
-            next.registerCallback(mediaCallback, main);
-        }
-        media = next;
         updateMedia();
     }
 
@@ -2865,20 +2920,67 @@ public class HomeActivity extends Activity {
         return clean.isEmpty() ? title.toString() : clean;
     }
 
+    /** Paused or stopped this long, Now Playing goes; playing again brings it back. */
+    private static final long MEDIA_LINGER_MS = 60_000;
+    /** When what's loaded stopped playing (elapsedRealtime), or 0 while it plays. */
+    private long mediaStoppedAt;
+    private final Runnable mediaLinger = this::updateMedia;
+
+    /** Playing, or about to (buffering, skipping to the next song): not "stopped" for MEDIA_LINGER_MS. */
+    private static boolean mediaActive(PlaybackState s) {
+        if (s == null) return false;
+        switch (s.getState()) {
+            case PlaybackState.STATE_PLAYING:
+            case PlaybackState.STATE_BUFFERING:
+            case PlaybackState.STATE_CONNECTING:
+            case PlaybackState.STATE_FAST_FORWARDING:
+            case PlaybackState.STATE_REWINDING:
+            case PlaybackState.STATE_SKIPPING_TO_NEXT:
+            case PlaybackState.STATE_SKIPPING_TO_PREVIOUS:
+            case PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private void updateMedia() {
+        main.removeCallbacks(mediaLinger);
         MediaMetadata meta = media == null ? null : media.getMetadata();
         CharSequence title = meta == null ? null : meta.getText(MediaMetadata.METADATA_KEY_TITLE);
         if (TextUtils.isEmpty(title)) {
             // Nothing playing or paused: the pill steps aside, leaving the four round buttons
+            mediaStoppedAt = 0;
             showMediaPill(false);
+            updateIsland(null, null, null, false);
             return;
         }
-        showMediaPill(true);
         PlaybackState now = media.getPlaybackState();
+        if (mediaActive(now)) {
+            mediaStoppedAt = 0;
+        } else {
+            long clock = android.os.SystemClock.elapsedRealtime();
+            if (mediaStoppedAt == 0) {
+                // From when the player says it stopped (it may have stopped before Glass Pro Launcher looked)
+                long said = now != null ? now.getLastPositionUpdateTime() : 0;
+                mediaStoppedAt = said > 0 && said <= clock ? said : clock;
+            }
+            long left = mediaStoppedAt + MEDIA_LINGER_MS - clock;
+            if (left <= 0) { // stopped a minute ago: gone until it plays again
+                showMediaPill(false);
+                updateIsland(null, null, null, false);
+                return;
+            }
+            main.postDelayed(mediaLinger, left);
+        }
+        showMediaPill(true);
         boolean isPlaying = now != null && now.getState() == PlaybackState.STATE_PLAYING;
         mediaText.setWidth(mediaCap);
-        mediaText.setText(mediaLabel(isPlaying ? "" : getString(R.string.media_paused) + SEPARATOR, title,
-                meta.getText(MediaMetadata.METADATA_KEY_ARTIST)));
+        // Paused shows as the badge on the art (below), so the text keeps its room for the title; screen
+        // readers still hear it
+        mediaText.setText(mediaLabel("", title, meta.getText(MediaMetadata.METADATA_KEY_ARTIST)));
+        pills[PILL_MEDIA].setContentDescription(isPlaying ? null
+                : getString(R.string.media_paused) + SEPARATOR + mediaText.getText());
 
         Bitmap art = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
         if (art == null) art = meta.getBitmap(MediaMetadata.METADATA_KEY_ART);
@@ -2892,7 +2994,120 @@ public class HomeActivity extends Activity {
         mediaPaused.setVisibility(playing ? View.GONE : View.VISIBLE);
         mediaArt.setAlpha(playing ? 1f : 0.5f);
         mediaText.setAlpha(playing ? 1f : 0.75f);
+        CharSequence artist = meta.getText(MediaMetadata.METADATA_KEY_ARTIST);
+        updateIsland(cleanTitle(title), artist, art, playing);
         updateHintBar();
+    }
+
+    // ---------------------------------------------------------------- compact clock: the Dynamic Island
+
+    /** How long a new song's name shows in the time pill before the time comes back. */
+    private static final long ISLAND_TITLE_MS = 5000;
+    /** The song the island shows (title · artist), or null with nothing playing. */
+    private String islandSong;
+    /** The last song whose name the island showed. */
+    private String islandNamed;
+    private ValueAnimator islandSize;
+    private final Runnable islandTitleOff = () -> showIslandTitle(false);
+
+    /**
+     * Compact clock with something playing: the time pill grows like the Dynamic Island, the album art before
+     * the time and a little beat after it (lying down while paused). A new song shows its name in place of the
+     * time for a few seconds. It grows towards the dock's middle (the pill's outer edge stays put) and never
+     * changes height, so the pill keeps its place in line with the dock and in the corner.
+     * Gone with Now Playing (stopped a minute, or nothing loaded).
+     */
+    private void updateIsland(String title, CharSequence artist, Bitmap art, boolean playing) {
+        boolean on = title != null;
+        String song = on ? (TextUtils.isEmpty(artist) ? title : title + SEPARATOR + artist) : null;
+        boolean wasOn = islandArt.getVisibility() == View.VISIBLE;
+        // Not the song whose name showed last: coming back from an app with the same song playing shows no name
+        boolean newSong = on && !song.equals(islandNamed);
+        islandSong = song;
+        if (on) {
+            if (art != null) islandArt.setImageBitmap(art);
+            else islandArt.setImageResource(R.drawable.ic_music);
+            islandArt.setAlpha(playing ? 1f : 0.6f);
+            islandBars.setPlaying(playing);
+            islandTitle.setText(song);
+        }
+        if (on != wasOn) {
+            islandArt.setVisibility(on ? View.VISIBLE : View.GONE);
+            islandBars.setVisibility(on ? View.VISIBLE : View.GONE);
+            // The art sits as far in from the pill's round end as from its top and bottom (9 dp all round)
+            timePill.setPaddingRelative((int) dp(on ? 9 : 15), 0, (int) dp(on ? 17 : 15), 0);
+            if (!on) {
+                main.removeCallbacks(islandTitleOff);
+                islandTitle.animate().cancel();
+                islandTitle.setVisibility(View.GONE);
+                timePillClock.animate().cancel();
+                timePillClock.setVisibility(View.VISIBLE);
+                timePillClock.setAlpha(1f);
+            }
+            resizeIsland();
+        }
+        // A new song (or music starting) on the folded pill: its name, for a moment
+        if (newSong && playing && compact && barFolded) {
+            islandNamed = song;
+            showIslandTitle(true);
+        }
+        else if (!on || !newSong) islandBars.invalidate(); // the beat, started again if it had stopped
+    }
+
+    private void showIslandTitle(boolean show) {
+        main.removeCallbacks(islandTitleOff);
+        if (show) main.postDelayed(islandTitleOff, ISLAND_TITLE_MS);
+        boolean showing = islandTitle.getVisibility() == View.VISIBLE;
+        if (show == showing) return;
+        if (show) {
+            islandTitle.setAlpha(0f);
+            islandTitle.setVisibility(View.VISIBLE);
+            timePillClock.setVisibility(View.INVISIBLE); // the title alone sets the width (a short one keeps the time's)
+            resizeIsland();
+            islandTitle.animate().alpha(1f).setStartDelay(180).setDuration(220).setInterpolator(ease).start();
+        } else {
+            // The name fades, then the pill shrinks back round the time as it returns
+            islandTitle.animate().alpha(0f).setStartDelay(0).setDuration(160).setInterpolator(ease).withEndAction(() -> {
+                islandTitle.setVisibility(View.GONE);
+                timePillClock.setVisibility(View.VISIBLE);
+                timePillClock.setAlpha(0f);
+                resizeIsland();
+                timePillClock.animate().alpha(1f).setStartDelay(120).setDuration(220).setInterpolator(ease).start();
+            }).start();
+        }
+    }
+
+    /** The pill springs to the width of what it now holds, with a little wobble, as the Dynamic Island does. */
+    private void resizeIsland() {
+        if (islandSize != null) islandSize.cancel();
+        ViewGroup.LayoutParams lp = timePill.getLayoutParams();
+        int from = timePill.getWidth();
+        timePill.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(timePill.getHeight() > 0 ? timePill.getHeight() : (int) dp(40), View.MeasureSpec.EXACTLY));
+        int to = timePill.getMeasuredWidth();
+        if (from == 0 || from == to || timePill.getVisibility() != View.VISIBLE || timePill.getAlpha() == 0) {
+            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            timePill.setLayoutParams(lp);
+            return;
+        }
+        islandSize = ValueAnimator.ofInt(from, to);
+        islandSize.setDuration(560);
+        islandSize.setInterpolator(new OvershootInterpolator(1.6f));
+        islandSize.addUpdateListener(a -> {
+            lp.width = (int) a.getAnimatedValue();
+            timePill.setLayoutParams(lp);
+            look.invalidateFrost(); // a frosted pill shows the background at its new size
+        });
+        islandSize.addListener(new android.animation.AnimatorListenerAdapter() {
+            boolean cancelled;
+            @Override public void onAnimationCancel(Animator a) { cancelled = true; }
+            @Override public void onAnimationEnd(Animator a) {
+                if (cancelled) return;
+                lp.width = ViewGroup.LayoutParams.WRAP_CONTENT; // a new minute's width from here on
+                timePill.setLayoutParams(lp);
+            }
+        });
+        islandSize.start();
     }
 
     /** Now Playing is only there while something plays or is paused; focus on it moves to Wi-Fi when it goes. */
@@ -2911,16 +3126,27 @@ public class HomeActivity extends Activity {
         return pills[PILL_MEDIA].getVisibility() == View.VISIBLE ? PILL_MEDIA : PILL_WIFI;
     }
 
-    /** Menu on the pill: play/pause what's loaded (Select opens the app instead). */
-    private void toggleMedia() {
+    /**
+     * The remote's rewind and fast-forward keys (and skip back / forward, on remotes that have those) on the
+     * home screen: previous and next song or video in what's playing or paused. Players often ignore those
+     * keys from the background (Spotify does), while they all take previous and next. One step per press,
+     * however long it's held. Anything else (nothing loaded, or a player without previous/next) goes on to
+     * the system as before.
+     */
+    private boolean skipKey(KeyEvent event) {
+        int key = event.getKeyCode();
+        boolean next = key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD;
+        if (!next && key != KeyEvent.KEYCODE_MEDIA_REWIND && key != KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD) return false;
         PlaybackState state = media == null ? null : media.getPlaybackState();
-        if (state == null || media.getMetadata() == null) {
-            notice(getString(R.string.media_nothing));
-        } else if (state.getState() == PlaybackState.STATE_PLAYING) {
-            media.getTransportControls().pause();
-        } else {
-            media.getTransportControls().play();
+        if (state == null || media.getMetadata() == null) return false;
+        if (!mediaActive(state) && state.getState() != PlaybackState.STATE_PAUSED) return false;
+        long need = next ? PlaybackState.ACTION_SKIP_TO_NEXT : PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+        if ((state.getActions() & need) == 0) return false;
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            if (next) media.getTransportControls().skipToNext();
+            else media.getTransportControls().skipToPrevious();
         }
+        return true; // its up and repeats too, so the system doesn't act on the same press
     }
 
     private void openMediaApp() {
