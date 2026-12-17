@@ -13,7 +13,7 @@ Fire TV와 Android TV를 위한 Apple TV 스타일의 깔끔한 홈 화면입니
 
 <br>
 
-https://github.com/user-attachments/assets/b1d7d732-cfc4-4589-bab3-ee92b436d2bc
+https://github.com/user-attachments/assets/d80f9010-a4d4-4c98-b9ee-e03829056404
 
 </div>
 
