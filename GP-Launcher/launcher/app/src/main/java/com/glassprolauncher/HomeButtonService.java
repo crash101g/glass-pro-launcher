@@ -48,6 +48,26 @@ public class HomeButtonService extends AccessibilityService {
     }
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long lastLaunch;
+    /**
+     * Some Fire TV sticks open Fire OS's Network page by themselves at boot while Wi-Fi is still
+     * connecting, and with Glass taking over from Amazon's home nothing closes it again. Only in the
+     * first minutes after boot, only when the user didn't open it (see bootNetworkPage), and only a
+     * few times, in case Fire OS insists.
+     */
+    private static final long NETWORK_PAGE_WINDOW = 2 * 60_000L;
+    // Generous: a busy TV just after boot can take 6 s and more to show the page a key or the Wi-Fi pill opened
+    private static final long NETWORK_PAGE_KEY_GAP = 15_000L;
+    private static final int NETWORK_PAGE_MAX_COVERS = 3;
+    private int networkPageCovers;
+    private long lastKey = -NETWORK_PAGE_KEY_GAP;
+    /** When Glass last opened a screen of any kind (HomeActivity.startActivity). */
+    private static volatile long lastGlassOpen = -NETWORK_PAGE_KEY_GAP;
+    /** The activity on screen before the current one, to tell Fire OS Settings › Network apart. */
+    private String foregroundCls;
+
+    static void glassOpened() {
+        lastGlassOpen = SystemClock.uptimeMillis();
+    }
     /** Amazon's home screen was the last screen to come up (the redirect may have missed it). */
     private boolean fireHomeOnTop;
     /**
@@ -370,6 +390,7 @@ public class HomeButtonService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        lastKey = SystemClock.uptimeMillis();
         if (event.getAction() == KeyEvent.ACTION_DOWN) armScreensaver();
         if (event.getKeyCode() != KeyEvent.KEYCODE_HOME) return false;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
@@ -387,10 +408,23 @@ public class HomeButtonService extends AccessibilityService {
         CharSequence pkg = event.getPackageName();
         CharSequence cls = event.getClassName();
         if (pkg == null || cls == null) return;
+        String beforePkg = foreground, beforeCls = foregroundCls;
         if (isActivity(pkg.toString(), cls.toString())) {
+            // Which screens come up at boot, for a log from a TV where the Network page is called something else
+            if (SystemClock.elapsedRealtime() < NETWORK_PAGE_WINDOW) {
+                android.util.Log.i("GlassBoot", "Screen: " + pkg + "/" + cls);
+            }
             foreground = pkg.toString();
+            foregroundCls = cls.toString();
             screenUnknown = false;
             pondShowing = cls.toString().equals(ScreensaverActivity.class.getName());
+        }
+        if (bootNetworkPage(pkg.toString(), cls.toString(), beforePkg, beforeCls)) {
+            networkPageCovers++;
+            android.util.Log.i("GlassBoot", "Fire OS opened its Network page at boot: back to Glass ("
+                    + networkPageCovers + "/" + NETWORK_PAGE_MAX_COVERS + ")");
+            openGlass();
+            return;
         }
         if (!AMAZON_LAUNCHER.contentEquals(pkg)) {
             // Google TV and others: their Home button and app exits land on the stock launcher too
@@ -415,6 +449,27 @@ public class HomeButtonService extends AccessibilityService {
             fireHomeOnTop = true;
             if (!visitingFireHome) openGlass();
         }
+    }
+
+    /** Fire OS's Network page, opened by Fire OS itself just after boot (see NETWORK_PAGE_WINDOW). */
+    private boolean bootNetworkPage(String pkg, String cls, String beforePkg, String beforeCls) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) return false;
+        if (!pkg.startsWith("com.amazon.tv.settings") || !cls.endsWith("NetworkActivity")) return false;
+        if (SystemClock.elapsedRealtime() > NETWORK_PAGE_WINDOW) return false;
+        if (networkPageCovers >= NETWORK_PAGE_MAX_COVERS) return false;
+        // Opened by the user? Glass opened something (the Wi-Fi pill) just before
+        long now = SystemClock.uptimeMillis();
+        if (now - lastGlassOpen < NETWORK_PAGE_KEY_GAP) return false;
+        // ...or the user came from Fire OS Settings (its own pages, or the launcher's settings screen)
+        if (beforePkg == null) return true;
+        if (beforePkg.startsWith("com.amazon.tv.settings")) return false;
+        boolean amazonPkg = AMAZON_LAUNCHER.equals(beforePkg);
+        if (amazonPkg && beforeCls != null && beforeCls.contains("SettingsActivity")) return false;
+        // ...or from another app, with a key pressed just before. On Glass or Amazon's home keys don't
+        // count: from there the only way in is through Glass, so pressing keys at boot changes nothing.
+        // Voice assistants aren't looked for at all.
+        boolean fromHome = beforePkg.equals(getPackageName()) || amazonPkg || isOtherHome(beforePkg, beforeCls);
+        return fromHome || now - lastKey >= NETWORK_PAGE_KEY_GAP;
     }
 
     /** A real activity of another app, not Glass, a system overlay or a popup window. */

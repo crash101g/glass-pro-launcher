@@ -3,6 +3,16 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7.4 · 2026-12-18
+
+### Fixed
+
+- **No Network page after a restart on Fire TV sticks.** Some sticks open Fire OS's Network page by themselves at
+  boot while Wi-Fi is still connecting, and it stayed up over Glass Pro Launcher. In the first two minutes after
+  boot, Glass Pro Launcher now comes back over that page (at most three times). Opening it yourself works as
+  before: from the Wi-Fi pill, from Fire OS Settings, or from another app. Fire OS 7 and 8 with the Home button
+  service on.
+
 ## 4.7.3 · 2026-12-17
 
 ### Fixed

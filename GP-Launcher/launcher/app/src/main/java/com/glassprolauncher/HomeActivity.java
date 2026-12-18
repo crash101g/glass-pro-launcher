@@ -1090,6 +1090,13 @@ public class HomeActivity extends Activity {
         return null;
     }
 
+    /** Every screen Glass opens (the Wi-Fi pill's Network page among them) is one the user asked for. */
+    @Override
+    public void startActivity(Intent intent, android.os.Bundle options) {
+        HomeButtonService.glassOpened();
+        super.startActivity(intent, options);
+    }
+
     private void launch(Intent intent) {
         try {
             startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
