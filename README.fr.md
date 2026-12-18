@@ -108,7 +108,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**Et aussi :** 🎵 la lecture en cours en haut de l'écran, et les touches retour / avance rapide de la télécommande changent de morceau depuis l'accueil · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,1 Mo, open source, sans pistage ni pubs
+**Et aussi :** 🎵 la lecture en cours en haut de l'écran (un titre trop long défile une fois pour être lu en entier), et les touches retour / avance rapide de la télécommande changent de morceau depuis l'accueil · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,1 Mo, open source, sans pistage ni pubs
 
 ## Installation
 

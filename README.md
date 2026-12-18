@@ -121,7 +121,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**Also:** 🎵 Now Playing in the top bar, and the remote's rewind / fast-forward skip songs from the home screen · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
+**Also:** 🎵 Now Playing in the top bar (a long title slides once so you can read it all), and the remote's rewind / fast-forward skip songs from the home screen · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
 Glass Pro Launcher on the dock's first app, on Fire OS 6 too · 🆕 shows what's new after each update · ⬆️ updates itself from GitHub ·
 🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 1.1 MB, open source, no trackers, no ads
 

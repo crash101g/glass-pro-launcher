@@ -138,12 +138,15 @@
             android:clipChildren="false"
             android:orientation="horizontal">
 
-            <!-- Now Playing: album art + "Title Â· Artist" while something plays; Select play/pause, Menu opens the app -->
-            <LinearLayout android:id="@+id/pillMedia" style="@style/Pill" android:paddingStart="8dp">
+            <!-- Now Playing: album art + "Title · Artist" while something plays or is paused; OK opens the app -->
+            <!-- 12dp in from either end: the art (8dp from the top and bottom) and the end of the text; the content looks
+                 centred in the pill -->
+            <LinearLayout android:id="@+id/pillMedia" style="@style/Pill" android:paddingStart="12dp"
+                android:paddingEnd="12dp">
                 <FrameLayout
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_marginEnd="10dp">
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="11dp">
                     <ImageView
                         android:id="@+id/mediaArt"
                         android:layout_width="match_parent"
@@ -153,14 +156,14 @@
                     <!-- Pause badge over the art while paused, so paused doesn't rely on dimming alone -->
                     <ImageView
                         android:id="@+id/mediaPaused"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_pause"
                         android:visibility="gone" />
                 </FrameLayout>
                 <!-- Same 200dp cap as the other pills (PillText) so a long title can't reach the clock -->
-                <TextView android:id="@+id/mediaText" style="@style/PillText"
+                <com.glassprolauncher.MarqueeText android:id="@+id/mediaText" style="@style/PillText"
                     android:text="@string/music" />
             </LinearLayout>
 
@@ -242,7 +245,7 @@
                         android:textColor="#F2FFFFFF"
                         android:textSize="19sp" />
 
-                    <TextView
+                    <com.glassprolauncher.MarqueeText
                         android:id="@+id/islandTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

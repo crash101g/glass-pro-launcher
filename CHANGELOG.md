@@ -3,6 +3,19 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7.2 · 2026-12-17
+
+### Changed
+
+- **Now Playing fits the song.** The pill is as wide as the title and artist need (up to the same cap as before), so
+  a short one no longer trails empty space; it springs to the new width when the song changes. The art and the end of
+  the text both sit 12dp in from the pill's ends, so the inside looks centred; the compact clock's time pill does the
+  same with its art and beat.
+- **A long name slides once.** When the title and artist don't fit, Now Playing waits a moment, then slides them from
+  start to end, once, with the edges fading out, and comes back to the shortened name. It does this for a new song
+  and when the focus lands on it. The time pill's song name (compact clock) does the same, and the time waits for it
+  to finish (12 seconds at most; a very long name slides faster).
+
 ## 4.7.1 · 2026-12-17
 
 ### Fixed

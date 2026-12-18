@@ -97,7 +97,8 @@ public class HomeActivity extends Activity {
     private View root, page, band, glow, pillRow;
     /** Compact clock: the time in one glass pill where the top bar folds away, and its update dot. */
     private View timePill, timePillDot;
-    private TextView timePillClock, islandTitle;
+    private TextView timePillClock;
+    private MarqueeText islandTitle;
     /** The time pill's inside: the time, and with something playing the art and the beat (they move as one). */
     private View timePillContent;
     private ImageView islandArt;
@@ -114,7 +115,8 @@ public class HomeActivity extends Activity {
      * top-right corner, so their distance from the screen's edges doesn't change.
      */
     private float pillScale = 1f;
-    private TextView dockTitle, mediaText, moveHint;
+    private TextView dockTitle, moveHint;
+    private MarqueeText mediaText;
     /** Now Playing's text width while something plays or is paused. */
     private int mediaCap;
     private ImageView wifiIcon, bluetoothIcon;
@@ -306,11 +308,8 @@ public class HomeActivity extends Activity {
         pills = new View[] {findViewById(R.id.pillMedia), findViewById(R.id.pillWifi), findViewById(R.id.pillBluetooth),
                 findViewById(R.id.pillShortcuts), findViewById(R.id.pillSettings), findViewById(R.id.pillQr)};
         mediaText = findViewById(R.id.mediaText);
-        // While something plays or is paused the text is fixed at the cap width, so the pill's left
-        // edge (and the caption under it) stays put when Select pauses or plays. With nothing
-        // playing it fits its few words instead of trailing empty space (see updateMedia).
+        // The text is as wide as the song's title and artist need, up to this cap (see updateMedia)
         mediaCap = mediaText.getMaxWidth();
-        mediaText.setWidth(mediaCap);
         mediaArt = findViewById(R.id.mediaArt);
         mediaPaused = findViewById(R.id.mediaPaused);
         moveHint = findViewById(R.id.moveHint);
@@ -1121,6 +1120,9 @@ public class HomeActivity extends Activity {
         for (int i = 0; i < pills.length; i++) {
             pills[i].setAlpha(zone == TOP && i != topIdx ? 0.6f : 1f);
         }
+        boolean onMedia = zone == TOP && !barFolded && topIdx == PILL_MEDIA;
+        if (onMedia && !mediaFocused) mediaText.runOnce(); // landing on Now Playing: a long name slides once
+        mediaFocused = onMedia;
 
         // Down from the dock slides the whole page up; deeper rows scroll the grid itself.
         // While moving a tile in the dock, the page stays up too, so the first grid row (where a
@@ -2978,12 +2980,20 @@ public class HomeActivity extends Activity {
         }
         showMediaPill(true);
         boolean isPlaying = now != null && now.getState() == PlaybackState.STATE_PLAYING;
-        mediaText.setWidth(mediaCap);
         // Paused shows as the badge on the art (below), so the text keeps its room for the title; screen
         // readers still hear it
-        mediaText.setText(mediaLabel("", title, meta.getText(MediaMetadata.METADATA_KEY_ARTIST)));
+        CharSequence by = meta.getText(MediaMetadata.METADATA_KEY_ARTIST);
+        String clean = cleanTitle(title);
+        String whole = TextUtils.isEmpty(by) ? clean : clean + SEPARATOR + by;
+        boolean newSong = !whole.equals(mediaSong);
+        mediaSong = whole;
+        mediaText.setTexts(mediaLabel("", title, by), whole);
+        // As wide as the title and artist need, up to the cap; a longer one slides once to show the rest
+        sizeMediaText((int) Math.ceil(Math.min(mediaCap, mediaText.wholeWidth()))
+                + mediaText.getCompoundPaddingLeft() + mediaText.getCompoundPaddingRight());
+        if (newSong && !(compact && barFolded)) mediaText.runOnce();
         pills[PILL_MEDIA].setContentDescription(isPlaying ? null
-                : getString(R.string.media_paused) + SEPARATOR + mediaText.getText());
+                : getString(R.string.media_paused) + SEPARATOR + whole);
 
         Bitmap art = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
         if (art == null) art = meta.getBitmap(MediaMetadata.METADATA_KEY_ART);
@@ -3002,10 +3012,36 @@ public class HomeActivity extends Activity {
         updateHintBar();
     }
 
+    /** The song Now Playing shows (title · artist), so a new one can be told from an update to the same one. */
+    private String mediaSong;
+    private ValueAnimator mediaSize;
+    /** Whether the focus was on Now Playing at the last focus change: landing on it slides a long name once. */
+    private boolean mediaFocused;
+
+    /**
+     * Now Playing's text springs to its new width (a new song), as the time pill does; the buttons beside it
+     * move with it. Hidden, or not laid out yet, it just takes the width.
+     */
+    private void sizeMediaText(int to) {
+        if (mediaSize != null) mediaSize.cancel();
+        int from = mediaText.getWidth();
+        if (from == 0 || from == to || !pills[PILL_MEDIA].isShown()) {
+            mediaText.setWidth(to);
+            return;
+        }
+        mediaSize = ValueAnimator.ofInt(from, to);
+        mediaSize.setDuration(560);
+        mediaSize.setInterpolator(new OvershootInterpolator(1.6f));
+        mediaSize.addUpdateListener(a -> mediaText.setWidth((int) a.getAnimatedValue()));
+        mediaSize.start();
+    }
+
     // ---------------------------------------------------------------- compact clock: the Dynamic Island
 
     /** How long a new song's name shows in the time pill before the time comes back. */
     private static final long ISLAND_TITLE_MS = 5000;
+    /** However long the name: the time is gone no longer than this. */
+    private static final long ISLAND_TITLE_MAX_MS = 12_000;
     /** The song the island shows (title · artist), or null with nothing playing. */
     private String islandSong;
     /** The last song whose name the island showed. */
@@ -3032,13 +3068,13 @@ public class HomeActivity extends Activity {
             else islandArt.setImageResource(R.drawable.ic_music);
             islandArt.setAlpha(playing ? 1f : 0.6f);
             islandBars.setPlaying(playing);
-            islandTitle.setText(song);
+            islandTitle.setTexts(song, song);
         }
         if (on != wasOn) {
             islandArt.setVisibility(on ? View.VISIBLE : View.GONE);
             islandBars.setVisibility(on ? View.VISIBLE : View.GONE);
-            // The art sits as far in from the pill's round end as from its top and bottom (9 dp all round)
-            timePill.setPaddingRelative((int) dp(on ? 9 : 15), 0, (int) dp(on ? 17 : 15), 0);
+            // The art and the beat sit 12 dp in from the pill's ends, as Now Playing's art and text do: centred
+            timePill.setPaddingRelative((int) dp(on ? 12 : 15), 0, (int) dp(on ? 12 : 15), 0);
             if (!on) {
                 main.removeCallbacks(islandTitleOff);
                 islandTitle.animate().cancel();
@@ -3059,7 +3095,13 @@ public class HomeActivity extends Activity {
 
     private void showIslandTitle(boolean show) {
         main.removeCallbacks(islandTitleOff);
-        if (show) main.postDelayed(islandTitleOff, ISLAND_TITLE_MS);
+        if (show) {
+            // A name too long for the pill slides once to show the rest: the time comes back after that
+            long slide = islandTitle.runTime(islandTitle.getMaxWidth()) + 400; // + the fade in
+            main.postDelayed(islandTitleOff, Math.min(ISLAND_TITLE_MAX_MS, Math.max(ISLAND_TITLE_MS, slide)));
+        } else {
+            islandTitle.stop();
+        }
         boolean showing = islandTitle.getVisibility() == View.VISIBLE;
         if (show == showing) return;
         if (show) {
@@ -3068,6 +3110,7 @@ public class HomeActivity extends Activity {
             timePillClock.setVisibility(View.INVISIBLE); // the title alone sets the width (a short one keeps the time's)
             resizeIsland();
             islandTitle.animate().alpha(1f).setStartDelay(180).setDuration(220).setInterpolator(ease).start();
+            islandTitle.runOnce();
         } else {
             // The name fades, then the pill shrinks back round the time as it returns
             islandTitle.animate().alpha(0f).setStartDelay(0).setDuration(160).setInterpolator(ease).withEndAction(() -> {
