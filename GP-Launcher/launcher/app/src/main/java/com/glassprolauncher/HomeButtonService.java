@@ -188,7 +188,23 @@ public class HomeButtonService extends AccessibilityService {
             if (!Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) return;
             HomeButtonService service = running;
             if (service != null) service.openGlass();
-            else openAfterUpdate = true;
+            else {
+                openAfterUpdate = true;
+                // Until the service is back (seconds), the app used before shows. Android 9 and older let Glass
+                // open itself now; newer ones refuse a start from the background, so there it isn't tried
+                if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.P) openNow(context);
+            }
+        }
+    }
+
+    /**
+     * Opens Glass after an update without waiting for the service (Android 9 and older only).
+     */
+    private static void openNow(Context context) {
+        try {
+            context.startActivity(new Intent(context, HomeActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        } catch (RuntimeException ignored) {
         }
     }
 

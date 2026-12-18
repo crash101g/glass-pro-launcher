@@ -2246,6 +2246,7 @@ public class HomeActivity extends Activity {
         look.setPanelsHidden(true); // no live blur while nothing frosted shows
         alignBar(true); // compact clock: the time pill slides into the corner
         hidePeek(); // a Wi-Fi / Bluetooth status peek goes with the focus frame
+        mediaText.hold(); // a long song name slides when the buttons are back, not while they fade
         // The top bar as it shows now: its buttons, or folded into the time pill (compact clock), which, like
         // the big clock, goes only if the clock is set to fade too
         View bar = barFolded ? (fadeClock ? timePill : null) : pillRow;
@@ -2268,6 +2269,7 @@ public class HomeActivity extends Activity {
         }
         updateDockTitle(animate); // the name and the glow come back at their usual strength
         main.postDelayed(islandBars::invalidate, 300); // the time pill's beat, if it stopped while it had faded
+        mediaText.resume(); // a song that came while the dock was away: its long name slides now
     }
 
     // ---------------------------------------------------------------- compact clock: the top bar folds into the time
@@ -2909,7 +2911,9 @@ public class HomeActivity extends Activity {
     private CharSequence mediaLabel(String prefix, CharSequence title, CharSequence artist) {
         String clean = cleanTitle(title);
         TextPaint paint = mediaText.getPaint();
-        float cap = (mediaText.getMaxWidth() > 0 ? mediaText.getMaxWidth() : dp(200)) - paint.measureText(prefix);
+        // The cap, not the text's max width: setWidth() made that the last song's width
+        float cap = (mediaCap > 0 ? mediaCap : dp(200)) - mediaText.getCompoundPaddingLeft()
+                - mediaText.getCompoundPaddingRight() - paint.measureText(prefix);
         if (TextUtils.isEmpty(artist)) return prefix + TextUtils.ellipsize(clean, paint, cap, TextUtils.TruncateAt.END);
         float sep = paint.measureText(SEPARATOR);
         float artistWidth = paint.measureText(artist, 0, artist.length());
@@ -2987,9 +2991,11 @@ public class HomeActivity extends Activity {
         String whole = TextUtils.isEmpty(by) ? clean : clean + SEPARATOR + by;
         boolean newSong = !whole.equals(mediaSong);
         mediaSong = whole;
-        mediaText.setTexts(mediaLabel("", title, by), whole);
-        // As wide as the title and artist need, up to the cap; a longer one slides once to show the rest
-        sizeMediaText((int) Math.ceil(Math.min(mediaCap, mediaText.wholeWidth()))
+        CharSequence label = mediaLabel("", title, by);
+        mediaText.setTexts(label, whole);
+        // As wide as the (shortened) title and artist, so the text ends as far in from the pill's end as the art
+        // starts; a name cut short slides once to show the rest
+        sizeMediaText((int) Math.ceil(mediaText.getPaint().measureText(label, 0, label.length()))
                 + mediaText.getCompoundPaddingLeft() + mediaText.getCompoundPaddingRight());
         if (newSong && !(compact && barFolded)) mediaText.runOnce();
         pills[PILL_MEDIA].setContentDescription(isPlaying ? null
@@ -3006,7 +3012,7 @@ public class HomeActivity extends Activity {
         // Paused: a pause badge on the art, with the art and text dimmed a little
         mediaPaused.setVisibility(playing ? View.GONE : View.VISIBLE);
         mediaArt.setAlpha(playing ? 1f : 0.5f);
-        mediaText.setAlpha(playing ? 1f : 0.75f);
+        mediaText.setRestAlpha(playing ? 1f : 0.75f);
         CharSequence artist = meta.getText(MediaMetadata.METADATA_KEY_ARTIST);
         updateIsland(cleanTitle(title), artist, art, playing);
         updateHintBar();
@@ -3015,6 +3021,7 @@ public class HomeActivity extends Activity {
     /** The song Now Playing shows (title · artist), so a new one can be told from an update to the same one. */
     private String mediaSong;
     private ValueAnimator mediaSize;
+    private int mediaSizeTo;
     /** Whether the focus was on Now Playing at the last focus change: landing on it slides a long name once. */
     private boolean mediaFocused;
 
@@ -3023,7 +3030,10 @@ public class HomeActivity extends Activity {
      * move with it. Hidden, or not laid out yet, it just takes the width.
      */
     private void sizeMediaText(int to) {
+        // The player sends updates often (each second, for some): the same width carries on springing
+        if (mediaSize != null && mediaSize.isRunning() && to == mediaSizeTo) return;
         if (mediaSize != null) mediaSize.cancel();
+        mediaSizeTo = to;
         int from = mediaText.getWidth();
         if (from == 0 || from == to || !pills[PILL_MEDIA].isShown()) {
             mediaText.setWidth(to);
@@ -3097,8 +3107,11 @@ public class HomeActivity extends Activity {
         main.removeCallbacks(islandTitleOff);
         if (show) {
             // A name too long for the pill slides once to show the rest: the time comes back after that
-            long slide = islandTitle.runTime(islandTitle.getMaxWidth()) + 400; // + the fade in
+            long slide = islandTitle.runTime(islandTitle.getMaxWidth()) + 1000; // + a moment on the short name
             main.postDelayed(islandTitleOff, Math.min(ISLAND_TITLE_MAX_MS, Math.max(ISLAND_TITLE_MS, slide)));
+            // Also when a name is already up (the next song came quickly, or the artist came a moment after the
+            // title): the slide starts over for the name now showing
+            islandTitle.runOnce();
         } else {
             islandTitle.stop();
         }
@@ -3110,7 +3123,6 @@ public class HomeActivity extends Activity {
             timePillClock.setVisibility(View.INVISIBLE); // the title alone sets the width (a short one keeps the time's)
             resizeIsland();
             islandTitle.animate().alpha(1f).setStartDelay(180).setDuration(220).setInterpolator(ease).start();
-            islandTitle.runOnce();
         } else {
             // The name fades, then the pill shrinks back round the time as it returns
             islandTitle.animate().alpha(0f).setStartDelay(0).setDuration(160).setInterpolator(ease).withEndAction(() -> {

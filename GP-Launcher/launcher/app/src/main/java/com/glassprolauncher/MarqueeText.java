@@ -6,6 +6,7 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.TextView;
 
@@ -32,6 +33,10 @@ public class MarqueeText extends TextView {
     private CharSequence rest = "", whole = "";
     private ValueAnimator slide;
     private float fadeTo = -1; // while it fades back: the alpha it ends on; else -1
+    /** A slide is owed: it was due while the line couldn't be seen (faded away with the dock). */
+    private boolean owed;
+    /** Waiting out LEAD_MS before a slide. */
+    private boolean leading;
     private final float density;
 
     private final Runnable start = this::startSlide;
@@ -75,13 +80,19 @@ public class MarqueeText extends TextView {
     /** Slides once, after a moment at the start, if the whole text doesn't fit; otherwise does nothing. */
     void runOnce() {
         stop();
+        leading = true;
         postDelayed(start, LEAD_MS);
     }
 
     private void startSlide() {
+        leading = false;
         int room = room();
         float over = wholeWidth() - room;
-        if (room <= 0 || over <= 0 || !isShown()) return;
+        if (room <= 0 || over <= 0) return;
+        if (!seen()) { // a new song while the dock is away: the slide waits for it to come back
+            owed = true;
+            return;
+        }
         setEllipsize(null);
         setText(whole);
         scrollTo(0, 0);
@@ -93,10 +104,32 @@ public class MarqueeText extends TextView {
             boolean cancelled;
             @Override public void onAnimationCancel(Animator a) { cancelled = true; }
             @Override public void onAnimationEnd(Animator a) {
-                if (!cancelled) postDelayed(back, HOLD_MS);
+                if (cancelled) return;
+                slide = null;
+                postDelayed(back, HOLD_MS);
             }
         });
         slide.start();
+    }
+
+    /** Going out of sight (the dock fading away): a slide due or under way is owed for when it's back. */
+    void hold() {
+        boolean due = owed || leading || slide != null || getEllipsize() == null;
+        stop();
+        owed = due;
+    }
+
+    /** Back in sight: slides now if one is owed. */
+    void resume() {
+        if (owed) runOnce();
+    }
+
+    private boolean seen() {
+        if (!isShown()) return false;
+        for (View v = this; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+            if (v.getAlpha() <= 0f) return false;
+        }
+        return true;
     }
 
     /** Fades out at the end, comes back on the shortened text at the start. */
@@ -114,8 +147,16 @@ public class MarqueeText extends TextView {
         scrollTo(0, 0);
     }
 
+    /** Its alpha when not sliding (dimmed while paused): kept for the end of a fade back under way. */
+    void setRestAlpha(float alpha) {
+        if (fadeTo >= 0) fadeTo = alpha;
+        else setAlpha(alpha);
+    }
+
     /** Back to the shortened text at once, nothing pending. */
     void stop() {
+        owed = false;
+        leading = false;
         removeCallbacks(start);
         removeCallbacks(back);
         if (slide != null) {

@@ -3,6 +3,23 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7.3 · 2026-12-17
+
+### Fixed
+
+- **A long name slides on every song change.** After a shorter song, Now Playing cut the next name down to the
+  shorter song's width and often didn't slide it; it now uses the full width, and the pill ends
+  12dp after the shortened name, as the art starts 12dp in. A song that changes while the dock is
+  away slides its name when the dock comes back, not unseen. The time pill's name slides again when the next song
+  comes while the last name is still up, or the artist arrives a moment after the title, and rests on the shortened
+  name for a moment before the time comes back.
+- **Back to Glass Pro Launcher right after an update (Fire OS 6 and 7).** An update closes Glass Pro Launcher, and
+  the app used before showed for a few seconds until the Home button service was back. On Android 9 and older Glass
+  Pro Launcher now opens itself the moment the update is in; newer Fire OS doesn't allow that, so there the service
+  still brings it back.
+- **Now Playing keeps still between songs.** Players that send an update every second no longer restart its spring
+  to a new width, and pausing as a long name fades back leaves it dimmed as it should be.
+
 ## 4.7.2 · 2026-12-17
 
 ### Changed
