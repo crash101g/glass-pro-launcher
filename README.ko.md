@@ -108,6 +108,30 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 
 **그 밖에:** 🎵 상단에 재생 중인 곡 (긴 제목은 한 번 스크롤해 전부 표시, 홈 화면에서 리모컨의 되감기 / 빨리감기로 이전·다음 곡) · 📶 Wi-Fi, 유선, 블루투스 상태를 한눈에 · 🏠 홈 버튼을 누르면 언제나 Glass Pro Launcher 독의 첫 번째 앱으로(Fire OS 6에서도) · 🆕 업데이트할 때마다 새 기능 안내 · ⬆️ GitHub에서 자동 업데이트 · 🛡️ 설정에 문제가 생겨도 안전한 모습으로 시작 · 🪶 약 1.1 MB, 오픈 소스, 추적 없음, 광고 없음
 
+## 🔐 처음 실행할 때: Glass Pro Launcher가 요청하는 권한
+
+Glass Pro Launcher를 응원해 주셔서 감사합니다!
+
+**다음 두 가지 안내가 나타납니다**
+
+1. **연결 요청(VPN):** 한 번만 사용하며, TV 자체의 ADB에 연결하기 위한 것입니다. 어떤 서버도 거치지 않고, 설정이 끝나면 자동으로 닫힙니다.
+2. **"USB 디버깅을 허용하시겠습니까?":** "항상 허용"을 체크한 뒤 "확인"을 누르세요.
+
+**켜지는 권한** (모두 TV에서 진행되며 컴퓨터가 필요 없습니다)
+
+- `WRITE_SECURE_SETTINGS`: 홈 버튼 서비스를 켜진 상태로 유지
+- `ACCESS_FINE_LOCATION`: Wi-Fi 이름 읽기 (위치는 읽지 않습니다)
+- `READ_EXTERNAL_STORAGE`: "아이콘 변경"에서 사진 선택
+- `REQUEST_INSTALL_PACKAGES`: 앱에서 바로 업데이트 설치
+- 알림 접근: "재생 중"에 곡 정보를 표시하고 재생 제어
+- 접근성 서비스: 홈 버튼으로 Glass Pro Launcher에 돌아가고, 사용하지 않는 시간을 감지해 잉어 연못 표시
+- `BLUETOOTH_CONNECT` (Android 12 이상): 블루투스 버튼에 켜짐 / 꺼짐 표시
+- `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `DUMP` (Fire OS 6만): Fire OS 6은 홈 버튼 서비스를 지원하지 않아 이 권한들로 대신하며, 잉어 연못을 위해 사용하지 않는 시간을 감지
+
+**ADB Shell의 초록 불**
+
+설정이 끝나면 설정 › ADB Shell에 초록 불이 켜집니다. 접근성 서비스나 알림 접근을 끄거나, Fire OS 대규모 업데이트 후, 또는 앱을 다시 설치하면 빨간 불로 바뀝니다. 설정 › ADB Shell › "권한 다시 설정"으로 되돌릴 수 있습니다.
+
 ## 설치
 
 1. **TV에서:** 설정 › My Fire TV › 정보에서 이름을 7번 클릭합니다. 개발자 옵션에서 **ADB 디버깅**과

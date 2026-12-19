@@ -108,6 +108,30 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 
 **另外：** 🎵 頂列顯示正在播放（太長的歌名會捲動一次顯示全部；主畫面上遙控器的倒轉 / 快轉可切上一首 / 下一首） · 📶 一眼看到 Wi-Fi、乙太網路和藍牙狀態 · 🏠 Home 鍵永遠回到 Glass Pro Launcher 的 Dock 第一個 App，Fire OS 6 也可以 · 🆕 每次更新後顯示新功能 · ⬆️ 從 GitHub 自動更新 · 🛡️ 設定出問題時自動改用安全外觀 · 🪶 約 1.1 MB，開源，沒有追蹤，沒有廣告
 
+## 🔐 首次啟動：Glass Pro Launcher 需要的權限
+
+感謝你支持 Glass Pro Launcher！
+
+**接下來會出現兩個提示**
+
+1. **連線要求（VPN）：** 僅使用一次，用來連接電視本身的 ADB，不經過任何伺服器，設定完成後自動關閉。
+2. **「允許 USB 偵錯嗎？」：** 請勾選「一律允許」，再按「確定」。
+
+**將會開啟的權限**（全程在電視上完成，不需要電腦）
+
+- `WRITE_SECURE_SETTINGS`：讓 Home 鍵服務保持開啟
+- `ACCESS_FINE_LOCATION`：讀取 Wi-Fi 名稱（不會讀取你的位置）
+- `READ_EXTERNAL_STORAGE`：「更換圖示」時選擇照片
+- `REQUEST_INSTALL_PACKAGES`：在 App 內直接安裝更新
+- 通知存取：「播放中」顯示歌曲資訊並控制播放
+- 無障礙服務：按 Home 鍵回到 Glass Pro Launcher，並偵測閒置時間以顯示錦鯉池
+- `BLUETOOTH_CONNECT`（Android 12 以上）：藍牙按鈕顯示開關狀態
+- `GET_USAGE_STATS`、`SYSTEM_ALERT_WINDOW`、`DUMP`（僅 Fire OS 6）：Fire OS 6 不支援 Home 鍵服務，改用這些權限代替，並偵測閒置時間以顯示錦鯉池
+
+**ADB Shell 綠燈**
+
+設定完成後，設定 › ADB Shell 會顯示綠燈。若關閉了無障礙服務或通知存取、Fire OS 大版本更新，或重新安裝 App，就會變成紅燈；到設定 › ADB Shell › 重新設定權限即可恢復。
+
 ## 安裝
 
 1. **在電視上：** 設定 › My Fire TV › About，連按名稱 7 次。在 Developer Options 開啟 **ADB debugging** 和

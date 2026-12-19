@@ -110,6 +110,30 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 
 **Et aussi :** 🎵 la lecture en cours en haut de l'écran (un titre trop long défile une fois pour être lu en entier), et les touches retour / avance rapide de la télécommande changent de morceau depuis l'accueil · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,1 Mo, open source, sans pistage ni pubs
 
+## 🔐 Premier lancement : ce que demande Glass Pro Launcher
+
+Merci de soutenir Glass Pro Launcher !
+
+**Deux demandes s'affichent ensuite**
+
+1. **Demande de connexion (VPN) :** utilisée une seule fois, pour joindre l'ADB du téléviseur lui-même. Rien ne passe par un serveur, et elle se ferme d'elle-même une fois la configuration terminée.
+2. **« Autoriser le débogage USB ? » :** cochez **Toujours autoriser**, puis appuyez sur **OK**.
+
+**Autorisations activées** (tout se fait sur le téléviseur, sans ordinateur)
+
+- `WRITE_SECURE_SETTINGS` : garde le service du bouton Accueil activé
+- `ACCESS_FINE_LOCATION` : lit le nom du Wi-Fi (votre position n'est jamais lue)
+- `READ_EXTERNAL_STORAGE` : choisit des photos dans **Changer l'icône**
+- `REQUEST_INSTALL_PACKAGES` : installe les mises à jour directement depuis l'app
+- Accès aux notifications : « En lecture » affiche le morceau et contrôle la lecture
+- Service d'accessibilité : Accueil ramène à Glass Pro Launcher, et l'inactivité est détectée pour afficher le bassin de koïs
+- `BLUETOOTH_CONNECT` (Android 12 et plus) : le bouton Bluetooth indique s'il est activé
+- `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `DUMP` (Fire OS 6 uniquement) : Fire OS 6 ne prend pas en charge le service du bouton Accueil, ces autorisations le remplacent et détectent l'inactivité pour le bassin de koïs
+
+**Le voyant vert d'ADB Shell**
+
+Une fois la configuration terminée, Réglages › ADB Shell affiche un voyant vert. Il passe au rouge si le service d'accessibilité ou l'accès aux notifications est désactivé, après une mise à jour majeure de Fire OS, ou après une réinstallation de l'app ; Réglages › ADB Shell › **Refaire les autorisations** le rétablit.
+
 ## Installation
 
 1. **Sur la TV :** Paramètres › Ma Fire TV › À propos, cliquez 7 fois sur le nom. Dans les Options pour les développeurs,

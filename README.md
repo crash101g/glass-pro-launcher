@@ -125,6 +125,30 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 Glass Pro Launcher on the dock's first app, on Fire OS 6 too · 🆕 shows what's new after each update · ⬆️ updates itself from GitHub ·
 🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 1.1 MB, open source, no trackers, no ads
 
+## 🔐 First launch: what Glass Pro Launcher asks for
+
+Thanks for supporting Glass Pro Launcher!
+
+**Two prompts come up next**
+
+1. **Connection request (VPN):** used only once, to reach the TV's own ADB. Nothing goes through any server, and it closes by itself when setup is done.
+2. **"Allow USB debugging?":** tick **Always allow**, then press **OK**.
+
+**Permissions it turns on** (all on the TV, no computer needed)
+
+- `WRITE_SECURE_SETTINGS`: keeps the Home button service on
+- `ACCESS_FINE_LOCATION`: reads the Wi-Fi name (your location is never read)
+- `READ_EXTERNAL_STORAGE`: picks photos in **Change Icon**
+- `REQUEST_INSTALL_PACKAGES`: installs updates straight from the app
+- Notification access: Now Playing shows the song and controls playback
+- Accessibility service: Home goes back to Glass Pro Launcher, and idle time is noticed to show the koi pond
+- `BLUETOOTH_CONNECT` (Android 12 and later): the Bluetooth button shows whether it's on
+- `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `DUMP` (Fire OS 6 only): Fire OS 6 doesn't support the Home button service, so these stand in for it, and notice idle time for the koi pond
+
+**ADB Shell's green light**
+
+When setup is done, Settings › ADB Shell shows a green light. It turns red if the accessibility service or notification access is switched off, after a major Fire OS update, or after reinstalling the app; Settings › ADB Shell › **Set up permissions again** brings it back.
+
 ## Get it
 
 1. **On the TV:** Settings › My Fire TV › About, click the name 7 times. In Developer Options turn on
