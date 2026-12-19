@@ -7,11 +7,11 @@ What changed in each version. From 1.3 this is a personal fork: versions are bui
 
 ### Fixed
 
-- **No Network page after a restart on Fire TV sticks.** Some sticks open Fire OS's Network page by themselves at
-  boot while Wi-Fi is still connecting, and it stayed up over Glass Pro Launcher. In the first two minutes after
-  boot, Glass Pro Launcher now comes back over that page (at most three times). Opening it yourself works as
-  before: from the Wi-Fi pill, from Fire OS Settings, or from another app. Fire OS 7 and 8 with the Home button
-  service on.
+- **No Network page after a restart on Fire TV sticks.** On Wi-Fi, an app that starts a VPN at boot (some Home
+  button tools do) can make Fire OS open its Network page while Wi-Fi is still connecting, and it stayed up over
+  Glass Pro Launcher. Glass Pro Launcher never starts one at boot, but in the first two minutes after boot it now
+  comes back over that page (at most three times). Opening it yourself works as before: from the Wi-Fi pill, from
+  Fire OS Settings, or from another app. Fire OS 7 and 8 with the Home button service on.
 
 ## 4.7.3 · 2026-12-17
 
