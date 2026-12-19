@@ -586,6 +586,8 @@ public class CoreTest {
         assertTrue(visiting[0]);
         HomeKeeper.decide(own, own + ".HomeActivity", own, null, none, visiting); // Glass itself doesn't end it
         assertTrue(visiting[0]);
+        HomeKeeper.decide(HomeButtonService.AMAZON_HOME_STARTER, HomeButtonService.AMAZON_HOME_STARTER + ".HomeStarterActivity", own, null, none, visiting); // trampoline doesn't end it
+        assertTrue(visiting[0]);
         HomeKeeper.decide("com.netflix.ninja", "com.netflix.ninja.MainActivity", own, null, none, visiting);
         assertFalse(visiting[0]);
         visiting[0] = true;

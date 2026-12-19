@@ -37,6 +37,8 @@ import android.view.accessibility.AccessibilityNodeInfo;
 public class HomeButtonService extends AccessibilityService {
 
     static final String AMAZON_LAUNCHER = "com.amazon.tv.launcher";
+    /** Fire OS trampoline activity that enables and launches com.amazon.tv.launcher. */
+    static final String AMAZON_HOME_STARTER = "com.amazon.firehomestarter";
     private static final long RECHECK = 60_000L;
     /** A service that connects this soon after boot was racing Amazon's home to the screen. */
     private static final long BOOT_WINDOW = 3 * 60_000L;
@@ -119,8 +121,9 @@ public class HomeButtonService extends AccessibilityService {
         for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(home, 0)) {
             android.content.pm.ActivityInfo ai = ri.activityInfo;
             if (ai == null || ai.packageName.equals(context.getPackageName())
-                    || NOT_A_HOME.contains(ai.packageName) || !ai.exported || !ai.enabled) continue;
+                    || NOT_A_HOME.contains(ai.packageName) || !ai.exported) continue;
             ComponentName c = new ComponentName(ai.packageName, ai.name);
+            if (!isComponentEnabled(pm, c, ai)) continue;
             if (AMAZON_LAUNCHER.equals(ai.packageName)) return c;
             boolean system = (ai.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
             if (best == null || (system && !bestIsSystem)) {
@@ -129,6 +132,16 @@ public class HomeButtonService extends AccessibilityService {
             }
         }
         return best;
+    }
+
+    /** Runtime component state wins over the manifest default (Fire OS ships HomeActivity_vNext disabled). */
+    private static boolean isComponentEnabled(PackageManager pm, ComponentName c, android.content.pm.ActivityInfo ai) {
+        int state = pm.getComponentEnabledSetting(c);
+        if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return true;
+        if (state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                || state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+                || state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED) return false;
+        return ai.enabled;
     }
 
     /** Opens the TV's own home screen without the redirect bouncing it back. False if there is none. */
@@ -474,7 +487,8 @@ public class HomeButtonService extends AccessibilityService {
 
     /** A real activity of another app, not Glass, a system overlay or a popup window. */
     private boolean isOtherAppsScreen(String pkg, String cls) {
-        if (pkg.equals(getPackageName()) || pkg.equals("com.android.systemui")) return false;
+        if (pkg.equals(getPackageName()) || pkg.equals("com.android.systemui")
+                || pkg.equals(AMAZON_HOME_STARTER)) return false;
         return isActivity(pkg, cls);
     }
 

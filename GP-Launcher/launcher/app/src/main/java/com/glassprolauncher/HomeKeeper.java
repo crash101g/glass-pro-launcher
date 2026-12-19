@@ -108,7 +108,8 @@ public class HomeKeeper extends Service {
         if (otherHomePkg != null && otherHomePkg.equals(pkg) && otherHomeClasses.contains(cls)) {
             return visiting[0] ? NOTHING : OPEN_GLASS;
         }
-        if (!pkg.equals(ownPkg) && !pkg.equals("com.android.systemui")) visiting[0] = false; // another app ends a visit
+        if (!pkg.equals(ownPkg) && !pkg.equals("com.android.systemui")
+                && !pkg.equals(HomeButtonService.AMAZON_HOME_STARTER)) visiting[0] = false; // another app ends a visit
         return NOTHING;
     }
 

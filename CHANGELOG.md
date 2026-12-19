@@ -3,6 +3,15 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7.5 · 2026-12-19
+
+### Fixed
+
+- **System Home stays on Amazon's home screen (Fire OS 7 and 8).** On Fire OS, Amazon's stock launcher
+  (`HomeActivity_vNext`) ships disabled in its manifest and is enabled at runtime, so **System Home** could launch
+  `HomeStarterActivity` instead. Glass Pro Launcher now checks the runtime component state to open Amazon's home
+  directly, and no longer treats `HomeStarterActivity` as another app that ends the visit and jumps back.
+
 ## 4.7.4 · 2026-12-18
 
 ### Fixed
