@@ -1203,8 +1203,10 @@
       const active = pushActive();
       pickBtn.disabled = active;
       cancelBtn.hidden = !(push.state === 'waiting' || push.state === 'confirm');
-      progress.hidden = push.state !== 'upload';
-      progress.firstChild.style.width = push.pct + '%';
+      progress.hidden = !active;
+      const busy = push.state === 'waiting' || push.state === 'confirm';
+      progress.classList.toggle('busy', busy);
+      progress.firstChild.style.width = busy ? '' : push.pct + '%';
       status.hidden = !push.state;
       status.className = push.state === 'installed' ? 'good' : push.state === 'failed' ? 'warn' : 'note';
       status.style.marginTop = '12px';

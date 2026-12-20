@@ -3,6 +3,13 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7.7 · 2026-12-19
+
+### Changed
+
+- **Push APK shows activity while installing.** The progress bar now keeps moving during the waiting and TV confirmation
+  stages so it's clear Android is still finishing the install in the background.
+
 ## 4.7.6 · 2026-12-19
 
 ### Fixed
