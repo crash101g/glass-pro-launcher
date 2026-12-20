@@ -3,6 +3,14 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 4.7.6 · 2026-12-19
+
+### Fixed
+
+- **Push APK lets every phone pick `.apk`, `.apks` and `.xapk` files.** Some mobile file pickers greyed out APK files
+  because of the browser's file-type filter; the filter is now removed while the page and TV still validate the file
+  extension and ZIP header.
+
 ## 4.7.5 · 2026-12-19
 
 ### Fixed

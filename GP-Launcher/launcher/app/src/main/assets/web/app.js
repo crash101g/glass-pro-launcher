@@ -1183,7 +1183,9 @@
   });
 
   function pushCard() {
-    const pick = el('input', { type: 'file', accept: '.apk,.apks,.xapk,application/vnd.android.package-archive', class: 'hide-input',
+    // No accept filter: mobile file pickers (especially iOS Files and Android DocumentsUI) often grey out .apk/.apks/.xapk.
+    // send() and ApkPush validate the extension and ZIP header.
+    const pick = el('input', { type: 'file', class: 'hide-input',
       onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) send(f); } });
     const pickBtn = el('button', { class: 'btn primary', text: t('push_pick'), onclick: () => pick.click() });
     const cancelBtn = el('button', { class: 'btn', text: t('push_cancel'), onclick: async () => {
