@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build the Glass launcher from source, install it on the Fire TV and make it the home screen.
-#   ./install.sh             build + install + set as default home + disable Amazon launcher
+#   ./install.sh             build + install + Home redirect (Amazon launcher is never disabled)
 #   ./install.sh --no-home   build + install + open it, leave the default home alone
 # Needs: JDK 17+, Android SDK (sdk.dir in launcher/local.properties), Python venv in .venv
 # (see README). TV address: .tv-ip file or TV_IP env var.
@@ -64,6 +64,15 @@ if [ -n "$HOME_MODE" ]; then
   # Lets Glass switch the service back on by itself when Fire OS kills Glass (WebView updates do)
   "$TV" shell "pm grant $PKG android.permission.WRITE_SECURE_SETTINGS"
   log_change home-redirect-on "$PKG"
+
+  # Fire OS 6 (Android 7.1) never binds the Home button service. HomeKeeper brings Glass back after Home instead,
+  # which needs usage access (sees which app is in front; nothing leaves the TV). write-settings: 7.1 keeps app-op
+  # changes in memory for 30 minutes, so a power cut would lose it. Undone by ./restore.sh.
+  if [ "$(tvsh 'getprop ro.build.version.sdk')" -le 25 ]; then
+    echo "== Fire OS 6: usage access for HomeKeeper (Home brings Glass back)"
+    "$TV" shell "appops set $PKG GET_USAGE_STATS allow && appops write-settings"
+    log_change usage-access-on "$PKG"
+  fi
 fi
 
 "$TV" shell "am start -n $PKG/.HomeActivity" >/dev/null

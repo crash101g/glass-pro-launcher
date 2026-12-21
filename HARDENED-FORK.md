@@ -72,8 +72,9 @@ There's no in-app updater by design. To update: `git pull`, read the diff, then 
   "broken image": the launcher keeps pointing at the old APK path (`/data/app/com.glassprolauncher-1` vs `-2`).
   A restart doesn't fix it. A fresh install does: `tools/tv shell 'pm uninstall com.glassprolauncher'`, then
   `./install.sh` (Glass's own settings reset; export a backup from the phone page first if you changed them).
-- Home can't be taken over from Amazon here: the in-app setup that gave Glass usage access is off in this fork,
-  so Home stays on Amazon's launcher and Glass opens from its tile.
+- Home: Fire OS 6 never binds the Home button service, so `install.sh` gives Glass usage access (`GET_USAGE_STATS`)
+  instead. Glass's HomeKeeper then brings Glass back whenever Amazon's home comes up (after Home, and at boot); Amazon's
+  home may flash for a split second first. `./restore.sh` takes the access back; `verify.sh` lists it while it's on.
 
 ## Pulling in upstream changes
 

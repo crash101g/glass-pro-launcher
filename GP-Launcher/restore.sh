@@ -34,6 +34,11 @@ echo "== Home screen"
 HOME_ACT=$(grep '/' "$BASE/home.txt" | tail -1)
 [ -n "$HOME_ACT" ] && tvsh "cmd package set-home-activity $HOME_ACT" && echo "   default home -> $HOME_ACT"
 tvsh "cmd notification disallow_listener $PKG/$PKG.MediaListener" >/dev/null 2>&1 || true
+# Fire OS 6: take back the usage access install.sh gave HomeKeeper (Home then stays on Amazon's launcher)
+if tvsh "appops get $PKG GET_USAGE_STATS" | grep -q 'allow'; then
+  tvsh "appops set $PKG GET_USAGE_STATS default && appops write-settings"
+  echo "   usage access for $PKG -> default"; log_change usage-access-off "$PKG"
+fi
 
 if [ "$1" = "--uninstall" ]; then
   echo "== Uninstalling the launcher"
