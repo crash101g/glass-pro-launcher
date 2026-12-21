@@ -35,11 +35,13 @@ for ns in global secure system; do
   [ -s "$TMP/settings-$ns.txt" ] || fail "the $ns settings came back empty"
 done
 tvsh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME" > "$TMP/home.txt" || true
-echo "$TRACKED_SETTINGS" | while read -r ns key; do
-  printf '%s %s %s\n' "$ns" "$key" "$(tvsh "settings get $ns $key")"
-done > "$TMP/tracked-settings.txt"
-# 'settings get' says null for an unset setting, so an empty value means the TV stopped answering
-! grep -q ' $' "$TMP/tracked-settings.txt" || fail "a tracked setting came back empty"
+# One call for all of them, ending in a marker: no marker = the TV stopped answering part-way. (A value can be
+# empty for real: Fire OS sets enabled_accessibility_services to '' when it turns accessibility off.)
+cmds=$(echo "$TRACKED_SETTINGS" | while read -r ns key; do printf 'echo "%s %s $(settings get %s %s)"; ' "$ns" "$key" "$ns" "$key"; done)
+tvsh "${cmds}echo END-OF-SNAPSHOT" > "$TMP/tracked.raw"
+[ "$(tail -1 "$TMP/tracked.raw")" = END-OF-SNAPSHOT ] || fail "the tracked settings were cut short"
+sed '$d' "$TMP/tracked.raw" > "$TMP/tracked-settings.txt" && rm "$TMP/tracked.raw"
+[ "$(wc -l < "$TMP/tracked-settings.txt")" -eq "$(echo "$TRACKED_SETTINGS" | grep -c .)" ] || fail "some tracked settings are missing"
 # Still answering at the end, so nothing in between was cut off
 [ "$(tvsh 'echo ok')" = ok ] || fail "the TV stopped answering"
 
