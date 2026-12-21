@@ -483,6 +483,10 @@ public class HomeActivity extends Activity {
 
     /** Asks GitHub in the background: quiet unless asked (Check now) or a new version turned up. */
     private void checkForUpdate(boolean asked) {
+        if (!Hardening.SELF_UPDATE) { // hardened fork: no in-app updates
+            if (asked) notice(Hardening.OFF_NOTICE);
+            return;
+        }
         if (asked) notice(getString(R.string.notice_update_checking));
         if (asked || GitHubApps.due(this)) checkGitHub(); // the apps followed on GitHub with it
         Context app = getApplicationContext();
@@ -504,6 +508,7 @@ public class HomeActivity extends Activity {
     }
 
     private void installUpdate(Updater.Release update) {
+        if (!Hardening.SELF_UPDATE) { notice(Hardening.OFF_NOTICE); return; }
         notice(getString(R.string.notice_update_downloading, Updater.shown(update.version)));
         WebService.stop(this); // no phone mid-upload while the app is replaced
         Context app = getApplicationContext();
@@ -524,6 +529,7 @@ public class HomeActivity extends Activity {
 
     /** Asks GitHub about the followed apps in the background. A newer release says so once (and gets the Settings dot). */
     private void checkGitHub() {
+        if (!Hardening.GITHUB_APPS) return; // hardened fork: no GitHub app installs
         Context app = getApplicationContext();
         GitHubApps.net.execute(() -> {
             java.util.Set<String> before = new java.util.HashSet<>();
@@ -839,6 +845,7 @@ public class HomeActivity extends Activity {
      * Not now, so a stray OK doesn't start a download).
      */
     private void confirmGitHub(GitHubApps.Sub app) {
+        if (!Hardening.GITHUB_APPS) { notice(Hardening.OFF_NOTICE); return; }
         String name = GitHubApps.label(this, app.pkg), version = versionText(app);
         notice(getString(R.string.gh_notes_loading));
         io.execute(() -> {
@@ -864,6 +871,7 @@ public class HomeActivity extends Activity {
     }
 
     private void installGitHub(GitHubApps.Sub app) {
+        if (!Hardening.GITHUB_APPS) { notice(Hardening.OFF_NOTICE); return; }
         String name = GitHubApps.label(this, app.pkg), version = versionText(app);
         notice(getString(R.string.notice_gh_downloading, name, version));
         Context context = getApplicationContext();

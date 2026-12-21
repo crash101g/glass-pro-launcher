@@ -72,6 +72,7 @@ final class PondWeather {
 
     /** Updates the cache from the network if it is stale. Blocking: call off the main thread. */
     static void refresh(Context context) {
+        if (!Hardening.POND_WEATHER) return; // hardened fork: no ipwho.is / Open-Meteo calls; the pond follows the clock
         SharedPreferences p = prefs(context);
         long now = System.currentTimeMillis();
         try {

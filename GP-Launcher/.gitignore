@@ -27,3 +27,4 @@ backup/
 shots/
 debloat/disable-log.txt
 debloat/disabled-now.txt
+state/

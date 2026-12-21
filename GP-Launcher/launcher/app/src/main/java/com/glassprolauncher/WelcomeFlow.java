@@ -19,6 +19,10 @@ final class WelcomeFlow {
         SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (prefs.getBoolean(KEY_PENDING_WELCOME, false)) return true;
         if (prefs.getBoolean(KEY_SHOWN, false)) return false;
+        if (!Hardening.IN_APP_ADB) { // hardened fork: setup is done by install.sh, nothing for this flow to do
+            prefs.edit().putBoolean(KEY_SHOWN, true).remove(KEY_PENDING_WELCOME).apply();
+            return false;
+        }
         boolean fresh = isFreshInstall(ctx) && !hasLegacySetup(ctx);
         if (!fresh) {
             prefs.edit().putBoolean(KEY_SHOWN, true).apply();

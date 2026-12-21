@@ -41,6 +41,10 @@ final class PhoneCommandDispatcher {
     void dispatch(Intent intent) {
         String what = intent.getStringExtra("do");
         if (what == null) return;
+        // Hardened fork: defense in depth behind WebApi.blocked
+        if (what.startsWith("adb") && !(Hardening.IN_APP_ADB && Hardening.PHONE_ADB)) return;
+        if (what.startsWith("gh") && !Hardening.GITHUB_APPS) return;
+        if (what.startsWith("update") && !Hardening.SELF_UPDATE) return;
         switch (what) {
             case "screensaver":
                 ScreensaverActivity.start(context);

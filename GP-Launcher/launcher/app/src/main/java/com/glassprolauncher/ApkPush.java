@@ -77,6 +77,7 @@ final class ApkPush {
      * Returns the token the phone asks about. Blocking (it reads the whole upload).
      */
     static String push(Context context, InputStream body, long length, boolean bundle) throws Refused {
+        if (!Hardening.PHONE_APK_PUSH) throw new Refused("apk"); // hardened fork: defense in depth (WebApi refuses first)
         String mine;
         synchronized (ApkPush.class) {
             if (busy()) throw new Refused("busy");

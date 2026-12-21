@@ -9,14 +9,12 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Screensaver: city-level location and local weather for the koi pond's sky -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Android 11 only reveals the Wi-Fi name to apps holding location; granted by install.sh -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Hardened fork: ACCESS_FINE_LOCATION removed (it only showed the Wi-Fi name in the top bar) -->
     <!-- Optional: lets Glass switch its Home button service back on if Android ever gives up on it
          (see HomeButtonService.ensureRunning); granted over adb by install.sh -->
     <!-- Tile menu › Change icon: pictures in the Downloads folder (asked for the first time it's used) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <!-- Installing an update downloaded from GitHub Releases (Settings › Updates), and apps sent from the phone page (Push APK) -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Hardened fork: REQUEST_INSTALL_PACKAGES removed (no in-app updates, Push APK or GitHub app installs) -->
     <!-- The Bluetooth pill shows whether Bluetooth is on -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -137,15 +135,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Glass's own adb: a VPN routing one made-up address to the TV's adbd, only while a command runs -->
-        <service
-            android:name=".adb.AdbVpnService"
-            android:exported="false"
-            android:permission="android.permission.BIND_VPN_SERVICE">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
-        </service>
+        <!-- Hardened fork: Glass's own adb VPN service removed (Hardening.IN_APP_ADB) -->
 
         <!-- Fire OS won't let the Amazon launcher be disabled: this redirects Home to Glass -->
         <service
@@ -188,12 +178,6 @@
 
         <!-- Applies phone-page settings that live in the home screen's process (language, screensaver) -->
         <receiver android:name=".ApplyReceiver" android:exported="false" />
-        <receiver
-            android:name=".adb.AdbTlsRepairReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
+        <!-- Hardened fork: AdbTlsRepairReceiver removed (Hardening.IN_APP_ADB) -->
     </application>
 </manifest>

@@ -179,6 +179,7 @@ final class GitHubApps {
 
     /** Follows (or re-points) an app; then fetches its latest release and checks the file. Blocking. */
     static void follow(Context context, String pkg, String repo) {
+        if (!Hardening.GITHUB_APPS) return; // hardened fork
         String r = parseRepo(repo);
         if (r == null || installedVersion(context, pkg) == null) return;
         synchronized (lock) {
@@ -272,6 +273,7 @@ final class GitHubApps {
 
     /** Once a day with Glass's own update checks (an hour after a failed try), if anything is followed. */
     static boolean due(Context context) {
+        if (!Hardening.GITHUB_APPS) return false; // hardened fork
         SharedPreferences p = prefs(context);
         long now = System.currentTimeMillis();
         return Updater.enabled(context) && new File(context.getFilesDir(), FILE).isFile()
@@ -280,6 +282,7 @@ final class GitHubApps {
 
     /** Asks GitHub about every followed app (an unchanged release costs nothing: ETag). Blocking. */
     static void checkAll(Context context) {
+        if (!Hardening.GITHUB_APPS) return; // hardened fork
         prefs(context).edit().putLong("ghTriedAt", System.currentTimeMillis()).apply();
         SharedState.sync(context);
         List<Sub> list;

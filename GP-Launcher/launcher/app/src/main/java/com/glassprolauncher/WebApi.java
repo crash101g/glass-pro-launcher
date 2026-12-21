@@ -116,7 +116,17 @@ final class WebApi implements HttpServer.Handler {
         }
     }
 
+    /** Hardened fork: phone-page endpoints that run shell commands, install APKs or reach GitHub. */
+    static boolean blocked(String path) {
+        if (path.startsWith("/api/adb/")) return !(Hardening.IN_APP_ADB && Hardening.PHONE_ADB);
+        if (path.equals("/api/apk") || path.startsWith("/api/apk/")) return !Hardening.PHONE_APK_PUSH;
+        if (path.equals("/api/github") || path.startsWith("/api/github/")) return !Hardening.GITHUB_APPS;
+        if (path.startsWith("/api/updates/")) return !Hardening.SELF_UPDATE;
+        return false;
+    }
+
     private Response route(Request r) throws Exception {
+        if (blocked(r.path)) return error(403, "disabled");
         boolean get = "GET".equals(r.method), post = "POST".equals(r.method);
         switch (r.path) {
             case "/api/state": return get ? state() : notAllowed();

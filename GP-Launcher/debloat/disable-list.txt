@@ -1,5 +1,7 @@
 # Packages disabled with `pm disable-user --user 0`. Nothing is uninstalled.
-# restore.sh re-enables every package listed here. Lines starting with # are ignored.
+# Hardened fork: debloat.sh logs every package it actually changes; restore.sh puts the TV back to the
+# baseline from snapshot.sh. Lines starting with # are ignored.
+# Anything update-related is REFUSED by debloat.sh even if you add it here (see tools/common.sh).
 
 ## Amazon telemetry / analytics
 # protected, Fire OS refuses to disable: com.amazon.device.crashmanager
@@ -45,22 +47,21 @@ com.amazon.tv.website_launcher
 com.amazon.gamehub
 com.amazon.tahoe
 
-## Your choices: apps you don't use
-com.hbo.hbonow
-com.amazon.tv.livetv
-com.amazon.bueller.music
-com.amazon.bueller.photos
+## Your choices: apps you don't use (hardened fork: OFF by default, uncomment what you never use)
+# com.hbo.hbonow
+# com.amazon.tv.livetv
+# com.amazon.bueller.music
+# com.amazon.bueller.photos
 
-## Your choices: phone casting (Fling / DIAL)
-com.amazon.awvflingreceiver
-com.amazon.dialservice
-com.amazon.whisperplay.service.install
+## Your choices: phone casting (Fling / DIAL) (hardened fork: OFF by default, uncomment what you never use)
+# Disabling dialservice breaks casting from the YouTube/Netflix phone apps.
+# com.amazon.awvflingreceiver
+# com.amazon.dialservice
+# com.amazon.whisperplay.service.install
 
 ## Miracast screen mirroring: kept, Glass's Cast tile opens it. Uncomment if you never cast.
 # com.amazon.cast.sink
 
-## Your choices: system updates
-# protected, Fire OS refuses to disable: com.amazon.device.software.ota
-# protected, Fire OS refuses to disable: com.amazon.device.software.ota.override
-com.amazon.tv.forcedotaupdater.v2
-com.amazon.tv.easyupgrade
+## System updates: NEVER disabled in the hardened fork.
+# Upstream disabled com.amazon.tv.forcedotaupdater.v2 and com.amazon.tv.easyupgrade here, which can stop
+# Fire OS updates. debloat.sh refuses them, and verify.sh checks they are enabled.

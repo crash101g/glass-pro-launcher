@@ -1,0 +1,90 @@
+# Hardened fork (crash101g)
+
+A security-reviewed fork of [kennethlo321/glass-pro-launcher](https://github.com/kennethlo321/glass-pro-launcher)
+for one Fire TV Stick, maintained by one person. Three rules:
+
+1. **Nothing on the network can run code on the TV.** No in-app adb, no phone-page shell, no APK installs from the app.
+2. **Everything is reversible.** A baseline is recorded before the first change; `restore.sh` returns the TV to it and `verify.sh` proves it.
+3. **Fire OS updates always work.** Update components are never disabled and are checked on every `verify.sh`.
+
+What changed and why: [SECURITY-AUDIT.md](SECURITY-AUDIT.md). All feature switches: `Hardening.java`.
+
+## One-time setup (Pop!_OS / Linux)
+
+```sh
+sudo apt install openjdk-17-jdk adb python3-venv     # Android SDK: install command-line tools or Android Studio
+cd GP-Launcher
+python3 -m venv .venv && .venv/bin/pip install adb-shell
+echo "sdk.dir=$HOME/Android/Sdk" > launcher/local.properties
+echo 192.168.x.x > .tv-ip                             # Fire TV: Settings › My Fire TV › About › Network
+# Your own signing key. Back it up (password manager / USB stick); never commit it.
+mkdir -p launcher/keystore && keytool -genkeypair -keystore launcher/keystore/glass.keystore \
+  -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=crash101g"
+```
+
+On the TV: Settings › My Fire TV › Developer Options › **ADB Debugging: On**. Accept the prompt for your PC the first time.
+
+## Install, step by step
+
+| Step | Command | Changes the TV? |
+|---|---|---|
+| 1. Baseline (do this first, with the TV untouched) | `./snapshot.sh` | No |
+| 2. Optional: see what debloat would do | `./debloat.sh --dry-run` | No |
+| 3. Install the launcher | `./install.sh` | Yes, logged |
+| 4. Optional: debloat (30 packages, disabled not removed) | `./debloat.sh` | Yes, logged |
+| 5. Check | `./verify.sh` | No |
+
+Back up `GP-Launcher/state/baseline/` somewhere safe: it's what makes restore exact.
+
+## Undo
+
+```sh
+./restore.sh               # everything back to baseline: packages, settings, Amazon's home screen
+./restore.sh --uninstall   # same, and uninstall the launcher
+./restore.sh <package>     # re-enable one package
+./verify.sh                # exit 0 = matches baseline and updates OK
+```
+
+Last resort: Settings › My Fire TV › Reset to Factory Defaults. Nothing was uninstalled, so this always fully restores the stick.
+
+Also, after any upstream-app use: Developer Options › **Revoke USB debugging authorizations**, and turn ADB Debugging off when you're done working on the TV.
+
+## After a Fire OS update
+
+Updates install as normal. Afterwards:
+
+```sh
+./verify.sh          # updates OK? anything Fire OS re-enabled shows up here
+./debloat.sh         # re-applies only what's needed; already-disabled packages are skipped
+```
+
+If the Home button lands on Amazon's home, re-run `./install.sh` (it re-grants the accessibility service).
+
+## Updating the launcher
+
+There's no in-app updater by design. To update: `git pull`, read the diff, then `./install.sh`. Same key = keeps your settings.
+
+## Pulling in upstream changes
+
+```sh
+git remote add upstream https://github.com/kennethlo321/glass-pro-launcher   # once
+git fetch upstream && git log --oneline hardened..upstream/main                 # what's new
+git merge upstream/main                                                          # conflicts are usually in the gated methods
+```
+
+Review checklist before installing a merge (CI checks the starred ones automatically):
+
+- ★ `AndroidManifest.xml`: no `REQUEST_INSTALL_PACKAGES`, `ACCESS_FINE_LOCATION`, `AdbVpnService`, `AdbTlsRepairReceiver`; no new permissions you haven't read.
+- ★ `Hardening.java`: every flag still `false`; `HardeningTest` passes.
+- ★ `debloat/disable-list.txt`: nothing matching ota/update/upgrade.
+- ★ No new hard-coded URLs in `app/src/main/java` (CI fails and lists them).
+- New `/api/...` routes in `WebApi.route`: anything that runs commands or installs must go through `blocked()`.
+- New `pm`/`settings`/`appops` commands in scripts or `AdbShell.buildSetupScript`: add any new setting to `TRACKED_SETTINGS` in `tools/common.sh` so restore covers it.
+- `gradle/wrapper/gradle-wrapper.jar` changed? CI's wrapper validation must pass.
+
+Dependabot opens monthly PRs for Gradle dependencies and GitHub Actions.
+
+## Licence
+
+Personal use. `GP-Launcher/` is MIT (Fire TV Glass, ivantrj); the koi pond is PolyForm Noncommercial; upstream's own
+additions have no stated licence. See SECURITY-AUDIT.md.

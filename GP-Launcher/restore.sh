@@ -1,35 +1,44 @@
 #!/bin/sh
-# Re-enable everything the debloat disabled and give the Amazon launcher back.
-#   ./restore.sh              re-enable every package in debloat/disable-list.txt + launcher
-#   ./restore.sh <package>    re-enable just one package
-# Runs one pm command per shell call (chained pm commands can silently stop).
-DIR="$(cd "$(dirname "$0")" && pwd)"
-TV="$DIR/tools/tv"
+# Puts the TV back to the baseline from ./snapshot.sh.
+#   ./restore.sh               re-enable everything debloat.sh disabled, restore tracked settings,
+#                              give Home back to Amazon, then run ./verify.sh
+#   ./restore.sh <package>     re-enable just one package
+#   ./restore.sh --uninstall   all of the above, and uninstall the launcher too
+# Only touches what this project changed: packages that were already disabled in the baseline stay disabled.
+. "$(cd "$(dirname "$0")" && pwd)/tools/common.sh"
+need_baseline
 
-enable() {
-  printf '%-55s ' "$1"
-  "$TV" shell "pm enable --user 0 $1" | tr -d '\n'; echo
-}
+pkg_enable() { printf '%-50s %s\n' "$1" "$(tvsh "pm enable --user 0 $1" | head -1)"; log_change pkg-enabled "$1"; }
 
-if [ -n "$1" ]; then enable "$1"; exit 0; fi
+if [ -n "$1" ] && [ "$1" != "--uninstall" ]; then pkg_enable "$1"; exit 0; fi
 
-grep -v '^#' "$DIR/debloat/disable-list.txt" | grep -v '^$' | while read -r pkg; do enable "$pkg"; done
+echo "== Packages"
+# Everything disabled now that wasn't disabled in the baseline: covers debloat.sh, older upstream
+# scripts and manual changes alike.
+tvsh "pm list packages -d" | sed 's/^package://' | sort > "$STATE/.disabled-now"
+comm -23 "$STATE/.disabled-now" "$BASE/packages-disabled.txt" | while read -r pkg; do pkg_enable "$pkg"; done
+rm -f "$STATE/.disabled-now"
 
-# Launcher: re-enable Amazon's home screen and make it the default again
-enable com.amazon.tv.launcher
-enable com.amazon.firehomestarter
-"$TV" shell "cmd package set-home-activity com.amazon.tv.launcher/.ui.HomeActivity_vNext"
+echo "== Settings (back to baseline values)"
+while read -r ns key value; do
+  if [ "$value" = "null" ] || [ -z "$value" ]; then
+    tvsh "settings delete $ns $key" >/dev/null; echo "   $ns $key -> (deleted)"
+  else
+    # values are passed single-quoted: they can hold ':' and '/'
+    tvsh "settings put $ns $key '$value'"; echo "   $ns $key -> $value"
+  fi
+done < "$BASE/tracked-settings.txt"
+log_change settings-restored baseline
 
-# Turn off Glass's Home-button accessibility service, keeping any others you enabled
-SVC=com.glassprolauncher/com.glassprolauncher.HomeButtonService
-CUR=$("$TV" shell "settings get secure enabled_accessibility_services" | tr -d '\r\n')
-REST=$(printf '%s' "$CUR" | tr ':' '\n' | grep -v "^$SVC\$" | grep -v '^null$' | paste -sd: -)
-if [ -z "$REST" ]; then
-  "$TV" shell "settings delete secure enabled_accessibility_services"
-  "$TV" shell "settings put secure accessibility_enabled 0"
-else
-  "$TV" shell "settings put secure enabled_accessibility_services '$REST'"
+echo "== Home screen"
+HOME_ACT=$(grep '/' "$BASE/home.txt" | tail -1)
+[ -n "$HOME_ACT" ] && tvsh "cmd package set-home-activity $HOME_ACT" && echo "   default home -> $HOME_ACT"
+tvsh "cmd notification disallow_listener $PKG/$PKG.MediaListener" >/dev/null 2>&1 || true
+
+if [ "$1" = "--uninstall" ]; then
+  echo "== Uninstalling the launcher"
+  tvsh "pm uninstall $PKG"; log_change uninstalled "$PKG"
 fi
+
 echo
-echo "Done. Optional: uninstall the custom launcher with"
-echo "  $TV shell 'pm uninstall com.glassprolauncher'"
+"$DIR/verify.sh"

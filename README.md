@@ -1,3 +1,7 @@
+> **crash101g hardened fork.** In-app adb, phone-page shell, APK installs and self-update are turned off; the debloat
+> never touches Fire OS updates; every change is recorded and reversible. Start with **[HARDENED-FORK.md](HARDENED-FORK.md)**;
+> findings in **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**. Parts of the README below describe upstream features that are off here.
+
 <div align="center">
 
 <img src="docs/banner.png" alt="Glass Pro Launcher icon" width="360">
@@ -269,7 +273,7 @@ Git Bash and needs Python. Packages are disabled, not removed.
 - **Just for now:** the **System Home** tile opens the stock home.
 - **Turn Glass Pro Launcher off:** Settings › Accessibility › Glass Pro Launcher Home button › Off. On Fire OS 6, uninstall
   it, or over ADB: `adb shell appops set com.glassprolauncher GET_USAGE_STATS ignore`.
-- **Undo a debloat:** [`firestick-restore.ps1`](firestick-restore.ps1) (Windows) or
+- **Undo a debloat:** `GP-Launcher/restore.sh` (this fork removed the Windows script; see HARDENED-FORK.md) or
   [`GP-Launcher/restore.sh`](GP-Launcher/restore.sh).
 
 <details>

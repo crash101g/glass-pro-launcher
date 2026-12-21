@@ -29,7 +29,7 @@ import java.net.URL;
 final class Updater {
 
     private static final String TAG = "Updater";
-    static final String REPO = "kennethlo321/glass-pro-launcher";
+    static final String REPO = "crash101g/glass-pro-launcher"; // hardened fork; SELF_UPDATE is off anyway
     private static final String LATEST = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final long CHECK_EVERY = 24 * 3600_000L, RETRY_AFTER = 3600_000L;
 
@@ -51,6 +51,7 @@ final class Updater {
     }
 
     static boolean enabled(Context context) {
+        if (!Hardening.SELF_UPDATE) return false; // hardened fork
         return prefs(context).getBoolean("updateChecks", true);
     }
 
@@ -91,6 +92,7 @@ final class Updater {
 
     /** Asks GitHub for the latest release. Blocking: call off the main thread. */
     static Check check(Context context) {
+        if (!Hardening.SELF_UPDATE) return Check.FAILED; // hardened fork: never contacts GitHub
         prefs(context).edit().putLong("updateTriedAt", System.currentTimeMillis()).apply();
         SharedState.sync(context);
         try {

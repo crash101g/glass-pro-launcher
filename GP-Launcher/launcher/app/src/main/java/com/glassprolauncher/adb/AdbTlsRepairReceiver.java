@@ -23,6 +23,7 @@ public final class AdbTlsRepairReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (!com.glassprolauncher.Hardening.IN_APP_ADB) return; // hardened fork (also removed from the manifest)
         if (Build.VERSION.SDK_INT < 33) return;
         if (!Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) return;
         Context app = context.getApplicationContext();

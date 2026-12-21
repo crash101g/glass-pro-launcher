@@ -112,6 +112,7 @@ final class AdbShell {
     }
 
     private void setUp(boolean retried) {
+        if (!Hardening.IN_APP_ADB) { host.notice(Hardening.OFF_NOTICE); return; } // hardened fork
         String script = buildSetupScript();
         withVpn(() -> start(Collections.singletonList(script), activity.getString(R.string.notice_adb_setup_start),
                 (outputs, error) -> {
@@ -132,10 +133,7 @@ final class AdbShell {
         String listener = pkg + "/" + MediaListener.class.getName();
         // The accessibility list keeps whatever else is in it (Glass is added, not swapped in)
         String script = "pm grant " + pkg + " android.permission.WRITE_SECURE_SETTINGS"
-                + " && pm grant " + pkg + " android.permission.ACCESS_FINE_LOCATION"
                 + " && pm grant " + pkg + " android.permission.READ_EXTERNAL_STORAGE"
-                // Settings › Update installs straight away instead of first sending you to "unknown apps"
-                + " && appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow"
                 // Fire OS 6 never binds the Home button service: HomeKeeper watches the screen in front instead
                 // (7.1 keeps app-op changes in memory for 30 minutes; write them now, or pulling the plug loses it),
                 // and may draw over Amazon's home for the moment after Home (HomeCover). DUMP: when the remote was
@@ -165,6 +163,7 @@ final class AdbShell {
 
     /** Android 11+ Wireless Debugging (no PC, no port 5555): pair with 6-digit code and run setup. */
     void pairAndSetUp(String code, int manualPort) {
+        if (!Hardening.IN_APP_ADB) { host.notice(Hardening.OFF_NOTICE); return; } // hardened fork
         if (android.os.Build.VERSION.SDK_INT < 30) {
             host.notice(activity.getString(R.string.notice_adb_pair_need_11));
             return;
@@ -300,6 +299,7 @@ final class AdbShell {
 
     /** Settings › ADB Shell › Run a command: type it, see what it printed. */
     void askForCommand() {
+        if (!Hardening.IN_APP_ADB) { host.notice(Hardening.OFF_NOTICE); return; } // hardened fork
         EditText input = new EditText(activity);
         input.setSingleLine(true);
         input.setHint(R.string.adb_command_hint);
@@ -344,6 +344,7 @@ final class AdbShell {
      * not to a dialog on the TV. done always hears once, also when the command couldn't start.
      */
     void runForPhone(String command, java.util.function.Consumer<String> done) {
+        if (!Hardening.IN_APP_ADB || !Hardening.PHONE_ADB) { done.accept(Hardening.OFF_NOTICE); return; } // hardened fork
         String cmd = command.trim();
         if (cmd.isEmpty()) return;
         runWithTlsFallback(cmd, done, () -> done.accept(activity.getString(R.string.notice_adb_vpn_denied)));
@@ -495,6 +496,7 @@ final class AdbShell {
 
     /** Android 13+ only (never runs on Fire OS): silently re-allows ACCESS_RESTRICTED_SETTINGS after updates/reboots using the saved TLS key. */
     void repairViaTlsIfNeeded() {
+        if (!Hardening.IN_APP_ADB) return; // hardened fork
         if (android.os.Build.VERSION.SDK_INT < 33) return;
         java.io.File tlsDir = new java.io.File(activity.getFilesDir(), "adb_tls");
         if (!new java.io.File(tlsDir, "adb_key.pk8").exists() || !new java.io.File(tlsDir, "adb_cert.pem").exists()) return;

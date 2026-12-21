@@ -12,9 +12,13 @@ for arg in "$@"; do
     *) echo "Unknown option: $arg"; exit 1 ;;
   esac
 done
-DIR="$(cd "$(dirname "$0")" && pwd)"
-TV="$DIR/tools/tv"
-PKG=com.glassprolauncher
+. "$(cd "$(dirname "$0")" && pwd)/tools/common.sh"
+
+# Hardened fork: a baseline must exist before anything on the TV changes, so ./restore.sh can undo it all
+if [ ! -f "$BASE/packages-disabled.txt" ]; then
+  echo "== No baseline yet: taking one now (state/baseline/)"
+  "$DIR/snapshot.sh"
+fi
 APK="$DIR/launcher/app/build/outputs/apk/debug/app-debug.apk"
 
 echo "== Building"
@@ -35,19 +39,16 @@ case "$OUT" in
   *) echo "Install failed."; exit 1 ;;
 esac
 "$TV" shell "rm /data/local/tmp/glass.apk"
-# Android 11 only shows the Wi-Fi name to apps with location permission (-g grants it, this makes sure)
-"$TV" shell "pm grant $PKG android.permission.ACCESS_FINE_LOCATION" || true
+log_change installed "$PKG"
+# Hardened fork: no location grant (the manifest no longer asks for it).
+# Now Playing: notification access (the in-app adb setup that used to do this is turned off)
+"$TV" shell "cmd notification allow_listener $PKG/$PKG.MediaListener" || true
 
 if [ -n "$HOME_MODE" ]; then
   echo "== Setting default home"
   "$TV" shell "cmd package set-home-activity $PKG/.HomeActivity"
-  # One pm command per shell call: chained pm commands can silently stop after the first.
-  # Fire OS 8 refuses this ("protected package"); the accessibility service below covers it.
-  if "$TV" shell "pm disable-user --user 0 com.amazon.tv.launcher 2>&1" | grep -q "new state: disabled"; then
-    echo "Amazon launcher disabled"
-  else
-    echo "Amazon launcher is protected on this Fire OS build (expected); using the Home redirect"
-  fi
+  # Hardened fork: Amazon's launcher is never disabled (it hosts parts of the update and settings UI);
+  # the accessibility service below redirects Home instead.
 
   echo "== Enabling the Home button redirect (accessibility service)"
   # Android 13+ blocks accessibility for sideloaded apps until restricted settings are allowed
@@ -62,6 +63,7 @@ if [ -n "$HOME_MODE" ]; then
   "$TV" shell "settings put secure accessibility_enabled 1"
   # Lets Glass switch the service back on by itself when Fire OS kills Glass (WebView updates do)
   "$TV" shell "pm grant $PKG android.permission.WRITE_SECURE_SETTINGS"
+  log_change home-redirect-on "$PKG"
 fi
 
 "$TV" shell "am start -n $PKG/.HomeActivity" >/dev/null
