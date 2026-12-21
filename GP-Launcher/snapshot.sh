@@ -37,6 +37,7 @@ done
 tvsh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME" > "$TMP/home.txt" || true
 # One call for all of them, ending in a marker: no marker = the TV stopped answering part-way. (A value can be
 # empty for real: Fire OS sets enabled_accessibility_services to '' when it turns accessibility off.)
+# shellcheck disable=SC2016 # the $(settings get ...) is meant to run on the TV, not here
 cmds=$(echo "$TRACKED_SETTINGS" | while read -r ns key; do printf 'echo "%s %s $(settings get %s %s)"; ' "$ns" "$key" "$ns" "$key"; done)
 tvsh "${cmds}echo END-OF-SNAPSHOT" > "$TMP/tracked.raw"
 [ "$(tail -1 "$TMP/tracked.raw")" = END-OF-SNAPSHOT ] || fail "the tracked settings were cut short"
