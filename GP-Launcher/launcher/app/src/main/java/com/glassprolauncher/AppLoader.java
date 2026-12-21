@@ -211,7 +211,9 @@ final class AppLoader {
     /** Takes part in the dock, grid order and Move like an app; HomeActivity opens it specially. */
     private static AppInfo originalHomeTile(Context context) {
         Drawable icon = context.getDrawable(R.drawable.icon_original_home);
-        return new AppInfo(ORIGINAL_HOME, context.getString(R.string.tile_original_home), null, icon, sampleColor(icon), new Intent());
+        // Hardened fork: a full 16:9 tile reading "Amazon Home Launcher" (tools/draw_system_home.py) instead of the small icon
+        Drawable banner = context.getDrawable(R.drawable.banner_original_home);
+        return new AppInfo(ORIGINAL_HOME, context.getString(R.string.tile_original_home), banner, icon, sampleColor(banner), new Intent());
     }
 
     private static AppInfo toApp(PackageManager pm, ActivityInfo ai) {
