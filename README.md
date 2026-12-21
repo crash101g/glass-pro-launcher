@@ -1,6 +1,13 @@
-> **crash101g hardened fork.** In-app adb, phone-page shell, APK installs and self-update are turned off; the debloat
-> never touches Fire OS updates; every change is recorded and reversible. Start with **[HARDENED-FORK.md](HARDENED-FORK.md)**;
-> findings in **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**. Parts of the README below describe upstream features that are off here.
+> **This is a personal fork, for my own use.** It's a copy of [kennethlo321/glass-pro-launcher](https://github.com/kennethlo321/glass-pro-launcher)
+> (the original project, by its author) with my own security hardening and a few features I wanted for my Fire TV Stick.
+> It isn't an official release and isn't supported; for the real thing, use the original project.
+>
+> - **Security hardening:** in-app adb, the phone page's shell, APK installs and self-update are turned off; the debloat
+>   never touches Fire OS updates; every change to the TV is recorded and reversible. Findings: **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**.
+> - **Personal changes:** Uninstall in a tile's menu, an "Amazon Home Launcher" System Home tile, a square app icon and
+>   Home-button support on Fire OS 6. Details and setup: **[HARDENED-FORK.md](HARDENED-FORK.md)** (work on the `hardened` branch).
+>
+> Parts of the README below describe upstream features that are off here.
 
 <div align="center">
 
