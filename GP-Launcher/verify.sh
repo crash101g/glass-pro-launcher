@@ -34,5 +34,7 @@ home_base=$(grep '/' "$BASE/home.txt" | tail -1)
 [ "$home_now" = "$home_base" ] || { echo "   default home: baseline '$home_base', now '$home_now'"; d=1; }
 # Fire OS 6: usage access for HomeKeeper (install.sh); ./restore.sh takes it back
 tvsh "appops get $PKG GET_USAGE_STATS" | grep -q 'allow' && { echo "   usage access: $PKG allowed (Home brings Glass back)"; d=1; }
+# install.sh grants it for the Home redirect; ./restore.sh revokes it (Glass would otherwise re-add itself to settings)
+tvsh "dumpsys package $PKG" | grep -q 'WRITE_SECURE_SETTINGS: granted=true' && { echo "   secure-settings access: $PKG granted (Home redirect)"; d=1; }
 if [ $d = 0 ]; then echo "   none: the TV matches the baseline"; elif [ $rc = 0 ]; then rc=2; fi
 exit $rc

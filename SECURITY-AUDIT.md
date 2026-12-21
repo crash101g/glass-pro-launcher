@@ -24,7 +24,7 @@ Goal for this fork: **no remote path to code execution on the TV, fully reversib
 
 ## What's still there (accepted, documented)
 
-- **`WRITE_SECURE_SETTINGS`** is still granted: it's how Glass turns its Home-button service back on when Fire OS stops it. It lets the app change secure/global settings. Removed automatically when you uninstall.
+- **`WRITE_SECURE_SETTINGS`** is still granted: it's how Glass turns its Home-button service back on when Fire OS stops it. It lets the app change secure/global settings. Removed automatically when you uninstall; `restore.sh` revokes it when Glass stays installed (otherwise Glass re-adds itself as a notification listener on every start, so the TV would drift from the baseline after a restore). `verify.sh` lists it while granted.
 - **Accessibility service** still filters the Home key. That's the only way to replace the home screen on Fire OS 7/8.
 - **Phone page** (QR code in Settings) for cosmetic changes: names, icons, order, wallpaper, video background, backup. Controls in place: 128-bit one-time key from the QR (constant-time compare), one phone at a time, server locks after 10 wrong keys, LAN/loopback clients only, `Host` header check (blocks DNS rebinding), size limits on every upload, backup import is allowlist + zip-slip checked, server stops after 10 min idle. Residual risk: it's plain HTTP, so someone on your network during a session could change cosmetics or upload a picture/video. Only open the QR when you need it.
 - **Notification access** for the Now Playing pill (reads media sessions).

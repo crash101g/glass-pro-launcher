@@ -19,6 +19,15 @@ tvsh "pm list packages -d" | sed 's/^package://' | sort > "$STATE/.disabled-now"
 comm -23 "$STATE/.disabled-now" "$BASE/packages-disabled.txt" | while read -r pkg; do pkg_enable "$pkg"; done
 rm -f "$STATE/.disabled-now"
 
+# Before the settings: with WRITE_SECURE_SETTINGS, a Glass that stays installed adds itself back to
+# enabled_notification_listeners each time it starts (AdbShell.allowListenerOnOldAndroid), so the TV would drift
+# from the baseline again. Revoking it first means nothing Glass does can undo the restore. (--uninstall drops it anyway.)
+if [ "$1" != "--uninstall" ] && tvsh "dumpsys package $PKG" | grep -q 'WRITE_SECURE_SETTINGS: granted=true'; then
+  echo "== Glass: secure-settings access"
+  tvsh "pm revoke $PKG android.permission.WRITE_SECURE_SETTINGS"
+  echo "   WRITE_SECURE_SETTINGS for $PKG -> revoked"; log_change secure-settings-revoked "$PKG"
+fi
+
 echo "== Settings (back to baseline values)"
 while read -r ns key value; do
   if [ "$value" = "null" ] || [ -z "$value" ]; then
