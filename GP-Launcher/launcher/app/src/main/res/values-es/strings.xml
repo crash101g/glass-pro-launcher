@@ -22,6 +22,7 @@
     <string name="menu_app_info">"Info. de la app"</string>
     <string name="menu_move">"Mover"</string>
     <string name="menu_hide">"Ocultar"</string>
+    <string name="menu_uninstall">"Desinstalar"</string>
     <string name="menu_more">"Más  ›"</string>
     <string name="menu_rename">"Cambiar nombre"</string>
     <string name="menu_change_icon">"Cambiar icono  ›"</string>

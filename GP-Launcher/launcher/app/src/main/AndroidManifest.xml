@@ -15,6 +15,9 @@
     <!-- Tile menu › Change icon: pictures in the Downloads folder (asked for the first time it's used) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <!-- Hardened fork: REQUEST_INSTALL_PACKAGES removed (no in-app updates, Push APK or GitHub app installs) -->
+    <!-- Hardened fork: a tile's Menu › Uninstall asks Android to show its own uninstall confirmation (needed from
+         Android 9 / Fire OS 7). It can't remove anything by itself; system and Amazon apps never get the option. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- The Bluetooth pill shows whether Bluetooth is on -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />

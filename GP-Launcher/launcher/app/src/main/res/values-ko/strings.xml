@@ -19,6 +19,7 @@
     <string name="menu_app_info">"앱 정보"</string>
     <string name="menu_move">"이동"</string>
     <string name="menu_hide">"숨기기"</string>
+    <string name="menu_uninstall">"제거"</string>
     <string name="menu_more">"더보기  ›"</string>
     <string name="menu_rename">"이름 바꾸기"</string>
     <string name="menu_change_icon">"아이콘 변경  ›"</string>

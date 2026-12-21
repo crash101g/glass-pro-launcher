@@ -22,6 +22,7 @@
     <string name="menu_app_info">"App-Info"</string>
     <string name="menu_move">"Verschieben"</string>
     <string name="menu_hide">"Ausblenden"</string>
+    <string name="menu_uninstall">"Deinstallieren"</string>
     <string name="menu_more">"Mehr  ›"</string>
     <string name="menu_rename">"Umbenennen"</string>
     <string name="menu_change_icon">"Symbol ändern  ›"</string>

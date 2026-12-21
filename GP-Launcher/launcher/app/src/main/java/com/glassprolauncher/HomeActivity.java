@@ -1343,6 +1343,7 @@ public class HomeActivity extends Activity {
         if (!AppLoader.isShortcut(app.packageName)) items.add(new MenuItem(getString(R.string.menu_app_info), this::openAppInfo));
         items.add(new MenuItem(getString(R.string.menu_move), this::startMove));
         items.add(new MenuItem(getString(R.string.menu_hide), this::hideFocused));
+        if (canUninstall(app)) items.add(new MenuItem(getString(R.string.menu_uninstall), () -> uninstall(app))); // hardened fork
         int moreRow = items.size();
         items.add(new MenuItem(getString(R.string.menu_more), () -> customizeMenus.openMore(app)));
         openMenu(focusedTileView(), items);
@@ -1367,6 +1368,31 @@ public class HomeActivity extends Activity {
     }
 
     /** That app's system info page (force stop, clear cache...). */
+    /**
+     * Hardened fork: Uninstall in a tile's menu, as in Amazon's launcher. Only apps you installed yourself: never
+     * part of Fire OS (system apps, updated system apps, anything com.amazon.*), Glass's own tiles or Glass itself.
+     */
+    private boolean canUninstall(AppInfo app) {
+        String pkg = app.packageName;
+        if (AppLoader.isShortcut(pkg) || pkg.equals(getPackageName()) || pkg.startsWith("com.amazon.")) return false;
+        try {
+            int flags = getPackageManager().getApplicationInfo(pkg, 0).flags;
+            return (flags & (android.content.pm.ApplicationInfo.FLAG_SYSTEM
+                    | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) == 0;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Android's own "Do you want to uninstall this app?" screen: nothing is removed unless it's confirmed there.
+     * The grid drops the tile by itself once the app is gone (packageReceiver). TV only: the phone page can't do this.
+     */
+    private void uninstall(AppInfo app) {
+        if (!canUninstall(app)) return;
+        launch(new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null)));
+    }
+
     private void openAppInfo() {
         AppInfo app = focusedApp();
         if (app == null) return;

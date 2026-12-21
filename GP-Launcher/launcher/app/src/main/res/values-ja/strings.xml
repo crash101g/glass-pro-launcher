@@ -19,6 +19,7 @@
     <string name="menu_app_info">"アプリ情報"</string>
     <string name="menu_move">"移動"</string>
     <string name="menu_hide">"非表示"</string>
+    <string name="menu_uninstall">"アンインストール"</string>
     <string name="menu_more">"その他  ›"</string>
     <string name="menu_rename">"名前を変更"</string>
     <string name="menu_change_icon">"アイコンを変更  ›"</string>

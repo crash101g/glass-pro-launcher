@@ -22,6 +22,7 @@
     <string name="menu_app_info">"О приложении"</string>
     <string name="menu_move">"Переместить"</string>
     <string name="menu_hide">"Скрыть"</string>
+    <string name="menu_uninstall">"Удалить"</string>
     <string name="menu_more">"Ещё  ›"</string>
     <string name="menu_rename">"Переименовать"</string>
     <string name="menu_change_icon">"Сменить значок  ›"</string>
