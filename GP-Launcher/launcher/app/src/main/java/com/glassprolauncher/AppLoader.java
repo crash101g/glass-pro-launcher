@@ -29,15 +29,13 @@ final class AppLoader {
 
     /** Pseudo package of the "Original Home" tile: the TV's own home screen (Amazon's on a Fire TV, see HomeButtonService). */
     static final String ORIGINAL_HOME = "glass.original-home";
-    /** Pseudo package of the "Koi Pond" tile, which starts the screensaver on demand. */
-    static final String KOI_POND = "glass.koi-pond";
 
     /** Fire TV's Miracast receiver: a phone or laptop is being mirrored while its screen is open. */
     static final String CAST_SINK = "com.amazon.cast.sink";
 
     /** Tiles that are Glass's own shortcuts rather than installed apps (no App info page). */
     static boolean isShortcut(String pkg) {
-        return ORIGINAL_HOME.equals(pkg) || KOI_POND.equals(pkg);
+        return ORIGINAL_HOME.equals(pkg);
     }
 
     /** A screen that is being cast to: nobody presses the remote, but it isn't idle. */
@@ -68,7 +66,7 @@ final class AppLoader {
             if (app != null) apps.put(app.packageName, app);
         }
         if (HomeButtonService.originalHome(context) != null) apps.put(ORIGINAL_HOME, originalHomeTile(context));
-        apps.put(KOI_POND, koiPondTile(context));
+        // removed Koi Pond tile from grid
         // hidden.txt already removed installed apps above; this covers Glass's own shortcut tiles
         apps.keySet().removeAll(userHidden);
         // The user's own names and icons (tile menu › Rename / Change icon); sorting below uses the new names
@@ -144,7 +142,7 @@ final class AppLoader {
         for (String pkg : readList(context, "hidden.txt")) {
             AppInfo app = null;
             if (ORIGINAL_HOME.equals(pkg)) app = originalHomeTile(context);
-            else if (KOI_POND.equals(pkg)) app = koiPondTile(context);
+            // removed Koi Pond tile from dock/saved
             else {
                 ActivityInfo ai = activities.get(pkg);
                 if (ai != null) app = toApp(pm, ai);
@@ -214,12 +212,6 @@ final class AppLoader {
     private static AppInfo originalHomeTile(Context context) {
         Drawable icon = context.getDrawable(R.drawable.icon_original_home);
         return new AppInfo(ORIGINAL_HOME, context.getString(R.string.tile_original_home), null, icon, sampleColor(icon), new Intent());
-    }
-
-    private static AppInfo koiPondTile(Context context) {
-        Drawable icon = context.getDrawable(R.drawable.icon_koi_pond);
-        Intent pond = new Intent(context, ScreensaverActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return new AppInfo(KOI_POND, context.getString(R.string.tile_koi_pond), null, icon, sampleColor(icon), pond);
     }
 
     private static AppInfo toApp(PackageManager pm, ActivityInfo ai) {

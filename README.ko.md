@@ -84,9 +84,9 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td valign="top">
       <h3>💻 컴퓨터 필요 없음</h3>
-      Glass Pro Launcher가 TV에서 스스로 권한을 설정합니다. <b>항상 허용</b>을 한 번 체크하면 <b>설정 › ADB Shell</b>에 초록불 🟢이 켜지고, TV에서 바로 adb 명령을 실행할 수 있습니다.
+      <b>Android 7부터 최신 Fire TV·Google TV·Android TV까지 완벽 지원</b>합니다. 직접 연결(포트 5555)과 Android 11+ 무선 디버깅 6자리 페어링 코드 모두로 권한 설정과 ADB 명령 실행을 컴퓨터 없이 처리합니다. <b>설정 › ADB Shell</b>에 초록불 🟢이 켜지면 완료입니다.
       <br><br>
-      <sub>설정하는 동안에만 VPN을 켜서 TV 자체의 adb에 연결합니다. 데이터는 TV 밖으로 나가지 않습니다. 실패하면 <a href="README.md#get-it">컴퓨터로 권한을 설정</a>하세요.</sub>
+      <sub>직접 연결은 설정 중에만 로컬 VPN을 사용하며 데이터는 TV 밖으로 나가지 않습니다. 무선 디버깅은 페어링 후 암호화된 TLS로 바로 실행되어 VPN이 필요 없습니다. 실패하면 <a href="README.md#get-it">컴퓨터로 권한을 설정</a>할 수 있습니다.</sub>
     </td>
     <td valign="top"><img src="docs/settings-4.6.jpg" alt="ADB Shell 옆에 초록 점이 있는 설정 메뉴"></td>
   </tr>
@@ -106,7 +106,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**그 밖에:** 🎵 상단에 재생 중인 곡 (긴 제목은 한 번 스크롤해 전부 표시, 홈 화면에서 리모컨의 되감기 / 빨리감기로 이전·다음 곡) · 📶 Wi-Fi, 유선, 블루투스 상태를 한눈에 · 🏠 홈 버튼을 누르면 언제나 Glass Pro Launcher 독의 첫 번째 앱으로(Fire OS 6에서도) · 🆕 업데이트할 때마다 새 기능 안내 · ⬆️ GitHub에서 자동 업데이트 · 🛡️ 설정에 문제가 생겨도 안전한 모습으로 시작 · 🪶 약 1.1 MB, 오픈 소스, 추적 없음, 광고 없음
+**그 밖에:** 🎵 상단에 재생 중인 곡 (긴 제목은 한 번 스크롤해 전부 표시, 홈 화면에서 리모컨의 되감기 / 빨리감기로 이전·다음 곡) · 📶 Wi-Fi, 유선, 블루투스 상태를 한눈에 · 🏠 홈 버튼을 누르면 언제나 Glass Pro Launcher 독의 첫 번째 앱으로(Fire OS 6에서도) · 🆕 업데이트할 때마다 새 기능 안내 · ⬆️ GitHub에서 자동 업데이트 · 🛡️ 설정에 문제가 생겨도 안전한 모습으로 시작 · 🪶 약 927 KB, 오픈 소스, 추적 없음, 광고 없음
 
 ## 🔐 처음 실행할 때: Glass Pro Launcher가 요청하는 권한
 
@@ -126,6 +126,7 @@ Glass Pro Launcher를 응원해 주셔서 감사합니다!
 - 알림 접근: "재생 중"에 곡 정보를 표시하고 재생 제어
 - 접근성 서비스: 홈 버튼으로 Glass Pro Launcher에 돌아가고, 사용하지 않는 시간을 감지해 잉어 연못 표시
 - `BLUETOOTH_CONNECT` (Android 12 이상): 블루투스 버튼에 켜짐 / 꺼짐 표시
+- `ACCESS_RESTRICTED_SETTINGS` (Android 13 이상): 사이드로드된 앱에서도 홈 버튼 서비스가 켜진 상태로 유지되도록 허용 (Google TV는 수동 "제한된 설정 허용" 옵션을 숨기는 경우가 많음)
 - `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `DUMP` (Fire OS 6만): Fire OS 6은 홈 버튼 서비스를 지원하지 않아 이 권한들로 대신하며, 잉어 연못을 위해 사용하지 않는 시간을 감지
 
 **ADB Shell의 초록 불**

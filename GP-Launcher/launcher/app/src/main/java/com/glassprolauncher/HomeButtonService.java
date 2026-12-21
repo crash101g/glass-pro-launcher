@@ -205,6 +205,7 @@ public class HomeButtonService extends AccessibilityService {
 
     static void setScreensaverMinutes(Context context, int minutes) {
         context.getSharedPreferences("home", MODE_PRIVATE).edit().putInt("screensaverMinutes", minutes).apply();
+        SharedState.sync(context);
         if (running != null) running.armScreensaver();
     }
 

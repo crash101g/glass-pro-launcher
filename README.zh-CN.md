@@ -84,9 +84,9 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td valign="top">
       <h3>💻 不需要电脑</h3>
-      Glass Pro Launcher 会在电视上自己设置权限。勾选一次<b>始终允许</b>，<b>设置 › ADB Shell</b> 就会亮绿灯 🟢，还可以直接在电视上执行 adb 命令。
+      现已完整支持 <b>Android 7 至最新版本（不限 Fire TV、Google TV、Android TV）</b>：同时支持直接连接（port 5555）和 Android 11+ 无线调试 6 位配对码，设置权限和执行 ADB 命令都无需电脑。<b>设置 › ADB Shell</b> 亮绿灯 🟢 即完成。
       <br><br>
-      <sub>设置期间只会临时开启 VPN，用来连接电视自己的 adb，数据不会离开电视。如果失败，可以<a href="README.md#get-it">用电脑设置权限</a>。</sub>
+      <sub>直接连接仅在设置期间临时开启本地 VPN，数据不会离开电视；无线调试配对后直接通过加密 TLS 执行，无需 VPN。如果失败，也可以<a href="README.md#get-it">用电脑设置权限</a>。</sub>
     </td>
     <td valign="top"><img src="docs/settings-4.6.jpg" alt="设置菜单，ADB Shell 旁边有绿点"></td>
   </tr>
@@ -106,7 +106,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**另外：** 🎵 顶栏显示正在播放（太长的歌名会滚动一次显示全部；主画面上遥控器的快退 / 快进可切上一首 / 下一首） · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher 的 Dock 第一个 App，Fire OS 6 也可以 · 🆕 每次更新后显示新功能 · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 1.1 MB，开源，没有追踪，没有广告
+**另外：** 🎵 顶栏显示正在播放（太长的歌名会滚动一次显示全部；主画面上遥控器的快退 / 快进可切上一首 / 下一首） · 📶 一眼看到 Wi-Fi、以太网和蓝牙状态 · 🏠 Home 键永远回到 Glass Pro Launcher 的 Dock 第一个应用程序，Fire OS 6 也可以 · 🆕 每次更新后显示新功能 · ⬆️ 从 GitHub 自动更新 · 🛡️ 设置出问题时自动改用安全外观 · 🪶 约 927 KB，开源，没有追踪，没有广告
 
 ## 🔐 首次启动：Glass Pro Launcher 需要的权限
 
@@ -122,15 +122,16 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 - `WRITE_SECURE_SETTINGS`：让 Home 键服务保持开启
 - `ACCESS_FINE_LOCATION`：读取 Wi-Fi 名称（不会读取你的位置）
 - `READ_EXTERNAL_STORAGE`："更换图标"时选择照片
-- `REQUEST_INSTALL_PACKAGES`：在 App 内直接安装更新
+- `REQUEST_INSTALL_PACKAGES`：在应用程序内直接安装更新
 - 通知使用权："正在播放"显示歌曲信息并控制播放
 - 无障碍服务：按 Home 键回到 Glass Pro Launcher，并检测闲置时间以显示锦鲤池
 - `BLUETOOTH_CONNECT`（Android 12 及以上）：蓝牙按钮显示开关状态
+- `ACCESS_RESTRICTED_SETTINGS`（Android 13 及以上）：让侧载安装的 Home 键服务保持开启（Google TV 通常隐藏了手动“允许受限制的设置”选项）
 - `GET_USAGE_STATS`、`SYSTEM_ALERT_WINDOW`、`DUMP`（仅 Fire OS 6）：Fire OS 6 不支持 Home 键服务，改用这些权限代替，并检测闲置时间以显示锦鲤池
 
 **ADB Shell 绿灯**
 
-设置完成后，设置 › ADB Shell 会显示绿灯。若关闭了无障碍服务或通知使用权、Fire OS 大版本更新，或重新安装 App，就会变成红灯；到设置 › ADB Shell › 重新设置权限即可恢复。
+设置完成后，设置 › ADB Shell 会显示绿灯。若关闭了无障碍服务或通知使用权、Fire OS 大版本更新，或重新安装应用程序，就会变成红灯；到设置 › ADB Shell › 重新设置权限即可恢复。
 
 ## 安装
 

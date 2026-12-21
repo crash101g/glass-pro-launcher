@@ -15,7 +15,6 @@
 
     <!-- Glass's own tiles -->
     <string name="tile_original_home">"Системный экран"</string>
-    <string name="tile_koi_pond">"Пруд с карпами"</string>
     <string name="original_home_info">"Открывает главный экран телевизора  ·  Домой возвращает сюда"</string>
     <string name="notice_original_home_missing">"У этого телевизора нет другого главного экрана"</string>
 
@@ -89,6 +88,7 @@
     <!-- ADB Shell -->
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"Выполняет команды без компьютера"</string>
+    <string name="menu_adb_detail_missing">"Не все разрешения получены — нажмите здесь для повтора или подключитесь по коду через QR-страницу на телефоне"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"Настроить разрешения заново"</string>
     <string name="adb_setup_again_detail">"Выдаёт все разрешения, нужные Glass Pro Launcher"</string>
@@ -101,6 +101,15 @@
     <string name="adb_output_empty">"(нет вывода)"</string>
     <string name="notice_adb_setup_start">"Настройка Glass Pro Launcher · на ТВ отметьте Всегда разрешать, затем OK"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher настроен: кнопка Домой, Сейчас играет и разрешения"</string>
+    <string name="notice_adb_pair_need_11">"Для беспроводной отладки требуется Android 11+"</string>
+    <string name="notice_adb_pair_code">"Введите 6-значный код сопряжения"</string>
+    <string name="notice_adb_pair_finding">"Поиск порта сопряжения беспроводной отладки…"</string>
+    <string name="notice_adb_pair_no_port">"Порт не найден. Откройте «Сопряжение по коду» на ТВ."</string>
+    <string name="notice_adb_pair_failed">"Ошибка сопряжения: %1$s"</string>
+    <string name="notice_adb_pair_connecting">"Сопряжено! Подключение для выдачи разрешений…"</string>
+    <string name="notice_adb_pair_no_connect_port">"Сопряжено, но порт подключения не найден. Не отключайте беспроводную отладку."</string>
+    <string name="notice_adb_pair_auth_failed">"Подключено, но авторизация не удалась"</string>
+    <string name="notice_adb_pair_error">"Ошибка беспроводного ADB: %1$s"</string>
     <string name="notice_adb_setup_failed">"Настройка не завершена · Настройки › ADB Shell, чтобы повторить"</string>
     <string name="notice_adb_prompt_again">"Запрос Разрешить на ТВ закрыт · Glass Pro Launcher спрашивает снова"</string>
     <string name="adb_prompt_closed_title">"Запрос Разрешить закрыт"</string>

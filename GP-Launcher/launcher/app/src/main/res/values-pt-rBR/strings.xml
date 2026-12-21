@@ -15,7 +15,6 @@
 
     <!-- Glass's own tiles -->
     <string name="tile_original_home">"Início do sistema"</string>
-    <string name="tile_koi_pond">"Lago de carpas"</string>
     <string name="original_home_info">"Abre a tela inicial da própria TV  ·  Início volta para cá"</string>
     <string name="notice_original_home_missing">"Esta TV não tem outra tela inicial"</string>
 
@@ -89,6 +88,7 @@
     <!-- ADB Shell -->
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"Executa comandos sem computador"</string>
+    <string name="menu_adb_detail_missing">"Permissões incompletas — pressione aqui para tentar novamente ou conecte por código na página QR do celular"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"Configurar permissões de novo"</string>
     <string name="adb_setup_again_detail">"Concede todas as permissões de que o Glass Pro Launcher precisa"</string>
@@ -101,6 +101,15 @@
     <string name="adb_output_empty">"(sem saída)"</string>
     <string name="notice_adb_setup_start">"Configurando o Glass Pro Launcher · na TV, marque Sempre permitir e depois OK"</string>
     <string name="notice_adb_setup_done">"✓  O Glass Pro Launcher está configurado: botão Início, Tocando agora e permissões"</string>
+    <string name="notice_adb_pair_need_11">"A depuração sem fio requer Android 11+"</string>
+    <string name="notice_adb_pair_code">"Digite o código de pareamento de 6 dígitos"</string>
+    <string name="notice_adb_pair_finding">"Procurando porta de pareamento sem fio…"</string>
+    <string name="notice_adb_pair_no_port">"Porta não encontrada. Abra «Parear dispositivo com código» na TV."</string>
+    <string name="notice_adb_pair_failed">"Falha no pareamento: %1$s"</string>
+    <string name="notice_adb_pair_connecting">"Pareado! Conectando para conceder permissões…"</string>
+    <string name="notice_adb_pair_no_connect_port">"Pareado, mas a porta de conexão não foi encontrada. Mantenha a depuração sem fio ativada."</string>
+    <string name="notice_adb_pair_auth_failed">"Conectado, mas a autorização falhou"</string>
+    <string name="notice_adb_pair_error">"Erro de ADB sem fio: %1$s"</string>
     <string name="notice_adb_setup_failed">"A configuração não terminou · Configurações › ADB Shell para tentar de novo"</string>
     <string name="notice_adb_prompt_again">"O aviso Permitir da TV foi fechado · o Glass Pro Launcher está pedindo de novo"</string>
     <string name="adb_prompt_closed_title">"O aviso Permitir foi fechado"</string>

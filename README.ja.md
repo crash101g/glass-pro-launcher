@@ -84,9 +84,9 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td valign="top">
       <h3>💻 パソコン不要</h3>
-      Glass Pro Launcher はテレビ上で自分で権限を設定します。<b>常に許可</b>に一度チェックすれば、<b>設定 › ADB Shell</b> が緑 🟢 になり、テレビで直接 adb コマンドを実行できます。
+      <b>Android 7 から最新の Fire TV・Google TV・Android TV まで完全対応</b>。直接接続（ポート 5555）と Android 11+ のワイヤレスデバッグ 6 桁ペアリングコードの両方で、権限設定も ADB コマンド実行もパソコン不要です。<b>設定 › ADB Shell</b> が緑 🟢 になれば完了。
       <br><br>
-      <sub>設定中だけ VPN を使い、テレビ自身の adb に接続します。データはテレビの外に出ません。うまくいかない場合は<a href="README.md#get-it">パソコンから権限を設定</a>してください。</sub>
+      <sub>直接接続は設定中だけローカル VPN を使用（データはテレビ外に出ません）。ワイヤレスデバッグはペアリング後に暗号化 TLS で直接実行され、VPN 不要です。うまくいかない場合は<a href="README.md#get-it">パソコンから権限を設定</a>できます。</sub>
     </td>
     <td valign="top"><img src="docs/settings-4.6.jpg" alt="ADB Shell の横に緑の点がある設定メニュー"></td>
   </tr>
@@ -106,7 +106,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**ほかにも:** 🎵 上部に再生中の曲（長い曲名は一度スクロールして全部表示。ホーム画面ではリモコンの早戻し / 早送りで前後の曲へ） · 📶 Wi-Fi、有線 LAN、Bluetooth の状態をひと目で · 🏠 ホームボタンでいつでも Glass Pro Launcher のドックの先頭アプリに戻る（Fire OS 6 でも） · 🆕 アップデートのたびに新機能をお知らせ · ⬆️ GitHub から自動アップデート · 🛡️ 設定で問題が起きても安全な表示で起動 · 🪶 約 1.1 MB、オープンソース、トラッキングなし、広告なし
+**ほかにも:** 🎵 上部に再生中の曲（長い曲名は一度スクロールして全部表示。ホーム画面ではリモコンの早戻し / 早送りで前後の曲へ） · 📶 Wi-Fi、有線 LAN、Bluetooth の状態をひと目で · 🏠 ホームボタンでいつでも Glass Pro Launcher のドックの先頭アプリに戻る（Fire OS 6 でも） · 🆕 アップデートのたびに新機能をお知らせ · ⬆️ GitHub から自動アップデート · 🛡️ 設定で問題が起きても安全な表示で起動 · 🪶 約 927 KB、オープンソース、トラッキングなし、広告なし
 
 ## 🔐 初回起動：Glass Pro Launcher が求める権限
 
@@ -126,6 +126,7 @@ Glass Pro Launcher を応援していただきありがとうございます！
 - 通知へのアクセス：「再生中」で曲の情報を表示し、再生を操作
 - ユーザー補助サービス：ホームボタンで Glass Pro Launcher に戻り、操作のない時間を検知して鯉の池を表示
 - `BLUETOOTH_CONNECT`（Android 12 以降）：Bluetooth ボタンにオン / オフを表示
+- `ACCESS_RESTRICTED_SETTINGS`（Android 13 以降）：サイドロードしたアプリでもホームボタンのサービスを有効に保つ（Google TV では手動の「制限付き設定を許可」が表示されないことが多い）
 - `GET_USAGE_STATS`、`SYSTEM_ALERT_WINDOW`、`DUMP`（Fire OS 6 のみ）：Fire OS 6 はホームボタンのサービスに対応していないため、これらで代わりを務め、鯉の池のために操作のない時間を検知
 
 **ADB Shell の緑のランプ**

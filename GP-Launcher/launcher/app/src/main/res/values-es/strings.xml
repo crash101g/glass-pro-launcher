@@ -15,7 +15,6 @@
 
     <!-- Glass's own tiles -->
     <string name="tile_original_home">"Inicio del sistema"</string>
-    <string name="tile_koi_pond">"Estanque koi"</string>
     <string name="original_home_info">"Abre la pantalla de inicio propia de la TV  ·  Inicio vuelve aquí"</string>
     <string name="notice_original_home_missing">"Esta TV no tiene otra pantalla de inicio"</string>
 
@@ -89,6 +88,7 @@
     <!-- ADB Shell -->
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"Ejecuta comandos sin ordenador"</string>
+    <string name="menu_adb_detail_missing">"Permisos incompletos — pulsa aquí para reintentar o conéctate por código desde la página QR del móvil"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"Configurar permisos de nuevo"</string>
     <string name="adb_setup_again_detail">"Concede todos los permisos que necesita Glass Pro Launcher"</string>
@@ -101,6 +101,15 @@
     <string name="adb_output_empty">"(sin salida)"</string>
     <string name="notice_adb_setup_start">"Configurando Glass Pro Launcher · en la TV, marca Permitir siempre y luego OK"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher está configurado: botón Inicio, Reproduciendo y permisos"</string>
+    <string name="notice_adb_pair_need_11">"La depuración inalámbrica requiere Android 11+"</string>
+    <string name="notice_adb_pair_code">"Introduce el código de emparejamiento de 6 dígitos"</string>
+    <string name="notice_adb_pair_finding">"Buscando puerto de emparejamiento inalámbrico…"</string>
+    <string name="notice_adb_pair_no_port">"Puerto no encontrado. Abre «Emparejar con código» en el televisor."</string>
+    <string name="notice_adb_pair_failed">"Error al emparejar: %1$s"</string>
+    <string name="notice_adb_pair_connecting">"¡Emparejado! Conectando para conceder permisos…"</string>
+    <string name="notice_adb_pair_no_connect_port">"Emparejado, pero no se encontró el puerto de conexión. Mantén activada la depuración inalámbrica."</string>
+    <string name="notice_adb_pair_auth_failed">"Conectado, pero falló la autorización"</string>
+    <string name="notice_adb_pair_error">"Error de ADB inalámbrico: %1$s"</string>
     <string name="notice_adb_setup_failed">"La configuración no terminó · Ajustes › ADB Shell para reintentarlo"</string>
     <string name="notice_adb_prompt_again">"Se cerró el aviso Permitir de la TV · Glass Pro Launcher lo vuelve a pedir"</string>
     <string name="adb_prompt_closed_title">"Se cerró el aviso Permitir"</string>

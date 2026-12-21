@@ -33,7 +33,7 @@ final class Tiles {
     }
 
     /**
-     * Sizes a cell for a dock of more than 4 apps: everything in item_tile.xml (204x144dp cell, 180x101dp
+     * Sizes a cell for a dock of more than 4 apps: everything in item_tile.xml (204x154dp cell, 180x101dp
      * tile 12dp in and 10dp down, 64dp icon, name 124dp down in 18sp) times scale (4 / apps per row),
      * so a row is always as wide as 4 standard cells and the tiles keep their shape and spacing.
      * The cell's width is left to the dock row (weights) when the caller says so.
@@ -66,7 +66,7 @@ final class Tiles {
 
     /** A cell's (and so a grid row's) height in pixels, rounded the one way the grid and the focus frame share. */
     static int cellHeight(float density, float scale) {
-        return Math.round(144 * density * scale);
+        return Math.round(154 * density * scale);
     }
 
     /** Dock tiles: the name shows only on focus (the big title above the dock names it too). */

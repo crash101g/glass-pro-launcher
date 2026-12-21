@@ -281,6 +281,7 @@ final class GitHubApps {
     /** Asks GitHub about every followed app (an unchanged release costs nothing: ETag). Blocking. */
     static void checkAll(Context context) {
         prefs(context).edit().putLong("ghTriedAt", System.currentTimeMillis()).apply();
+        SharedState.sync(context);
         List<Sub> list;
         synchronized (lock) {
             list = load(context);
@@ -600,7 +601,10 @@ final class GitHubApps {
     }
 
     private static HttpURLConnection open(String url) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        if (url == null) throw new IOException("missing url");
+        URL parsed = new URL(url);
+        if (!"https".equalsIgnoreCase(parsed.getProtocol())) throw new IOException("HTTPS required");
+        HttpURLConnection c = (HttpURLConnection) parsed.openConnection();
         c.setConnectTimeout(10_000);
         c.setReadTimeout(15_000);
         c.setRequestProperty("Accept", "application/vnd.github+json");

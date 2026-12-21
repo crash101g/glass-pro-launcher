@@ -86,9 +86,9 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td valign="top">
       <h3>💻 Pas besoin d'ordinateur</h3>
-      Glass Pro Launcher configure lui-même ses autorisations sur la TV. Cochez une fois <b>Toujours autoriser</b> et <b>Réglages › ADB Shell</b> passe au vert 🟢, avec les commandes adb directement sur la TV.
+      Fonctionne d'<b>Android 7 aux derniers Android TV, Google TV et Fire TV</b> : configurez les autorisations et exécutez des commandes ADB depuis la TV ou votre téléphone, via la connexion directe (port 5555) ou un code de couplage Débogage sans fil à 6 chiffres (Android 11+). Dès que <b>Réglages › ADB Shell</b> passe au vert 🟢, tout est prêt.
       <br><br>
-      <sub>Un VPN n'est activé que pendant la configuration, pour joindre l'adb de la TV elle-même ; rien ne quitte la TV. En cas d'échec, <a href="README.md#get-it">donnez les autorisations depuis un ordinateur</a>.</sub>
+      <sub>La connexion directe n'active un VPN local que pendant la configuration (rien ne quitte la TV) ; le débogage sans fil passe directement par TLS chiffré sans VPN. En cas d'échec, <a href="README.md#get-it">donnez les autorisations depuis un ordinateur</a>.</sub>
     </td>
     <td valign="top"><img src="docs/settings-4.6.jpg" alt="Le menu Réglages avec un point vert à côté de ADB Shell"></td>
   </tr>
@@ -108,7 +108,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**Et aussi :** 🎵 la lecture en cours en haut de l'écran (un titre trop long défile une fois pour être lu en entier), et les touches retour / avance rapide de la télécommande changent de morceau depuis l'accueil · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 1,1 Mo, open source, sans pistage ni pubs
+**Et aussi :** 🎵 la lecture en cours en haut de l'écran (un titre trop long défile une fois pour être lu en entier), et les touches retour / avance rapide de la télécommande changent de morceau depuis l'accueil · 📶 Wi-Fi, Ethernet et Bluetooth d'un coup d'œil · 🏠 le bouton Accueil ramène toujours à Glass Pro Launcher, sur la première app du dock, même sous Fire OS 6 · 🆕 les nouveautés affichées après chaque mise à jour · ⬆️ mises à jour depuis GitHub · 🛡️ un affichage sûr si un réglage le fait planter · 🪶 environ 927 Ko, open source, sans pistage ni pubs
 
 ## 🔐 Premier lancement : ce que demande Glass Pro Launcher
 
@@ -128,6 +128,7 @@ Merci de soutenir Glass Pro Launcher !
 - Accès aux notifications : « En lecture » affiche le morceau et contrôle la lecture
 - Service d'accessibilité : Accueil ramène à Glass Pro Launcher, et l'inactivité est détectée pour afficher le bassin de koïs
 - `BLUETOOTH_CONNECT` (Android 12 et plus) : le bouton Bluetooth indique s'il est activé
+- `ACCESS_RESTRICTED_SETTINGS` (Android 13 et plus) : permet de garder le service du bouton Accueil activé pour les apps installées hors Play Store (Google TV masque souvent l'option manuelle « Autoriser les paramètres restreints »)
 - `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `DUMP` (Fire OS 6 uniquement) : Fire OS 6 ne prend pas en charge le service du bouton Accueil, ces autorisations le remplacent et détectent l'inactivité pour le bassin de koïs
 
 **Le voyant vert d'ADB Shell**

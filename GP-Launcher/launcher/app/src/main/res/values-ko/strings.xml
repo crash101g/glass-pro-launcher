@@ -13,7 +13,6 @@
     <string name="notice_cant_open">"여기서는 열 수 없습니다"</string>
 
     <string name="tile_original_home">"시스템 홈"</string>
-    <string name="tile_koi_pond">"잉어 연못"</string>
     <string name="original_home_info">"TV 원래 홈 화면 열기  ·  Home을 누르면 여기로 돌아옴"</string>
     <string name="notice_original_home_missing">"이 TV에는 다른 홈 화면이 없습니다"</string>
 
@@ -81,6 +80,7 @@
     <string name="page_next">"다음 페이지  ›"</string>
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"컴퓨터 없이 명령 실행"</string>
+    <string name="menu_adb_detail_missing">"일부 권한이 설정되지 않았습니다. 여기를 눌러 재시도하거나 QR 코드 휴대폰 페이지에서 페어링 코드로 연결하세요"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"권한 다시 설정"</string>
     <string name="adb_setup_again_detail">"Glass Pro Launcher에 필요한 모든 권한 부여"</string>
@@ -93,6 +93,15 @@
     <string name="adb_output_empty">"(출력 없음)"</string>
     <string name="notice_adb_setup_start">"Glass Pro Launcher 설정 중 · TV에서 항상 허용을 체크하고 확인"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher 설정 완료: Home 버튼, 재생 중, 권한"</string>
+    <string name="notice_adb_pair_need_11">"무선 디버깅은 Android 11 이상이 필요합니다"</string>
+    <string name="notice_adb_pair_code">"6자리 페어링 코드를 입력하세요"</string>
+    <string name="notice_adb_pair_finding">"무선 디버깅 페어링 포트 찾는 중…"</string>
+    <string name="notice_adb_pair_no_port">"페어링 포트를 찾을 수 없습니다. TV에서 페어링 코드로 기기 페어링을 열어 주세요."</string>
+    <string name="notice_adb_pair_failed">"페어링 실패: %1$s"</string>
+    <string name="notice_adb_pair_connecting">"페어링 완료! 권한 부여를 위해 연결 중…"</string>
+    <string name="notice_adb_pair_no_connect_port">"페어링되었지만 연결 포트를 찾을 수 없습니다. 무선 디버깅을 켜 두세요."</string>
+    <string name="notice_adb_pair_auth_failed">"연결되었지만 인증에 실패했습니다"</string>
+    <string name="notice_adb_pair_error">"무선 ADB 오류: %1$s"</string>
     <string name="notice_adb_setup_failed">"설정을 마치지 못함 · 설정 › ADB Shell에서 다시 시도"</string>
     <string name="notice_adb_prompt_again">"TV의 허용 창이 닫혔습니다 · Glass Pro Launcher가 다시 요청하는 중"</string>
     <string name="adb_prompt_closed_title">"허용 창이 닫혔습니다"</string>

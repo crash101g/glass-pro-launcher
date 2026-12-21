@@ -30,11 +30,13 @@ final class Store {
         void writeTo(OutputStream out) throws IOException;
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong TMP_SEQ = new java.util.concurrent.atomic.AtomicLong();
+
     /** Streams into a temporary file, then renames it over file. The temporary file is removed on failure. */
     static void write(File file, Writer writer) throws IOException {
         File dir = file.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("can't make " + dir);
-        File tmp = new File(file.getPath() + ".tmp");
+        File tmp = new File(file.getPath() + "." + System.nanoTime() + "-" + TMP_SEQ.incrementAndGet() + ".tmp");
         boolean ok = false;
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             writer.writeTo(out);

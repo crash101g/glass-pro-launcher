@@ -54,10 +54,10 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
   <tr>
     <td valign="top">
-      <h3>📦 用手機安裝和更新 App</h3>
+      <h3>📦 用手機安裝和更新應用程式</h3>
       <b>Push APK</b>：在手機選一個 .apk、.apks 或 .xapk，電視就會安裝。不用 Downloader，不用 USB。
       <br><br>
-      <b>GitHub 訂閱</b>：把 App 連到它的 GitHub 頁面，就會自動保持最新，連不會自己更新的 App 也可以。
+      <b>GitHub 訂閱</b>：把應用程式連到它的 GitHub 頁面，就會自動保持最新，連不會自己更新的應用程式也可以。
     </td>
     <td valign="top"><img src="docs/phone-more-4.6.jpg" alt="手機頁上的 Push APK 和 GitHub 訂閱" width="400"></td>
   </tr>
@@ -84,9 +84,9 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td valign="top">
       <h3>💻 不需要電腦</h3>
-      Glass Pro Launcher 會在電視上自己設定權限。勾選一次<b>永遠允許</b>，<b>設定 › ADB Shell</b> 就會亮綠燈 🟢，還可以直接在電視上執行 adb 指令。
+      正式支援 <b>Android 7 至最新版本（不限 Fire TV、Google TV、Android TV）</b>：同時支援直接連線（port 5555）及 Android 11+ 無線偵錯 6 位配對碼，設定權限與執行 ADB 指令都不需要電腦。<b>設定 › ADB Shell</b> 亮綠燈 🟢 即完成。
       <br><br>
-      <sub>設定期間只會暫時開啟 VPN，用來連接電視自己的 adb，資料不會離開電視。如果失敗，可以<a href="README.md#get-it">用電腦設定權限</a>。</sub>
+      <sub>直接連線只在設定期間暫時開啟本機 VPN，資料不會離開電視；無線偵錯配對後直接經加密 TLS 執行，無需 VPN。如果失敗，也可以<a href="README.md#get-it">用電腦設定權限</a>。</sub>
     </td>
     <td valign="top"><img src="docs/settings-4.6.jpg" alt="設定選單，ADB Shell 旁邊有綠點"></td>
   </tr>
@@ -106,7 +106,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   </tr>
 </table>
 
-**另外：** 🎵 頂列顯示正在播放（太長的歌名會捲動一次顯示全部；主畫面上遙控器的倒轉 / 快轉可切上一首 / 下一首） · 📶 一眼看到 Wi-Fi、乙太網路和藍牙狀態 · 🏠 Home 鍵永遠回到 Glass Pro Launcher 的 Dock 第一個 App，Fire OS 6 也可以 · 🆕 每次更新後顯示新功能 · ⬆️ 從 GitHub 自動更新 · 🛡️ 設定出問題時自動改用安全外觀 · 🪶 約 1.1 MB，開源，沒有追蹤，沒有廣告
+**另外：** 🎵 頂列顯示正在播放（太長的歌名會捲動一次顯示全部；主畫面上遙控器的倒轉 / 快轉可切上一首 / 下一首） · 📶 一眼看到 Wi-Fi、乙太網路和藍牙狀態 · 🏠 Home 鍵永遠回到 Glass Pro Launcher 的 Dock 第一個應用程式，Fire OS 6 也可以 · 🆕 每次更新後顯示新功能 · ⬆️ 從 GitHub 自動更新 · 🛡️ 設定出問題時自動改用安全外觀 · 🪶 約 927 KB，開源，沒有追蹤，沒有廣告
 
 ## 🔐 首次啟動：Glass Pro Launcher 需要的權限
 
@@ -122,15 +122,16 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 - `WRITE_SECURE_SETTINGS`：讓 Home 鍵服務保持開啟
 - `ACCESS_FINE_LOCATION`：讀取 Wi-Fi 名稱（不會讀取你的位置）
 - `READ_EXTERNAL_STORAGE`：「更換圖示」時選擇照片
-- `REQUEST_INSTALL_PACKAGES`：在 App 內直接安裝更新
+- `REQUEST_INSTALL_PACKAGES`：在應用程式內直接安裝更新
 - 通知存取：「播放中」顯示歌曲資訊並控制播放
 - 無障礙服務：按 Home 鍵回到 Glass Pro Launcher，並偵測閒置時間以顯示錦鯉池
 - `BLUETOOTH_CONNECT`（Android 12 以上）：藍牙按鈕顯示開關狀態
+- `ACCESS_RESTRICTED_SETTINGS`（Android 13 以上）：讓側載安裝的 Home 鍵服務保持開啟（Google TV 通常隱藏了手動「允許受限制的設定」選項）
 - `GET_USAGE_STATS`、`SYSTEM_ALERT_WINDOW`、`DUMP`（僅 Fire OS 6）：Fire OS 6 不支援 Home 鍵服務，改用這些權限代替，並偵測閒置時間以顯示錦鯉池
 
 **ADB Shell 綠燈**
 
-設定完成後，設定 › ADB Shell 會顯示綠燈。若關閉了無障礙服務或通知存取、Fire OS 大版本更新，或重新安裝 App，就會變成紅燈；到設定 › ADB Shell › 重新設定權限即可恢復。
+設定完成後，設定 › ADB Shell 會顯示綠燈。若關閉了無障礙服務或通知存取、Fire OS 大版本更新，或重新安裝應用程式，就會變成紅燈；到設定 › ADB Shell › 重新設定權限即可恢復。
 
 ## 安裝
 

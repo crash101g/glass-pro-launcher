@@ -2,7 +2,6 @@ package com.glassprolauncher;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -63,6 +62,10 @@ final class WebApi implements HttpServer.Handler {
     private final DeviceTier.Specs specs;
     /** One change at a time: two requests must never write the same files together. */
     private final Object writeLock = new Object();
+    private static final long ADB_BUSY_TIMEOUT_MS = 135_000L;
+    private final Object adbLock = new Object();
+    private String adbActiveId;
+    private long adbActiveSince;
     private Places placesCache;
     private long placesCacheTime;
     private final Map<String, byte[]> thumbs = new HashMap<>();
@@ -136,6 +139,7 @@ final class WebApi implements HttpServer.Handler {
             case "/api/updates/check": return post ? onTv("updateCheck") : notAllowed();
             case "/api/updates/install": return post ? installUpdate() : notAllowed();
             case "/api/adb/setup": return post ? onTv("adbSetup") : notAllowed();
+            case "/api/adb/pair": return post ? adbPair(json(r)) : notAllowed();
             case "/api/adb/run": return post ? adbRun(json(r)) : notAllowed();
             case "/api/adb/result": return get ? adbResult(r.query.get("id")) : notAllowed();
             case "/api/import": return post ? importBackup(r) : notAllowed();
@@ -191,6 +195,9 @@ final class WebApi implements HttpServer.Handler {
         device.put("suggestion", measured.suggestion == null ? JSONObject.NULL : measured.suggestion);
         device.put("lastLate", tier.equals(measured.lateTier) ? measured.lastLate : -1);
         device.put("sdk", specs.sdk);
+        boolean isTv = context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);
+        String rel = android.os.Build.VERSION.RELEASE;
+        device.put("os", (isTv ? "Android TV" : "Android") + (rel != null && !rel.isEmpty() ? " " + rel : ""));
         device.put("ramMb", specs.ramMb);
         device.put("uiWidth", specs.uiWidth);
         device.put("uiHeight", specs.uiHeight);
@@ -233,25 +240,35 @@ final class WebApi implements HttpServer.Handler {
         File still = Background.still(files);
         o.put("background", Background.video(files) != null ? "video" : Background.picture(files) != null ? "image" : "default");
         o.put("backgroundStamp", still == null ? 0 : still.lastModified());
+        SharedState shared = SharedState.load(files);
         JSONObject prefs = new JSONObject();
-        prefs.put("screensaver", prefs("home").getInt("screensaverMinutes", 10));
-        prefs.put("language", language());
+        prefs.put("screensaver", shared.screensaverMinutes);
+        prefs.put("language", shared.language);
         JSONArray languages = new JSONArray();
         for (String[] lang : Lang.LANGUAGES) languages.put(new JSONArray().put(lang[0]).put(lang[1]));
         prefs.put("languages", languages);
         JSONArray minutes = new JSONArray();
         for (int m : SCREENSAVER_CHOICES) minutes.put(m);
         prefs.put("screensaverChoices", minutes);
-        SharedPreferences home = prefs("home");
+        long tvSaverMs = HomeButtonService.tvScreensaverAfter(context);
+        if (shared.screensaverMinutes > 0
+                && HomeButtonService.pondDelay(shared.screensaverMinutes, tvSaverMs) < shared.screensaverMinutes * 60_000L) {
+            int tvSaver = (int) Math.max(1, Math.round(tvSaverMs / 60_000.0));
+            prefs.put("screensaverNote", Lang.wrap(context, shared.language).getString(R.string.screensaver_tv_first, tvSaver));
+        }
         JSONObject updates = new JSONObject();
-        updates.put("daily", home.getBoolean("updateChecks", true));
-        updates.put("whatsNew", home.getBoolean("whatsNew", true)); // ReleaseNotes.showAfterUpdate
-        String newer = home.getString("updateVersion", null);
-        boolean isNewer = newer != null && Updater.compare(newer, Updater.currentVersion(context)) > 0;
+        updates.put("daily", shared.updateChecks);
+        updates.put("whatsNew", shared.whatsNew); // ReleaseNotes.showAfterUpdate
+        String newer = shared.updateVersion;
+        boolean isNewer = false;
+        try {
+            isNewer = newer != null && Updater.compare(newer, Updater.currentVersion(context)) > 0;
+        } catch (NumberFormatException ignored) {
+        }
         updates.put("available", isNewer ? Updater.shown(newer) : JSONObject.NULL);
-        updates.put("notes", isNewer ? home.getString("updateNotes", "") : "");
-        updates.put("checkedAt", home.getLong("updateCheckedAt", 0));
-        updates.put("triedAt", home.getLong("updateTriedAt", 0));
+        updates.put("notes", isNewer ? shared.updateNotes : "");
+        updates.put("checkedAt", shared.updateCheckedAt);
+        updates.put("triedAt", shared.updateTriedAt);
         prefs.put("updates", updates);
         prefs.put("adbSetUp", AdbShell.isSetUp(context));
         prefs.put("github", "https://github.com/" + Updater.REPO);
@@ -427,7 +444,7 @@ final class WebApi implements HttpServer.Handler {
         if (app == null) return error(404, "app");
         if (!isPicture(r.header("content-type"))) return error(415, "type");
         if (!Limits.roomFor(r.contentLength * 2, freeSpace())) return error(507, "space"); // the upload, then the PNG
-        File tmp = new File(context.getCacheDir(), "icon-upload");
+        File tmp = new File(context.getCacheDir(), "icon-upload-" + System.nanoTime());
         try {
             receive(r, tmp);
             if (!pictureOk(tmp)) return error(422, "picture");
@@ -461,7 +478,7 @@ final class WebApi implements HttpServer.Handler {
         String type = r.header("content-type");
         if (!isPicture(type)) return error(415, "type");
         if (!Limits.roomFor(r.contentLength, freeSpace())) return error(507, "space");
-        File upload = new File(files, "wallpaper.upload");
+        File upload = new File(files, "wallpaper-" + System.nanoTime() + ".upload");
         try {
             receive(r, upload);
             if (!pictureOk(upload)) return error(422, "picture");
@@ -483,7 +500,8 @@ final class WebApi implements HttpServer.Handler {
         String type = r.header("content-type");
         if (type == null || !type.toLowerCase(Locale.ROOT).startsWith("video/")) return error(415, "type");
         if (!Limits.roomFor(r.contentLength, freeSpace())) return error(507, "space");
-        File upload = new File(files, "background.upload");
+        long stamp = System.nanoTime();
+        File upload = new File(files, "background-" + stamp + ".upload");
         try {
             receive(r, upload);
             VideoCheck.Result check = VideoCheck.check(upload, limits());
@@ -496,7 +514,7 @@ final class WebApi implements HttpServer.Handler {
             o.put("decodeFps", Math.round(check.decodeFps * 10) / 10.0);
             if (check.verdict != VideoCheck.Verdict.OK) return Response.json(422, o.toString());
             synchronized (writeLock) {
-                File frame = new File(files, "background_frame.upload");
+                File frame = new File(files, "background_frame-" + stamp + ".upload");
                 if (!VideoCheck.saveFirstFrame(upload, frame, Math.min(1920, Math.max(640, specs.uiWidth)))) {
                     Store.delete(frame);
                     o.put("verdict", "not_video");
@@ -613,18 +631,52 @@ final class WebApi implements HttpServer.Handler {
     }
 
     private Response installUpdate() {
-        String newer = prefs("home").getString("updateVersion", null);
-        if (newer == null || Updater.compare(newer, Updater.currentVersion(context)) <= 0) return error(409, "none");
+        String newer = SharedState.load(files).updateVersion;
+        try {
+            if (newer == null || Updater.compare(newer, Updater.currentVersion(context)) <= 0) return error(409, "none");
+        } catch (NumberFormatException e) {
+            return error(409, "none");
+        }
         return onTv("updateInstall");
+    }
+
+    private Response adbPair(JSONObject body) throws JSONException {
+        String code = body.optString("code", "").trim();
+        if (!code.matches("\\d{6}")) return error(422, "code");
+        int port = body.optInt("port", -1);
+        return onTv(new Intent(WebService.ACTION_DO)
+                .putExtra("do", "adbPair")
+                .putExtra("code", code)
+                .putExtra("port", port));
     }
 
     private Response adbRun(JSONObject body) throws JSONException {
         String cmd = body.optString("cmd", "").trim();
         if (cmd.isEmpty() || cmd.length() > ADB_COMMAND_MAX) return error(422, "cmd");
-        String id = Long.toHexString(new java.security.SecureRandom().nextLong());
-        Store.delete(new File(files, ADB_RESULT)); // the last command's output is gone; this one's comes later
+        String id;
+        synchronized (adbLock) {
+            long now = System.currentTimeMillis();
+            if (adbActiveId != null && !adbResultMatches(adbActiveId) && now - adbActiveSince < ADB_BUSY_TIMEOUT_MS) {
+                return error(409, "busy");
+            }
+            id = Long.toHexString(new java.security.SecureRandom().nextLong());
+            adbActiveId = id;
+            adbActiveSince = now;
+            Store.delete(new File(files, ADB_RESULT)); // the last command's output is gone; this one's comes later
+        }
         onTv(new Intent(WebService.ACTION_DO).putExtra("do", "adbRun").putExtra("id", id).putExtra("cmd", cmd));
         return ok(new JSONObject().put("id", id));
+    }
+
+    private boolean adbResultMatches(String id) {
+        if (id == null) return false;
+        byte[] bytes = Store.read(new File(files, ADB_RESULT), 1 << 20);
+        if (bytes == null) return false;
+        try {
+            return id.equals(new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8)).optString("id"));
+        } catch (JSONException e) {
+            return false;
+        }
     }
 
     /** done: false until the TV has run it (the first time it waits for Allow on the TV). */
@@ -636,6 +688,9 @@ final class WebApi implements HttpServer.Handler {
         try {
             JSONObject saved = new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
             if (id.equals(saved.optString("id"))) {
+                synchronized (adbLock) {
+                    if (id.equals(adbActiveId)) adbActiveId = null;
+                }
                 String output = saved.optString("output", "");
                 if (output.length() > ADB_OUTPUT_MAX) output = output.substring(0, ADB_OUTPUT_MAX) + "\n…";
                 o.put("done", true).put("output", output);
@@ -653,8 +708,9 @@ final class WebApi implements HttpServer.Handler {
      */
     private Response pushApk(Request r) throws JSONException {
         if (r.contentLength <= 0) return error(422, "apk");
+        if (r.contentLength > Limits.APK_MAX) return error(413, "too_big");
         // staged, then unpacked by Android: room for twice the upload, plus the usual margin
-        if (!Limits.roomFor(r.contentLength * 2, freeSpace())) return error(507, "space");
+        if (!Limits.roomFor(Math.multiplyExact(r.contentLength, 2L), freeSpace())) return error(507, "space");
         boolean bundle = "bundle".equals(r.query.get("kind"));
         try {
             String id = ApkPush.push(context, r.body, r.contentLength, bundle);
@@ -719,9 +775,10 @@ final class WebApi implements HttpServer.Handler {
         }
         apps.sort((a, b) -> a.optString("label").compareToIgnoreCase(b.optString("label")));
         o.put("apps", new JSONArray(apps));
+        SharedState shared = SharedState.load(files);
         o.put("max", GitHubApps.MAX);
-        o.put("daily", Updater.enabled(context));
-        o.put("triedAt", prefs("home").getLong("ghTriedAt", 0));
+        o.put("daily", shared.updateChecks);
+        o.put("triedAt", shared.ghTriedAt);
         return ok(o);
     }
 
@@ -774,13 +831,17 @@ final class WebApi implements HttpServer.Handler {
     // ---------------------------------------------------------------- backup
 
     private Response export() throws IOException {
-        File out = new File(context.getCacheDir(), "glass-backup.zip");
+        File out = new File(context.getCacheDir(), "glass-backup-" + System.nanoTime() + ".zip");
+        SharedState shared = SharedState.load(files);
         Properties prefs = new Properties();
-        prefs.setProperty("language", language());
-        prefs.setProperty("screensaver", String.valueOf(prefs("home").getInt("screensaverMinutes", 10)));
+        prefs.setProperty("language", shared.language);
+        prefs.setProperty("screensaver", String.valueOf(shared.screensaverMinutes));
         synchronized (writeLock) {
             try (OutputStream os = new FileOutputStream(out)) {
                 Backup.export(files, prefs, Updater.currentVersion(context), os);
+            } catch (IOException | RuntimeException e) {
+                Store.delete(out);
+                throw e;
             }
         }
         return Response.file("application/zip", out)
@@ -788,7 +849,9 @@ final class WebApi implements HttpServer.Handler {
     }
 
     private Response importBackup(Request r) throws IOException {
-        if (!Limits.roomFor(r.contentLength * 2, freeSpace())) return error(507, "space");
+        if (r.contentLength <= 0) return error(422, "backup");
+        if (r.contentLength > Limits.IMPORT_MAX) return error(413, "too_big");
+        if (!Limits.roomFor(Math.multiplyExact(r.contentLength, 2L), freeSpace())) return error(507, "space");
         File staging = new File(files, "import-staging");
         synchronized (writeLock) {
             Backup.Staged staged;
@@ -861,15 +924,7 @@ final class WebApi implements HttpServer.Handler {
 
     /** Glass Pro Launcher's language as the main process last saved it. */
     private String language() {
-        String tag = prefs("settings").getString("language", "en");
-        for (String[] l : Lang.LANGUAGES) if (l[0].equals(tag)) return tag;
-        return "en";
-    }
-
-    @SuppressWarnings("deprecation")
-    private SharedPreferences prefs(String name) {
-        // MODE_MULTI_PROCESS re-reads the file: the main process writes these
-        return context.getSharedPreferences(name, Context.MODE_MULTI_PROCESS);
+        return SharedState.load(files).language;
     }
 
     private long freeSpace() {

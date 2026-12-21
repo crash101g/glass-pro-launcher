@@ -112,6 +112,21 @@ final class AdbShell {
     }
 
     private void setUp(boolean retried) {
+        String script = buildSetupScript();
+        withVpn(() -> start(Collections.singletonList(script), activity.getString(R.string.notice_adb_setup_start),
+                (outputs, error) -> {
+                    boolean ok = error == null && !outputs.isEmpty() && outputs.get(0).contains(SETUP_OK);
+                    if (com.glassprolauncher.adb.AdbClient.NO_ANSWER.equals(error)) {
+                        promptClosed(retried);
+                        return;
+                    }
+                    host.notice(activity.getString(ok ? R.string.notice_adb_setup_done : R.string.notice_adb_setup_failed));
+                    if (ok) HomeKeeper.start(activity);
+                    if (ok) host.reloadApps();
+                }));
+    }
+
+    private String buildSetupScript() {
         String pkg = activity.getPackageName();
         String service = pkg + "/" + HomeButtonService.class.getName();
         String listener = pkg + "/" + MediaListener.class.getName();
@@ -137,23 +152,103 @@ final class AdbShell {
                 + " ''|null) settings put secure enabled_notification_listeners " + listener + " ;;"
                 + " *) settings put secure enabled_notification_listeners \"$n:" + listener + "\" ;; esac;"
                 + " else cmd notification allow_listener " + listener + "; fi"
+                // Android 13+ blocks accessibility for sideloaded apps until restricted settings are allowed
+                + " && { [ \"$(getprop ro.build.version.sdk)\" -lt 33 ] || appops set " + pkg + " ACCESS_RESTRICTED_SETTINGS allow; }"
                 + " && e=$(settings get secure enabled_accessibility_services)"
                 + " && case \"$e\" in *" + service + "*) ;;"
                 + " ''|null) settings put secure enabled_accessibility_services " + service + " ;;"
                 + " *) settings put secure enabled_accessibility_services \"$e:" + service + "\" ;; esac"
                 + " && settings put secure accessibility_enabled 1"
                 + " && echo " + SETUP_OK;
-        withVpn(() -> start(Collections.singletonList(script), activity.getString(R.string.notice_adb_setup_start),
-                (outputs, error) -> {
-                    boolean ok = error == null && !outputs.isEmpty() && outputs.get(0).contains(SETUP_OK);
-                    if (com.glassprolauncher.adb.AdbClient.NO_ANSWER.equals(error)) {
-                        promptClosed(retried);
-                        return;
+        return script;
+    }
+
+    /** Android 11+ Wireless Debugging (no PC, no port 5555): pair with 6-digit code and run setup. */
+    void pairAndSetUp(String code, int manualPort) {
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            host.notice(activity.getString(R.string.notice_adb_pair_need_11));
+            return;
+        }
+        String c = code == null ? "" : code.trim();
+        if (!c.matches("\\d{6}")) {
+            host.notice(activity.getString(R.string.notice_adb_pair_code));
+            return;
+        }
+        host.notice(activity.getString(R.string.notice_adb_pair_finding));
+        new Thread(() -> {
+            try {
+                int pairPort = manualPort > 0
+                        ? manualPort
+                        : com.glassprolauncher.adb.AdbMdns.findLocalPort(activity, com.glassprolauncher.adb.AdbMdns.PAIRING, 12000);
+                if (pairPort <= 0) {
+                    activity.runOnUiThread(() -> host.notice(activity.getString(R.string.notice_adb_pair_no_port)));
+                    return;
+                }
+                String[] pairHosts = new String[]{localWifiIp(), "127.0.0.1", "::1"};
+                com.glassprolauncher.adb.AdbPairClient.Result pr = null;
+                for (String ph : pairHosts) {
+                    if (ph == null || ph.isEmpty()) continue;
+                    android.util.Log.i("AdbTls", "trying pair on " + ph + ":" + pairPort);
+                    pr = com.glassprolauncher.adb.AdbPairClient.pair(activity, ph, pairPort, c);
+                    if (pr != null && pr.ok) break;
+                }
+                
+                if (pr == null || !pr.ok) {
+                    String msg = (pr != null && pr.message != null) ? pr.message : "";
+                    activity.runOnUiThread(() -> host.notice(activity.getString(R.string.notice_adb_pair_failed, msg)));
+                    return;
+                }
+                activity.runOnUiThread(() -> host.notice(activity.getString(R.string.notice_adb_pair_connecting)));
+                Thread.sleep(1500);
+                int connectPort = com.glassprolauncher.adb.AdbMdns.findLocalPort(activity, com.glassprolauncher.adb.AdbMdns.CONNECT, 12000);
+                if (connectPort <= 0) {
+                    activity.runOnUiThread(() -> host.notice(activity.getString(R.string.notice_adb_pair_no_connect_port)));
+                    return;
+                }
+                com.glassprolauncher.adb.AdbTlsIdentity id = com.glassprolauncher.adb.AdbTlsIdentity.loadOrCreate(activity);
+                android.util.Log.i("AdbTls", "pairPort=" + pairPort + " pairOk=" + pr.ok + " connectPort=" + connectPort);
+                String[] hosts = new String[]{"127.0.0.1", "::1", localWifiIp()};
+                com.glassprolauncher.adb.AdbTlsClient client = null;
+                String connectedHost = null;
+                for (String h : hosts) {
+                    if (h == null || h.isEmpty()) continue;
+                    try {
+                        com.glassprolauncher.adb.AdbTlsClient c2 = new com.glassprolauncher.adb.AdbTlsClient();
+                        c2.tls = true;
+                        c2.setClientCert(id.privateKey, id.certPem);
+                        if (c2.connect(h, connectPort, id.privateKey)) {
+                            client = c2;
+                            connectedHost = h;
+                            break;
+                        }
+                        c2.close();
+                    } catch (Throwable ex) {
+                        android.util.Log.w("AdbTls", "connect failed on " + h + ": " + ex.getMessage());
                     }
-                    host.notice(activity.getString(ok ? R.string.notice_adb_setup_done : R.string.notice_adb_setup_failed));
-                    if (ok) HomeKeeper.start(activity);
-                    if (ok) host.reloadApps();
-                }));
+                }
+                if (client == null) {
+                    activity.runOnUiThread(() -> host.notice(activity.getString(R.string.notice_adb_pair_auth_failed)));
+                    return;
+                }
+                try {
+                    android.util.Log.i("AdbTls", "connected to " + connectedHost + ":" + connectPort);
+                    String out = client.shell(buildSetupScript());
+                    android.util.Log.i("AdbTls", "shell out=" + out);
+                    boolean ok = out != null && out.contains(SETUP_OK);
+                    activity.runOnUiThread(() -> {
+                        host.notice(activity.getString(ok ? R.string.notice_adb_setup_done : R.string.notice_adb_setup_failed));
+                        if (ok) HomeKeeper.start(activity);
+                        if (ok) host.reloadApps();
+                    });
+                } finally {
+                    client.close();
+                }
+
+            } catch (Throwable t) {
+                String msg = t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName();
+                activity.runOnUiThread(() -> host.notice(activity.getString(R.string.notice_adb_pair_error, msg)));
+            }
+        }, "adb-tls-pair").start();
     }
 
     /**
@@ -232,14 +327,16 @@ final class AdbShell {
         input.requestFocus();
     }
 
+    private final java.util.concurrent.atomic.AtomicBoolean tlsBusy = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /**
+     * Runs one shell command via Android 11+ Wireless Debugging (TLS) when already paired,
+     * falling back to the VPN / port 5555 path if TLS is unavailable.
+     */
     private void runCommand(String command) {
         String cmd = command.trim();
         if (cmd.isEmpty()) return;
-        withVpn(() -> start(Collections.singletonList(cmd), activity.getString(R.string.notice_adb_running),
-                (outputs, error) -> showOutput(cmd, error != null
-                        ? activity.getString(R.string.notice_adb_failed, error)
-                        : outputs.isEmpty() || outputs.get(0).isEmpty() ? activity.getString(R.string.adb_output_empty)
-                        : outputs.get(0))));
+        runWithTlsFallback(cmd, output -> showOutput(cmd, output), null);
     }
 
     /**
@@ -249,14 +346,76 @@ final class AdbShell {
     void runForPhone(String command, java.util.function.Consumer<String> done) {
         String cmd = command.trim();
         if (cmd.isEmpty()) return;
-        withVpn(() -> {
+        runWithTlsFallback(cmd, done, () -> done.accept(activity.getString(R.string.notice_adb_vpn_denied)));
+    }
+
+    private void runWithTlsFallback(String cmd, java.util.function.Consumer<String> done, Runnable vpnDenied) {
+        Runnable runViaVpn = () -> withVpn(() -> {
             boolean started = start(Collections.singletonList(cmd), activity.getString(R.string.notice_adb_running),
                     (outputs, error) -> done.accept(error != null
                             ? activity.getString(R.string.notice_adb_failed, error)
                             : outputs.isEmpty() || outputs.get(0).isEmpty() ? activity.getString(R.string.adb_output_empty)
                             : outputs.get(0)));
             if (!started) done.accept(activity.getString(R.string.notice_adb_busy));
-        }, () -> done.accept(activity.getString(R.string.notice_adb_vpn_denied)));
+        }, vpnDenied);
+
+        if (android.os.Build.VERSION.SDK_INT < 30 || !com.glassprolauncher.adb.AdbTlsIdentity.exists(activity)) {
+            runViaVpn.run();
+            return;
+        }
+        if (!tlsBusy.compareAndSet(false, true)) {
+            host.notice(activity.getString(R.string.notice_adb_busy));
+            done.accept(activity.getString(R.string.notice_adb_busy));
+            return;
+        }
+        host.notice(activity.getString(R.string.notice_adb_running));
+        new Thread(() -> {
+            boolean ranTls = false;
+            String tlsOutput = null;
+            try {
+                int connectPort = com.glassprolauncher.adb.AdbMdns.findLocalPort(
+                        activity, com.glassprolauncher.adb.AdbMdns.CONNECT, 4000);
+                if (connectPort > 0) {
+                    com.glassprolauncher.adb.AdbTlsIdentity id = com.glassprolauncher.adb.AdbTlsIdentity.loadOrCreate(activity);
+                    String[] hosts = new String[]{"127.0.0.1", "::1", localWifiIp()};
+                    com.glassprolauncher.adb.AdbTlsClient client = null;
+                    for (String h : hosts) {
+                        if (h == null || h.isEmpty()) continue;
+                        try {
+                            com.glassprolauncher.adb.AdbTlsClient c2 = new com.glassprolauncher.adb.AdbTlsClient();
+                            c2.tls = true;
+                            c2.setClientCert(id.privateKey, id.certPem);
+                            if (c2.connect(h, connectPort, id.privateKey)) {
+                                client = c2;
+                                break;
+                            }
+                            c2.close();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    if (client != null) {
+                        try {
+                            String out = client.shell(cmd);
+                            String trimmed = out == null ? "" : out.trim();
+                            tlsOutput = trimmed.isEmpty() ? activity.getString(R.string.adb_output_empty) : trimmed;
+                            ranTls = true;
+                        } finally {
+                            client.close();
+                        }
+                    }
+                }
+            } catch (Throwable ex) {
+                android.util.Log.w("AdbTls", "TLS command failed, falling back to VPN: " + ex.getMessage());
+            } finally {
+                tlsBusy.set(false);
+            }
+            if (ranTls) {
+                String finalOut = tlsOutput;
+                activity.runOnUiThread(() -> done.accept(finalOut));
+            } else {
+                activity.runOnUiThread(runViaVpn);
+            }
+        }, "adb-tls-cmd").start();
     }
 
     private void showOutput(String cmd, String output) {
@@ -325,5 +484,72 @@ final class AdbShell {
         }
         host.notice(activity.getString(R.string.notice_adb_vpn_denied));
         if (denied != null) denied.run();
+    }
+
+    private String localWifiIp() {
+        return WebService.localAddress();
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean REPAIRING = new java.util.concurrent.atomic.AtomicBoolean(false);
+    private static long lastRepairMs = 0L;
+
+    /** Android 13+ only (never runs on Fire OS): silently re-allows ACCESS_RESTRICTED_SETTINGS after updates/reboots using the saved TLS key. */
+    void repairViaTlsIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        java.io.File tlsDir = new java.io.File(activity.getFilesDir(), "adb_tls");
+        if (!new java.io.File(tlsDir, "adb_key.pk8").exists() || !new java.io.File(tlsDir, "adb_cert.pem").exists()) return;
+        if (activity.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.ContentResolver cr = activity.getContentResolver();
+        android.content.ComponentName me = new android.content.ComponentName(activity, HomeButtonService.class);
+        String enabled = android.provider.Settings.Secure.getString(cr,
+                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        boolean a11yOn = android.provider.Settings.Secure.getInt(cr,
+                android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1;
+        if (a11yOn && listed(enabled, me)) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - lastRepairMs < 30_000L) return;
+        if (!REPAIRING.compareAndSet(false, true)) return;
+        lastRepairMs = now;
+        new Thread(() -> {
+            try {
+                int connectPort = com.glassprolauncher.adb.AdbMdns.findLocalPort(activity, com.glassprolauncher.adb.AdbMdns.CONNECT, 8000);
+                if (connectPort <= 0) {
+                    android.util.Log.i("AdbTls", "repair: connect port not found (Wireless Debugging off?)");
+                    return;
+                }
+                com.glassprolauncher.adb.AdbTlsIdentity id = com.glassprolauncher.adb.AdbTlsIdentity.loadOrCreate(activity);
+                String[] hosts = new String[]{"127.0.0.1", "::1", localWifiIp()};
+                com.glassprolauncher.adb.AdbTlsClient client = null;
+                for (String h : hosts) {
+                    if (h == null || h.isEmpty()) continue;
+                    try {
+                        com.glassprolauncher.adb.AdbTlsClient c2 = new com.glassprolauncher.adb.AdbTlsClient();
+                        c2.tls = true;
+                        c2.setClientCert(id.privateKey, id.certPem);
+                        if (c2.connect(h, connectPort, id.privateKey)) { client = c2; break; }
+                        c2.close();
+                    } catch (Throwable ignored) {}
+                }
+                if (client == null) return;
+                try {
+                    String out = client.shell(buildSetupScript());
+                    boolean ok = out != null && out.contains(SETUP_OK);
+                    android.util.Log.i("AdbTls", "repair ok=" + ok);
+                    if (ok) {
+                        activity.runOnUiThread(() -> {
+                            HomeKeeper.start(activity);
+                            host.reloadApps();
+                        });
+                    }
+                } finally {
+                    client.close();
+                }
+            } catch (Throwable t) {
+                android.util.Log.w("AdbTls", "repair error: " + t.getMessage());
+            } finally {
+                REPAIRING.set(false);
+            }
+        }, "adb-tls-repair").start();
     }
 }

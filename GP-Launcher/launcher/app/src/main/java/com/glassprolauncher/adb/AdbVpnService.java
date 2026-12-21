@@ -60,8 +60,18 @@ public class AdbVpnService extends VpnService {
             jobCommands = new ArrayList<>(commands);
             jobCallback = callback;
         }
-        context.startService(new Intent(context, AdbVpnService.class));
-        return true;
+        try {
+            context.startService(new Intent(context, AdbVpnService.class));
+            return true;
+        } catch (RuntimeException e) {
+            synchronized (lock) {
+                busy = false;
+                jobCommands = null;
+                jobCallback = null;
+            }
+            Log.w(TAG, "couldn't start AdbVpnService", e);
+            return false;
+        }
     }
 
     @Override
@@ -83,7 +93,7 @@ public class AdbVpnService extends VpnService {
             nb = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
         }
         startForeground(1, nb
-                .setContentTitle("Glass Pro Launcher").setContentText("ADB")
+                .setContentTitle("Glass-Pro-Launcher").setContentText("ADB")
                 .setSmallIcon(android.R.drawable.ic_menu_manage).build());
         List<String> commands;
         Callback callback;
@@ -165,7 +175,7 @@ public class AdbVpnService extends VpnService {
             if (VpnService.prepare(this) != null) throw new IOException("VPN not allowed");
         }
         Builder b = new Builder();
-        b.setSession("Glass Pro Launcher ADB");
+        b.setSession("Glass-Pro-Launcher ADB");
         b.addAddress("10.99.0.1", 32);
         b.addRoute("10.99.0.2", 32);
         b.setMtu(1500);

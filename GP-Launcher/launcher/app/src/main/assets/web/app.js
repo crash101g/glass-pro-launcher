@@ -166,7 +166,7 @@
     $('#subtitle').textContent = t('subtitle');
     document.title = 'Glass Pro Launcher · ' + t('subtitle');
     const d = S.device;
-    $('#device').textContent = t('device_line', { tier: tierName(d.tier), res: screenName(d), sdk: d.sdk });
+    $('#device').textContent = (d.os || 'Android') + ' · ' + tierName(d.tier);
     const tabs = [['apps', 'tab_apps'], ['background', 'tab_background'], ['display', 'tab_display'], ['more', 'tab_more']];
     $('#tabs').replaceChildren(...tabs.map(([id, label]) => el('button', {
       role: 'tab', 'aria-selected': String(tab === id), text: t(label),
@@ -500,7 +500,7 @@
           catch (err) { toast(errorText(err), true); }
         } }) : null),
       el('div', { class: 'row', style: 'margin-top:10px' },
-        el('button', { class: 'btn', text: t('app_change_icon'), onclick: () => pick.click() }), pick,
+        el('label', { class: 'btn file-btn' }, el('span', { text: t('app_change_icon') }), pick),
         app.customIcon ? el('button', { class: 'btn', text: t('app_reset_icon'), onclick: async () => {
           try { await api('/api/icon/reset', { method: 'POST', json: { pkg: app.pkg } }); toast(t('saved')); close(); await load(); }
           catch (err) { toast(errorText(err), true); }
@@ -675,8 +675,8 @@
     main.append(el('section', { class: 'card' },
       el('h2', { text: t('bg_current') }), preview,
       el('div', { class: 'row' },
-        el('button', { class: 'btn', text: t('bg_pick_image'), onclick: () => pickImage.click() }), pickImage,
-        el('button', { class: 'btn', text: t('bg_pick_video'), onclick: () => pickVideo.click() }), pickVideo),
+        el('label', { class: 'btn file-btn' }, el('span', { text: t('bg_pick_image') }), pickImage),
+        el('label', { class: 'btn file-btn' }, el('span', { text: t('bg_pick_video') }), pickVideo)),
       S.background !== 'default' ? el('div', { class: 'row', style: 'margin-top:8px' },
         el('button', { class: 'btn danger', text: t('bg_reset'), onclick: async () => {
           try { await api('/api/background/reset', { method: 'POST', json: {} }); toast(t('saved')); await load(); }
@@ -1127,7 +1127,8 @@
       el('div', { class: 'row', style: 'margin-top:10px' },
         el('button', { class: 'btn', text: '▶ ' + t('screensaver_preview'), onclick: async () => {
           try { await onTv('/api/screensaver/preview'); toast(t('sent_tv')); } catch (err) { toast(errorText(err), true); }
-        } })));
+        } })),
+      p.screensaverNote ? el('p', { class: 'note', style: 'margin-top:10px;line-height:1.55', text: p.screensaverNote }) : null);
   }
 
   function updatesCard(p) {
@@ -1187,7 +1188,7 @@
     // send() and ApkPush validate the extension and ZIP header.
     const pick = el('input', { type: 'file', class: 'hide-input',
       onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) send(f); } });
-    const pickBtn = el('button', { class: 'btn primary', text: t('push_pick'), onclick: () => pick.click() });
+    const pickBtn = el('label', { class: 'btn file-btn' }, el('span', { text: t('push_pick') }), pick);
     const cancelBtn = el('button', { class: 'btn', text: t('push_cancel'), onclick: async () => {
       const id = push.id;
       push.state = 'failed'; push.reason = 'cancelled'; push.paint();
@@ -1197,11 +1198,12 @@
     const status = el('p', { class: 'note' });
     const card = el('section', { class: 'card' },
       el('h2', { text: t('push_title') }), el('p', { class: 'desc', text: t('push_desc') }),
-      el('div', { class: 'row' }, pickBtn, cancelBtn, pick), progress, status);
+      el('div', { class: 'row' }, pickBtn, cancelBtn), progress, status);
 
     const draw = () => {
       const active = pushActive();
-      pickBtn.disabled = active;
+      pick.disabled = active;
+      pickBtn.classList.toggle('disabled', active);
       cancelBtn.hidden = !(push.state === 'waiting' || push.state === 'confirm');
       progress.hidden = !active;
       const busy = push.state === 'waiting' || push.state === 'confirm';
@@ -1281,7 +1283,7 @@
             setTimeout(() => URL.revokeObjectURL(a.href), 30000);
           } catch (err) { toast(errorText(err), true); }
         } }),
-        el('button', { class: 'btn', text: t('backup_import'), onclick: () => pick.click() }), pick));
+        el('label', { class: 'btn file-btn' }, el('span', { text: t('backup_import') }), pick)));
   }
 
   /** The last command and what it printed: kept when the page redraws. */
@@ -1291,9 +1293,28 @@
     const out = el('pre', { class: 'console', hidden: adb.output == null && !adb.running }, adb.running ? t('adb_running') : adb.output || '');
     const input = el('input', { type: 'text', class: 'mono', value: adb.cmd, placeholder: t('adb_placeholder'),
       autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': t('adb_command'),
-      oninput: e => { adb.cmd = e.target.value; },
+      oninput: e => { adb.cmd = e.target.value; syncPrimary(); },
       onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); run(); } } });
-    const runBtn = el('button', { class: 'btn primary', text: t('adb_run'), disabled: adb.running, onclick: () => run() });
+    const setupBtn = el('button', { class: 'btn', text: t(p.adbSetUp ? 'adb_setup' : 'adb_setup_first'), onclick: async () => {
+      try { await onTv('/api/adb/setup'); toast(t('adb_setup_sent')); setTimeout(load, 15000); } catch (err) { toast(errorText(err), true); }
+    } });
+    const codeIn = el('input', { type: 'text', inputmode: 'numeric', maxlength: '6', placeholder: t('adb_pair_code'), style: 'flex:1;min-width:0' });
+    const portIn = el('input', { type: 'text', inputmode: 'numeric', placeholder: t('adb_pair_port'), style: 'flex:1;min-width:0' });
+    const pairBtn = el('button', { class: 'btn', text: t('adb_pair_btn'), onclick: async () => {
+      const code = codeIn.value.trim();
+      if (!/^\d{6}$/.test(code)) { toast(t('adb_pair_invalid'), true); return; }
+      const port = parseInt(portIn.value.trim(), 10) || -1;
+      pairBtn.disabled = true;
+      try { await onTv('/api/adb/pair', { code, port }); toast(t('adb_pair_sent')); setTimeout(load, 15000); }
+      catch (err) { toast(errorText(err), true); }
+      finally { setTimeout(() => { pairBtn.disabled = false; }, 3000); }
+    } });
+    const runBtn = el('button', { class: adb.cmd.trim() ? 'btn primary' : 'btn', text: t('adb_run'), disabled: adb.running, onclick: () => run() });
+    function syncPrimary() {
+      pairBtn.classList.toggle('primary', /^\d{6}$/.test(codeIn.value.trim()));
+      runBtn.classList.toggle('primary', input.value.trim().length > 0);
+    }
+    codeIn.addEventListener('input', syncPrimary);
     async function run() {
       const cmd = input.value.trim();
       if (!cmd || adb.running) return;
@@ -1308,7 +1329,7 @@
           if (r.done) { adb.output = r.output; break; }
         }
         if (adb.output == null) adb.output = t('adb_timeout');
-      } catch (err) { adb.output = errorText(err); }
+      } catch (err) { adb.output = err.code === 'busy' ? t('adb_running') : errorText(err); }
       adb.running = false;
       runBtn.disabled = false; out.textContent = adb.output;
       if (!out.isConnected && tab === 'more') render(); // the page was redrawn meanwhile
@@ -1316,11 +1337,17 @@
     return el('section', { class: 'card' },
       el('h2', { text: t('adb_title') }), el('p', { class: 'desc', text: t('adb_desc') }),
       el('p', { class: p.adbSetUp ? 'good' : 'warn', style: 'margin:0 0 10px', text: p.adbSetUp ? '✓ ' + t('adb_ready') : t('adb_not_ready') }),
-      el('div', { class: 'row' },
-        el('button', { class: 'btn', text: t(p.adbSetUp ? 'adb_setup' : 'adb_setup_first'), onclick: async () => {
-          try { await onTv('/api/adb/setup'); toast(t('adb_setup_sent')); setTimeout(load, 15000); } catch (err) { toast(errorText(err), true); }
-        } })),
-      el('h3', { text: t('adb_command') }),
+      el('div', { style: 'border-top:1px solid rgba(255,255,255,.10);margin:16px 0 0;padding:16px 0 0' }),
+      el('h3', { style: 'margin-top:0', text: t('adb_setup_title') }),
+      el('div', { class: 'row' }, setupBtn),
+      el('p', { class: 'desc', style: 'margin:8px 0 0;line-height:1.6' }, t('adb_setup_hint'), el('button', { type: 'button', text: t('adb_help_btn'), style: 'display:inline-flex;align-items:center;margin-left:8px;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09);color:rgba(255,255,255,.92);font-size:12px;font-weight:500;vertical-align:middle;cursor:pointer', onclick: () => openAdbHelp('port5555') })),
+      el('div', { style: 'border-top:1px solid rgba(255,255,255,.10);margin:16px 0 0;padding:16px 0 0' }),
+      el('h3', { style: 'margin-top:0', text: t('adb_pair_title') }),
+      el('div', { style: 'display:flex;gap:10px;margin:0 0 10px' }, codeIn, portIn),
+      el('div', { class: 'row' }, pairBtn),
+      el('p', { class: 'desc', style: 'margin:8px 0 0;line-height:1.6' }, t('adb_pair_hint'), el('button', { type: 'button', text: t('adb_help_btn'), style: 'display:inline-flex;align-items:center;margin-left:8px;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09);color:rgba(255,255,255,.92);font-size:12px;font-weight:500;vertical-align:middle;cursor:pointer', onclick: () => openAdbHelp('pair') })),
+      el('div', { style: 'border-top:1px solid rgba(255,255,255,.10);margin:16px 0 0;padding:16px 0 0' }),
+      el('h3', { style: 'margin-top:0', text: t('adb_command') }),
       el('div', { class: 'cmd-row' }, input, runBtn),
       out);
   }
@@ -1352,4 +1379,340 @@
   }
 
   start();
+
+  function adbHelpGuide(mode) {
+    const lang = t('adb_help_lang') || 'en';
+    const data = {
+      'zh-TW': {
+        port5555: {
+          title: '直接連線（Fire TV / Android TV）設定教學',
+          sub: '適用於有 port 5555 的 Fire TV 及 Android TV',
+          steps: [
+            ['開啟開發者選項', '• Fire TV：設定 › 我的 Fire TV › 關於 › 在電視裝置名稱上連續按確定 7 下。\n• Android TV：設定 › 系統 › 關於 › 在「版本號碼」上連續按確定 7 下。'],
+            ['開啟 ADB / 網路偵錯', '返回開發者選項，開啟「ADB 偵錯」（Fire TV）或「網路偵錯 / USB 偵錯」（Android TV）。'],
+            ['按下「重新設定權限」', '回到此頁面或電視上的 Glass Pro Launcher，按下設定權限按鈕開始。'],
+            ['允許 VPN 連線要求（只用一次）', '系統會彈出連線要求（VPN）。它僅使用一次，用來連接電視本身的 ADB，完全不會經過任何外部伺服器，設定完成後會自動關閉，不會長開。'],
+            ['允許 USB 偵錯', '當電視出現「允許 USB 偵錯嗎？」提示時，請勾選「一律允許」，再按「確定」。'],
+            ['檢查綠燈狀態', '完成後，設定 › ADB Shell 會顯示綠燈。若日後關閉無障礙服務、系統大版本更新或重新安裝 App，可能會變紅燈，再按一次「重新設定權限」即可恢復。']
+          ]
+        },
+        pair: {
+          title: '配對碼連線（Google TV / Android 11+）設定教學',
+          sub: '適用於 Google TV 及 Android 11 以上沒有 port 5555 的電視',
+          steps: [
+            ['開啟開發者選項', '前往電視：設定 › 系統 › 關於 › 在「Android TV 作業系統版本」上連續按確定 7 下。'],
+            ['開啟「無線偵錯」', '回到 設定 › 系統 › 開發者選項 › 開啟「無線偵錯」，並確認允許此 Wi-Fi 網路。'],
+            ['打開 6 位配對碼', '進入「無線偵錯」，選擇「使用配對碼配對裝置」。請務必保持該配對碼畫面開在電視上，不要關閉。'],
+            ['在手機輸入配對碼', '在上一頁輸入電視顯示的 6 位數字配對碼。若自動偵測不到，可順手填入配對碼下方顯示的 Port 數字，再按「配對並開啟權限」。'],
+            ['不需要經過 VPN', '此方式直接使用電視本機的加密配對（TLS），過程中不會跳出 VPN 連線要求，也不會經過任何外部伺服器。'],
+            ['更新後自動修復', '建議保持「無線偵錯」開啟。若日後 App 更新後 Home 鍵失效（Android 13/14 限制），Glass Pro Launcher 會自動重新啟用服務。']
+          ]
+        }
+      },
+      'zh-CN': {
+        port5555: {
+          title: '直接连接（Fire TV / Android TV）设置教程',
+          sub: '适用于有 port 5555 的 Fire TV 及 Android TV',
+          steps: [
+            ['开启开发者选项', '• Fire TV：设置 › 我的 Fire TV › 关于 › 在设备名称上连续按确定 7 次。\n• Android TV：设置 › 系统 › 关于 › 在「版本号」上连续按确定 7 次。'],
+            ['开启 ADB / 网络调试', '返回开发者选项，开启「ADB 调试」（Fire TV）或「网络调试 / USB 调试」（Android TV）。'],
+            ['点击「重新设置权限」', '回到此页面或电视上的 Glass Pro Launcher，点击设置权限按钮开始。'],
+            ['允许 VPN 连接请求（仅一次）', '系统会弹出连接请求（VPN）。它仅使用一次，用于连接电视自身的 ADB，绝不经过任何外部服务器，完成后自动关闭，不会常开。'],
+            ['允许 USB 调试', '当电视出现「允许 USB 调试吗？」时，勾选「一律允许」，再按「确定」。'],
+            ['检查绿灯状态', '完成后，设置 › ADB Shell 会显示绿灯。若关闭无障碍服务、大版本系统更新或重装 App，可能会变红灯，再点一次「重新设置权限」即可恢复。']
+          ]
+        },
+        pair: {
+          title: '配对码连接（Google TV / Android 11+）设置教程',
+          sub: '适用于 Google TV 及 Android 11 以上没有 port 5555 的电视',
+          steps: [
+            ['开启开发者选项', '前往电视：设置 › 系统 › 关于 › 在「Android TV 操作系统版本」上连续按确定 7 次。'],
+            ['开启「无线调试」', '回到 设置 › 系统 › 开发者选项 › 开启「无线调试」，允许此 Wi-Fi 网络。'],
+            ['打开 6 位配对码', '进入「无线调试」，选择「使用配对码配对设备」。请保持配对码弹窗在电视屏幕上，不要关闭。'],
+            ['在手机输入配对码', '在上一页输入电视显示的 6 位配对码。若未自动发现，可填入配对码下方的 Port，再点「配对并开启权限」。'],
+            ['无需经过 VPN', '此方式直接在本机通过加密配对（TLS）完成，不会弹出 VPN 请求，也不经过任何外部服务器。'],
+            ['更新后自动修复', '建议保持「无线调试」开启。日后 App 更新后若 Home 键失效（Android 13/14 限制），Glass Pro Launcher 会自动恢复服务。']
+          ]
+        }
+      },
+      'ja': {
+        port5555: {
+          title: '直接接続（Fire TV / Android TV）手順',
+          sub: 'ポート 5555 対応の Fire TV / Android TV 向け',
+          steps: [
+            ['開発者向けオプションを有効化', '• Fire TV：設定 › マイ Fire TV › バージョン情報 › デバイス名で決定ボタンを 7 回押す。\n• Android TV：設定 › システム › デバイス情報 › ビルド番号で決定ボタンを 7 回押す。'],
+            ['ADB / ネットワークデバッグをオン', '開発者向けオプションに戻り、ADB デバッグ（Fire TV）またはネットワーク / USB デバッグ（Android TV）をオンにします。'],
+            ['「権限を設定」を押す', 'この画面またはテレビの Glass Pro Launcher で設定ボタンを押します。'],
+            ['VPN 接続リクエストを許可（1 回のみ）', 'VPN 接続の確認が出ます。テレビ本体のローカル ADB に接続するためだけに 1 回だけ使用し、外部サーバーは経由せず完了後に自動で閉じます。'],
+            ['USB デバッグを許可', '「USB デバッグを許可しますか？」が表示されたら「常に許可」にチェックを入れ、「OK」を押します。'],
+            ['緑ランプを確認', '完了すると 設定 › ADB Shell が緑色になります。オフにされた場合、大型更新後、または再インストール後は赤くなるため、もう一度設定してください。']
+          ]
+        },
+        pair: {
+          title: 'ペアリングコード接続（Google TV / Android 11+）手順',
+          sub: 'Google TV およびポート 5555 がない Android 11+ テレビ向け',
+          steps: [
+            ['開発者向けオプションを有効化', 'テレビで 設定 › システム › デバイス情報 › Android TV OS ビルドで決定ボタンを 7 回押します。'],
+            ['ワイヤレスデバッグをオン', '設定 › システム › 開発者向けオプション › ワイヤレスデバッグをオンにし、現在の Wi-Fi を許可します。'],
+            ['6 桁のペアリングコードを表示', '「ペアリングコードによるデバイスのペア設定」を選び、コード画面を閉じずに表示したままにします。'],
+            ['スマホでコードを入力', '前の画面で 6 桁のコード（必要に応じてコード下のポート番号も）を入力し、ペアリングを押します。'],
+            ['VPN は不要', 'テレビ本機とローカル TLS で直接ペアリングするため、VPN 確認は表示されません。'],
+            ['更新後の自動修復', 'ワイヤレスデバッグをオンのままにしておくと、Android 13/14 でのアプリ更新後に Glass Pro Launcher がホームボタンサービスを自動復旧します。']
+          ]
+        }
+      },
+      'ko': {
+        port5555: {
+          title: '직접 연결 (Fire TV / Android TV) 안내',
+          sub: '포트 5555를 지원하는 Fire TV 및 Android TV용',
+          steps: [
+            ['개발자 옵션 켜기', '• Fire TV: 설정 › 내 Fire TV › 정보 › 기기 이름에서 확인 버튼을 7번 누릅니다.\n• Android TV: 설정 › 시스템 › 정보 › 빌드 번호에서 확인 버튼을 7번 누릅니다.'],
+            ['ADB / 네트워크 디버깅 켜기', '개발자 옵션으로 돌아가 ADB 디버깅(Fire TV) 또는 네트워크 / USB 디버깅(Android TV)을 켭니다.'],
+            ['권한 설정 버튼 누르기', '이 페이지 또는 TV의 Glass Pro Launcher에서 권한 설정 버튼을 누릅니다.'],
+            ['VPN 연결 요청 허용 (1회만)', 'VPN 연결 요청이 표시됩니다. TV 자체 로컬 ADB 연결에 단 한 번만 사용되며, 외부 서버를 거치지 않고 완료 후 자동으로 꺼집니다.'],
+            ['USB 디버깅 허용', '"USB 디버깅을 허용하시겠습니까?"가 뜨면 "항상 허용"을 체크하고 "확인"을 누릅니다.'],
+            ['초록 불 확인', '완료 후 설정 › ADB Shell이 초록 불이 됩니다. 서비스를 끄거나 큰 OS 업데이트·재설치 후 빨간 불이 되면 다시 설정하세요.']
+          ]
+        },
+        pair: {
+          title: '페어링 코드 연결 (Google TV / Android 11+) 안내',
+          sub: 'Google TV 및 포트 5555가 없는 Android 11+ TV용',
+          steps: [
+            ['개발자 옵션 켜기', 'TV에서 설정 › 시스템 › 정보 › Android TV OS 빌드에서 확인 버튼을 7번 누릅니다.'],
+            ['무선 디버깅 켜기', '설정 › 시스템 › 개발자 옵션 › 무선 디버깅을 켜고 현재 Wi-Fi를 허용합니다.'],
+            ['6자리 페어링 코드 열기', '무선 디버깅에서 "페어링 코드로 기기 페어링"을 선택하고 팝업을 닫지 않은 채 유지합니다.'],
+            ['휴대폰에 코드 입력', '이전 화면에서 6자리 코드(필요시 아래 포트 번호 포함)를 입력하고 페어링 및 권한 허용을 누릅니다.'],
+            ['VPN 요청 없음', '로컬 TLS로 직접 페어링하므로 VPN 연결 요청이 뜨지 않으며 외부로 전송되지 않습니다.'],
+            ['업데이트 후 자동 복구', '무선 디버깅을 켜 두면 Android 13/14 앱 업데이트 후 Glass Pro Launcher가 홈 버튼 서비스를 자동으로 복구합니다.']
+          ]
+        }
+      },
+      'fr': {
+        port5555: {
+          title: 'Guide Connexion directe (Fire TV / Android TV)',
+          sub: 'Pour Fire TV et Android TV avec port 5555',
+          steps: [
+            ['Activer les options développeur', '• Fire TV : Paramètres › Ma Fire TV › À propos › appuyez 7 fois sur le nom de l\'appareil.\n• Android TV : Paramètres › Système › À propos › appuyez 7 fois sur Build.'],
+            ['Activer le débogage ADB / réseau', 'Revenez dans Options pour les développeurs et activez Débogage ADB (Fire TV) ou Débogage réseau / USB (Android TV).'],
+            ['Lancer la configuration', 'Revenez ici ou dans Glass Pro Launcher sur la TV et appuyez sur Configurer les autorisations.'],
+            ['Autoriser la demande VPN (une seule fois)', 'Android affiche une demande VPN. Elle sert une seule fois à joindre l\'ADB local de la TV, sans serveur externe, et se ferme automatiquement après.'],
+            ['Autoriser le débogage USB', 'Lorsque « Autoriser le débogage USB ? » apparaît, cochez « Toujours autoriser » puis OK.'],
+            ['Vérifier le voyant vert', 'Réglages › ADB Shell passe au vert. S\'il redevient rouge (désactivation, mise à jour majeure ou réinstallation), relancez la configuration.']
+          ]
+        },
+        pair: {
+          title: 'Guide Connexion par code (Google TV / Android 11+)',
+          sub: 'Pour Google TV et les TV Android 11+ sans port 5555',
+          steps: [
+            ['Activer les options développeur', 'Sur la TV : Paramètres › Système › À propos › appuyez 7 fois sur Version du système Android TV.'],
+            ['Activer le débogage sans fil', 'Allez dans Paramètres › Système › Options développeur › activez Débogage sans fil (autorisez ce Wi-Fi).'],
+            ['Afficher le code à 6 chiffres', 'Choisissez « Associer un appareil avec un code ». Laissez cette fenêtre ouverte sur la TV.'],
+            ['Saisir le code ici', 'Retournez sur la page précédente, entrez les 6 chiffres (et le port si besoin), puis validez.'],
+            ['Aucun VPN requis', 'L\'association se fait directement en local via TLS : aucune demande VPN ne s\'affiche.'],
+            ['Réparation automatique', 'Laissez le débogage sans fil activé pour que Glass Pro Launcher rétablisse automatiquement le bouton Accueil après une mise à jour sur Android 13/14.']
+          ]
+        }
+      },
+      'de': {
+        port5555: {
+          title: 'Anleitung Direktverbindung (Fire TV / Android TV)',
+          sub: 'Für Fire TV und Android TV mit Port 5555',
+          steps: [
+            ['Entwickleroptionen aktivieren', '• Fire TV: Einstellungen › Mein Fire TV › Info › 7× OK auf dem Gerätenamen drücken.\n• Android TV: Einstellungen › System › Info › 7× OK auf Build drücken.'],
+            ['ADB / Netzwerk-Debugging einschalten', 'Zurück in den Entwickleroptionen ADB-Debugging (Fire TV) bzw. Netzwerk- / USB-Debugging (Android TV) aktivieren.'],
+            ['Einrichtung starten', 'Hier oder in Glass Pro Launcher auf dem TV auf Berechtigungen einrichten tippen.'],
+            ['VPN-Anfrage erlauben (nur einmal)', 'Android fragt einmalig nach einer VPN-Verbindung. Sie verbindet nur lokal mit dem TV-eigenen ADB – kein externer Server – und schließt sich danach automatisch.'],
+            ['USB-Debugging zulassen', 'Bei „USB-Debugging zulassen?“ „Immer zulassen“ anhaken und OK drücken.'],
+            ['Grünes Licht prüfen', 'Einstellungen › ADB Shell leuchtet danach grün. Wird es nach Deaktivierung, großem Update oder Neuinstallation rot, einfach erneut ausführen.']
+          ]
+        },
+        pair: {
+          title: 'Anleitung Kopplungscode-Verbindung (Google TV / Android 11+)',
+          sub: 'Für Google TV und Android 11+ TVs ohne Port 5555',
+          steps: [
+            ['Entwickleroptionen aktivieren', 'Auf dem TV: Einstellungen › System › Info › 7× OK auf Android TV OS-Build drücken.'],
+            ['Kabelloses Debugging aktivieren', 'Unter Einstellungen › System › Entwickleroptionen Kabelloses Debugging einschalten und dieses WLAN zulassen.'],
+            ['6-stelligen Code öffnen', '„Gerät mit Kopplungscode koppeln“ wählen und das Fenster auf dem TV geöffnet lassen.'],
+            ['Code hier eingeben', 'Auf der vorherigen Seite den 6-stelligen Code (optional mit Port) eingeben und bestätigen.'],
+            ['Kein VPN nötig', 'Die Kopplung erfolgt direkt lokal über TLS – es erscheint keine VPN-Abfrage.'],
+            ['Automatische Reparatur', 'Lass Kabelloses Debugging an, damit Glass Pro Launcher den Home-Button-Dienst nach App-Updates unter Android 13/14 selbst wiederherstellt.']
+          ]
+        }
+      },
+      'es': {
+        port5555: {
+          title: 'Guía de conexión directa (Fire TV / Android TV)',
+          sub: 'Para Fire TV y Android TV con puerto 5555',
+          steps: [
+            ['Activar opciones de desarrollador', '• Fire TV: Ajustes › Mi Fire TV › Acerca de › pulsa OK 7 veces en el nombre del dispositivo.\n• Android TV: Ajustes › Sistema › Acerca de › pulsa OK 7 veces en Compilación.'],
+            ['Activar depuración ADB / de red', 'Vuelve a Opciones de desarrollador y activa Depuración ADB (Fire TV) o Depuración de red / USB (Android TV).'],
+            ['Iniciar la configuración', 'Regresa aquí o a Glass Pro Launcher en el TV y pulsa Configurar permisos.'],
+            ['Permitir solicitud VPN (solo una vez)', 'Android pedirá una conexión VPN. Se usa solo una vez para conectar al ADB local del TV, sin servidores externos, y se cierra sola al terminar.'],
+            ['Permitir depuración USB', 'Cuando aparezca «¿Permitir depuración USB?», marca «Permitir siempre» y pulsa OK.'],
+            ['Comprobar la luz verde', 'Ajustes › ADB Shell quedará en verde. Si se pone roja (desactivación, gran actualización o reinstalación), repite la configuración.']
+          ]
+        },
+        pair: {
+          title: 'Guía de conexión por código (Google TV / Android 11+)',
+          sub: 'Para Google TV y TVs Android 11+ sin puerto 5555',
+          steps: [
+            ['Activar opciones de desarrollador', 'En el TV: Ajustes › Sistema › Acerca de › pulsa OK 7 veces en Compilación del SO Android TV.'],
+            ['Activar Depuración inalámbrica', 'Abre Ajustes › Sistema › Opciones de desarrollador y activa Depuración inalámbrica (permite este Wi-Fi).'],
+            ['Abrir el código de 6 dígitos', 'Elige «Emparejar dispositivo con código de emparejamiento» y deja la ventana abierta en el TV.'],
+            ['Introducir el código aquí', 'Vuelve atrás, escribe los 6 dígitos (y el puerto si hace falta) y pulsa emparejar.'],
+            ['Sin aviso de VPN', 'Este método empareja directamente en local por TLS, así que no aparece ninguna solicitud de VPN.'],
+            ['Reparación automática', 'Mantén la Depuración inalámbrica activa para que Glass Pro Launcher reactive el botón Inicio tras actualizar en Android 13/14.']
+          ]
+        }
+      },
+      'pt-BR': {
+        port5555: {
+          title: 'Guia de conexão direta (Fire TV / Android TV)',
+          sub: 'Para Fire TV e Android TV com porta 5555',
+          steps: [
+            ['Ativar opções do desenvolvedor', '• Fire TV: Configurações › Meu Fire TV › Sobre › pressione OK 7 vezes no nome do dispositivo.\n• Android TV: Configurações › Sistema › Sobre › pressione OK 7 vezes em Versão.'],
+            ['Ativar depuração ADB / de rede', 'Volte em Opções do desenvolvedor e ative Depuração ADB (Fire TV) ou Depuração de rede / USB (Android TV).'],
+            ['Iniciar a configuração', 'Volte aqui ou ao Glass Pro Launcher na TV e toque em Configurar permissões.'],
+            ['Permitir solicitação VPN (apenas uma vez)', 'O Android pedirá uma conexão VPN. Ela é usada só uma vez para acessar o ADB local da TV, sem servidor externo, e fecha sozinha ao terminar.'],
+            ['Permitir depuração USB', 'Quando aparecer "Permitir depuração USB?", marque "Sempre permitir" e pressione OK.'],
+            ['Verificar a luz verde', 'Configurações › ADB Shell ficará verde. Se ficar vermelha após desativar, grande atualização ou reinstalar, configure novamente.']
+          ]
+        },
+        pair: {
+          title: 'Guia de conexão por código (Google TV / Android 11+)',
+          sub: 'Para Google TV e TVs Android 11+ sem porta 5555',
+          steps: [
+            ['Ativar opções do desenvolvedor', 'Na TV: Configurações › Sistema › Sobre › pressione OK 7 vezes em Compilação do SO Android TV.'],
+            ['Ativar Depuração sem fio', 'Abra Configurações › Sistema › Opções do desenvolvedor e ative Depuração sem fio (permita este Wi-Fi).'],
+            ['Abrir o código de 6 dígitos', 'Escolha "Parear dispositivo com código de pareamento" e mantenha a janela aberta na TV.'],
+            ['Digitar o código aqui', 'Volte, informe os 6 dígitos (e a porta se necessário) e toque em parear.'],
+            ['Sem pedido de VPN', 'Esse método pareia localmente via TLS — nenhum pedido de VPN é exibido.'],
+            ['Reparo automático', 'Mantenha a Depuração sem fio ativada para que o Glass Pro Launcher restaure o botão Início após atualizações no Android 13/14.']
+          ]
+        }
+      },
+      'it': {
+        port5555: {
+          title: 'Guida Connessione diretta (Fire TV / Android TV)',
+          sub: 'Per Fire TV e Android TV con porta 5555',
+          steps: [
+            ['Attivare le opzioni sviluppatore', '• Fire TV: Impostazioni › La mia Fire TV › Informazioni › premi OK 7 volte sul nome del dispositivo.\n• Android TV: Impostazioni › Sistema › Informazioni › premi OK 7 volte su Build.'],
+            ['Attivare debug ADB / di rete', 'Torna in Opzioni sviluppatore e attiva Debug ADB (Fire TV) o Debug di rete / USB (Android TV).'],
+            ['Avviare la configurazione', 'Torna qui o su Glass Pro Launcher sulla TV e premi Configura permessi.'],
+            ['Consentire la richiesta VPN (una sola volta)', 'Android mostrerà una richiesta VPN. Serve una sola volta per collegarsi all\'ADB locale della TV, senza server esterni, e si chiude automaticamente.'],
+            ['Consentire debug USB', 'Quando appare «Consentire debug USB?», seleziona «Consenti sempre» e premi OK.'],
+            ['Controllare la spia verde', 'Impostazioni › ADB Shell diventerà verde. Se torna rossa (disattivazione, aggiornamenti o reinstallazione), ripeti la configurazione.']
+          ]
+        },
+        pair: {
+          title: 'Guida Connessione con codice (Google TV / Android 11+)',
+          sub: 'Per Google TV e TV Android 11+ senza porta 5555',
+          steps: [
+            ['Attivare le opzioni sviluppatore', 'Sulla TV: Impostazioni › Sistema › Informazioni › premi OK 7 volte su Build SO Android TV.'],
+            ['Attivare Debug wireless', 'Apri Impostazioni › Sistema › Opzioni sviluppatore e attiva Debug wireless (consenti questo Wi-Fi).'],
+            ['Aprire il codice a 6 cifre', 'Seleziona «Associa dispositivo con codice di associazione» e lascia aperta la finestra sulla TV.'],
+            ['Inserire il codice qui', 'Torna indietro, inserisci le 6 cifre (e la porta se necessario) e premi associa.'],
+            ['Nessun VPN richiesto', 'L\'associazione avviene direttamente in locale tramite TLS, senza richieste VPN.'],
+            ['Riparazione automatica', 'Lascia attivo Debug wireless per consentire a Glass Pro Launcher di ripristinare il tasto Home dopo gli aggiornamenti su Android 13/14.']
+          ]
+        }
+      },
+      'ru': {
+        port5555: {
+          title: 'Инструкция: прямое подключение (Fire TV / Android TV)',
+          sub: 'Для Fire TV и Android TV с портом 5555',
+          steps: [
+            ['Включить параметры разработчика', '• Fire TV: Настройки › Мой Fire TV › О системе › нажмите OK 7 раз на имени устройства.\n• Android TV: Настройки › Система › Об устройстве › нажмите OK 7 раз на номере сборки.'],
+            ['Включить отладку ADB / по сети', 'Вернитесь в «Для разработчиков» и включите отладку ADB (Fire TV) или сетевую / USB-отладку (Android TV).'],
+            ['Запустить настройку', 'Вернитесь сюда или в Glass Pro Launcher на ТВ и нажмите «Настроить разрешения».'],
+            ['Разрешить запрос VPN (один раз)', 'Система покажет запрос VPN. Он нужен только один раз для локального подключения к ADB самого ТВ без внешних серверов и закроется автоматически.'],
+            ['Разрешить отладку по USB', 'Когда появится «Разрешить отладку по USB?», отметьте «Всегда разрешать» и нажмите OK.'],
+            ['Проверить зелёный индикатор', 'Настройки › ADB Shell станет зелёным. Если он станет красным после отключения, обновления или переустановки — повторите настройку.']
+          ]
+        },
+        pair: {
+          title: 'Инструкция: подключение по коду (Google TV / Android 11+)',
+          sub: 'Для Google TV и ТВ на Android 11+ без порта 5555',
+          steps: [
+            ['Включить параметры разработчика', 'На ТВ: Настройки › Система › Об устройстве › нажмите OK 7 раз на сборке ОС Android TV.'],
+            ['Включить беспроводную отладку', 'Откройте Настройки › Система › Для разработчиков и включите «Беспроводная отладка» (разрешите этот Wi-Fi).'],
+            ['Открыть 6-значный код', 'Выберите «Подключить устройство с помощью кода» и не закрывайте окно на экране ТВ.'],
+            ['Ввести код здесь', 'Вернитесь назад, введите 6 цифр (и порт при необходимости) и нажмите кнопку сопряжения.'],
+            ['VPN не требуется', 'Сопряжение идёт напрямую по локальному TLS — запрос VPN не появляется.'],
+            ['Автовосстановление', 'Держите беспроводную отладку включённой, чтобы Glass Pro Launcher автоматически восстанавливал службу Home после обновлений на Android 13/14.']
+          ]
+        }
+      },
+      'en': {
+        port5555: {
+          title: 'Direct connection (Fire TV / Android TV) guide',
+          sub: 'For Fire TV and Android TV with port 5555',
+          steps: [
+            ['Turn on Developer options', '• Fire TV: Settings › My Fire TV › About › press OK 7 times on your device name.\n• Android TV: Settings › System › About › press OK 7 times on Build.'],
+            ['Enable ADB / Network debugging', 'Go back into Developer options and turn on ADB debugging (Fire TV) or Network / USB debugging (Android TV).'],
+            ['Tap Set up permissions', 'Return here or to Glass Pro Launcher on the TV and tap Set up permissions.'],
+            ['Allow the VPN request (one time only)', 'Android will ask for a VPN connection. It is used only once to reach the TV\'s own local ADB — nothing goes through any external server, and it turns off automatically when finished.'],
+            ['Allow USB debugging', 'When "Allow USB debugging?" appears on the TV, tick "Always allow" and press OK.'],
+            ['Check the green light', 'Once done, Settings › ADB Shell turns green. If accessibility is turned off, after a major OS update, or after reinstalling, it turns red — tap Set up permissions again to restore it.']
+          ]
+        },
+        pair: {
+          title: 'Pairing code (Google TV / Android 11+) guide',
+          sub: 'For Google TV and Android 11+ TVs without port 5555',
+          steps: [
+            ['Turn on Developer options', 'On the TV: Settings › System › About › press OK 7 times on Android TV OS build.'],
+            ['Enable Wireless debugging', 'Open Settings › System › Developer options and turn on Wireless debugging (allow this Wi-Fi network).'],
+            ['Open the 6-digit pairing code', 'Inside Wireless debugging, choose "Pair device with pairing code". Keep that popup open on the TV screen.'],
+            ['Enter the code here', 'Go back and type the 6-digit code shown on the TV (plus the optional Port number if auto-discovery misses it), then tap Pair & Grant.'],
+            ['No VPN prompt needed', 'This method pairs directly on-device over local TLS — no VPN prompt appears and nothing leaves your TV.'],
+            ['Auto-repair after updates', 'Keep Wireless debugging turned on. After app updates on Android 13/14, Glass Pro Launcher automatically re-enables the Home button service.']
+          ]
+        }
+      }
+    };
+    const pack = data[lang] || (lang.startsWith('zh') ? data['zh-TW'] : data['en']);
+    return pack[mode] || data['en'][mode];
+  }
+
+  function openAdbHelp(mode) {
+    const existing = document.getElementById('adb-help-overlay');
+    if (existing) existing.remove();
+    const g = adbHelpGuide(mode);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const close = () => {
+      overlay.remove();
+      document.body.style.overflow = prevOverflow;
+    };
+    const overlay = el('div', {
+      id: 'adb-help-overlay',
+      style: 'position:fixed;inset:0;z-index:9999;background:rgba(12,14,22,.94);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow-y:auto;padding:18px 16px 40px'
+    },
+      el('div', { style: 'max-width:520px;margin:0 auto' },
+        el('div', { style: 'display:flex;align-items:center;gap:12px;margin-bottom:18px' },
+          el('button', {
+            type: 'button',
+            text: '← ' + t('adb_help_back'),
+            style: 'padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:500;cursor:pointer',
+            onclick: close
+          })
+        ),
+        el('h2', { text: g.title, style: 'margin:0 0 6px;font-size:21px;font-weight:700;color:#fff;line-height:1.3' }),
+        el('p', { text: g.sub, style: 'margin:0 0 18px;font-size:13px;color:rgba(255,255,255,.65);line-height:1.45' }),
+        ...g.steps.map((s, idx) =>
+          el('div', { style: 'display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px 15px;margin-bottom:11px' },
+            el('div', {
+              text: String(idx + 1),
+              style: 'flex:0 0 26px;height:26px;border-radius:999px;background:rgba(79,142,247,.24);color:#8ab8ff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px'
+            }),
+            el('div', { style: 'flex:1;min-width:0' },
+              el('div', { text: s[0], style: 'font-size:15px;font-weight:600;color:#fff;margin-bottom:4px' }),
+              el('div', { text: s[1], style: 'font-size:13.5px;color:rgba(255,255,255,.80);line-height:1.55;white-space:pre-line' })
+            )
+          )
+        )
+      )
+    );
+    document.body.appendChild(overlay);
+  }
 })();

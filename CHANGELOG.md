@@ -3,6 +3,44 @@
 What changed in each version. From 1.3 this is a personal fork: versions are built and installed here (see
 [RELEASING.md](RELEASING.md)); 1.2.2 and earlier are upstream Glass TV releases.
 
+## 5.0 · 2026-12-20
+
+### Added
+
+- **No-computer ADB now works across Android 7 to the latest Android TV, Google TV and Fire TV.** Both **Direct
+  Connection** (port 5555 on Fire TV and Android TV) and **Pairing Code Connection** (6-digit Wireless Debugging on
+  Google TV and Android 11+) now support both permission setup and running ADB Shell commands, whether you run them
+  from the TV or from your phone. Once paired over Wireless Debugging, commands run straight over encrypted TLS with
+  no VPN prompt and no port 5555 needed; devices without Wireless Debugging fall back seamlessly to Direct Connection.
+- **Full 11-language support for Wireless Debugging.** Every Wireless Debugging pairing prompt, status message and
+  error notice is now translated across all 11 languages.
+
+### Changed
+
+- **An even smaller download (927 KB).** Release builds now run with full code shrinking and optimization alongside
+  unused-asset cleanup, bringing the APK down from ~1.1 MB to **927 KB** while also hardening release security
+  (`debuggable` disabled).
+- **Cleaner TV ADB Shell menu.** When **Settings › ADB Shell** shows a green dot (all permissions granted), the
+  redundant **Set up permissions again** option is hidden so you go straight to **Run a command**. If permissions are
+  ever lost, the red dot brings the setup option back.
+- **Simpler header and clearer ADB controls on the phone page.** The device line under the title now reads cleanly
+  (for example, `Android TV 14 · Performance`) without resolution or API numbers. ADB methods are clearly labelled
+  **Direct Connection (Fire TV / Android TV)** and **Pairing Code Connection (Google TV / Android 11+)**, and the Pair
+  and Run buttons only highlight once input is ready.
+- **More breathing room in the app grid.** Grid rows are slightly taller so the focus frame never crowds app labels
+  on the row above.
+- **More reliable sync and tighter security under the hood.** Replaced deprecated multi-process preferences with an
+  atomic shared state store between the TV and phone companion, added a busy guard so overlapping phone ADB commands
+  don't clobber each other, enforced HTTPS-only connections for self-updates and GitHub Subscriptions, and split media,
+  top-bar status and phone command routing into dedicated modules.
+
+### Fixed
+
+- **First-launch language selection and intro flow.** Picking a language on a fresh install now applies immediately to
+  the welcome intro, with no brief flash of the home screen in between and protection against accidental remote presses.
+- **More reliable file pickers on the phone page.** Improved file-input handling for Push APK and backup import across
+  mobile browsers, with upfront upload size validation.
+
 ## 4.7.7 · 2026-12-19
 
 ### Changed

@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<!-- One 204x144dp cell: a 180x101dp (16:9) tile with 12dp side gutters, name underneath -->
+<!-- One 204x154dp cell: a 180x101dp (16:9) tile with 12dp side gutters, name underneath -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="204dp"
-    android:layout_height="144dp"
+    android:layout_height="154dp"
     android:clipChildren="false">
 
     <FrameLayout

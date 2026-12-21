@@ -20,7 +20,6 @@
 
     <!-- Glass's own tiles -->
     <string name="tile_original_home">"System Home"</string>
-    <string name="tile_koi_pond">"Koi Pond"</string>
     <string name="original_home_info">"Opens the TV's own home screen  ·  Home returns here"</string>
     <string name="notice_original_home_missing">"This TV has no other home screen"</string>
 
@@ -94,6 +93,7 @@
     <!-- ADB Shell -->
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"Runs commands without a computer"</string>
+    <string name="menu_adb_detail_missing">"Permissions incomplete — press here to retry, or pair via the phone QR code page"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"Set up permissions again"</string>
     <string name="adb_setup_again_detail">"Grants all the permissions Glass Pro Launcher needs"</string>
@@ -106,6 +106,15 @@
     <string name="adb_output_empty">"(no output)"</string>
     <string name="notice_adb_setup_start">"Setting up Glass Pro Launcher · on the TV, tick Always allow, then OK"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher is set up: Home button, Now Playing and permissions"</string>
+    <string name="notice_adb_pair_need_11">"Wireless Debugging requires Android 11+"</string>
+    <string name="notice_adb_pair_code">"Enter the 6-digit pairing code"</string>
+    <string name="notice_adb_pair_finding">"Finding Wireless Debugging pairing port…"</string>
+    <string name="notice_adb_pair_no_port">"Pairing port not found. Open Pair with pairing code on TV."</string>
+    <string name="notice_adb_pair_failed">"Pair failed: %1$s"</string>
+    <string name="notice_adb_pair_connecting">"Paired! Connecting to grant permissions…"</string>
+    <string name="notice_adb_pair_no_connect_port">"Paired, but connect port not found. Keep Wireless Debugging on."</string>
+    <string name="notice_adb_pair_auth_failed">"Connected, but authorization failed"</string>
+    <string name="notice_adb_pair_error">"Wireless ADB error: %1$s"</string>
     <string name="notice_adb_setup_failed">"Setup didn't finish · Settings › ADB Shell to try again"</string>
     <string name="notice_adb_prompt_again">"The TV's Allow prompt was closed · Glass Pro Launcher is asking again"</string>
     <string name="adb_prompt_closed_title">"The Allow prompt was closed"</string>

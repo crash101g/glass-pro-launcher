@@ -13,7 +13,6 @@
     <string name="notice_cant_open">"Impossible d'ouvrir ceci ici"</string>
 
     <string name="tile_original_home">"Accueil système"</string>
-    <string name="tile_koi_pond">"Étang aux koïs"</string>
     <string name="original_home_info">"Ouvre l'accueil d'origine du téléviseur  ·  Home pour revenir ici"</string>
     <string name="notice_original_home_missing">"Ce téléviseur n'a pas d'autre écran d'accueil"</string>
 
@@ -81,6 +80,7 @@
     <string name="page_next">"Page suivante  ›"</string>
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"Exécute des commandes sans ordinateur"</string>
+    <string name="menu_adb_detail_missing">"Autorisations incomplètes — appuyez ici pour réessayer ou associez via le QR code sur votre téléphone"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"Refaire les autorisations"</string>
     <string name="adb_setup_again_detail">"Accorde toutes les autorisations nécessaires à Glass Pro Launcher"</string>
@@ -93,6 +93,15 @@
     <string name="adb_output_empty">"(aucune sortie)"</string>
     <string name="notice_adb_setup_start">"Configuration de Glass Pro Launcher · sur le téléviseur, cochez Toujours autoriser, puis OK"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher est configuré : bouton Home, lecture en cours et autorisations"</string>
+    <string name="notice_adb_pair_need_11">"Le débogage sans fil nécessite Android 11+"</string>
+    <string name="notice_adb_pair_code">"Saisissez le code d'association à 6 chiffres"</string>
+    <string name="notice_adb_pair_finding">"Recherche du port d'association sans fil…"</string>
+    <string name="notice_adb_pair_no_port">"Port d'association introuvable. Ouvrez « Associer avec un code » sur la TV."</string>
+    <string name="notice_adb_pair_failed">"Échec de l'association : %1$s"</string>
+    <string name="notice_adb_pair_connecting">"Associé ! Connexion pour accorder les autorisations…"</string>
+    <string name="notice_adb_pair_no_connect_port">"Associé, mais port de connexion introuvable. Laissez le débogage sans fil activé."</string>
+    <string name="notice_adb_pair_auth_failed">"Connecté, mais l'autorisation a échoué"</string>
+    <string name="notice_adb_pair_error">"Erreur ADB sans fil : %1$s"</string>
     <string name="notice_adb_setup_failed">"Configuration inachevée · Paramètres › ADB Shell pour réessayer"</string>
     <string name="notice_adb_prompt_again">"La demande d'autorisation du téléviseur a été fermée · Glass Pro Launcher la redemande"</string>
     <string name="adb_prompt_closed_title">"La demande d'autorisation a été fermée"</string>

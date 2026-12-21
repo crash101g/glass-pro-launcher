@@ -116,20 +116,6 @@
             android:theme="@style/Theme.Glass"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection" />
 
-        <!-- The pond as an app of its own in Fire TV's Your Apps, to start it at will -->
-        <activity-alias
-            android:name=".KoiPond"
-            android:targetActivity=".ScreensaverActivity"
-            android:exported="true"
-            android:label="Koi Pond"
-            android:icon="@drawable/banner_koi_pond"
-            android:banner="@drawable/banner_koi_pond">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
         <!-- Notification access lets the Now Playing pill see other apps' media sessions -->
         <service
             android:name=".MediaListener"
@@ -202,5 +188,12 @@
 
         <!-- Applies phone-page settings that live in the home screen's process (language, screensaver) -->
         <receiver android:name=".ApplyReceiver" android:exported="false" />
+        <receiver
+            android:name=".adb.AdbTlsRepairReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

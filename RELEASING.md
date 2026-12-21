@@ -1,6 +1,6 @@
 # Building and installing a new version
 
-This fork has no updater: a new version is built here and installed on the TV over adb.
+Glass Pro Launcher checks GitHub Releases for updates automatically (`Updater.java`), and new versions can also be built locally here and installed on the TV over adb.
 
 ## The signing key
 
@@ -29,7 +29,7 @@ cd GP-Launcher\launcher
 - `local.properties` points at the Android SDK (`%LOCALAPPDATA%\Android\Sdk`).
 - The APK lands in `app\build\outputs\apk\debug\app-debug.apk` (about 2.9 MB).
 - For a GitHub release, build `.\gradlew.bat clean assembleRelease` instead: R8 drops unused code and resources, so
-  `app\build\outputs\apk\release\app-release.apk` is about 1.1 MB. Same key, so it installs over a debug build and back.
+  `app\build\outputs\apk\release\app-release.apk` is about 927 KB. Same key, so it installs over a debug build and back.
   Keep the `clean`: an incremental build rewrites the APK in place and can leave the space of removed files in it
   (a build after the koi pond lost its website files was still 1.66 MB; clean, 1.12 MB).
 
@@ -51,5 +51,4 @@ adb -s 192.168.1.50:5555 install -r GP-Launcher\launcher\app\build\outputs\apk\d
 
 ## Notes
 
-- The release build type is marked debuggable on purpose: `configure.sh` writes Glass's private files with `run-as`,
-  which only works on debuggable apps. With ADB debugging off on the TV, nothing else can use that.
+- The `release` build type sets `debuggable false` for public GitHub Releases (blocking `run-as` over ADB and allowing full R8 optimization). Use the `debug` build (`assembleDebug`, signed with the same `glass.keystore`) when running `configure.sh` locally with `run-as`.

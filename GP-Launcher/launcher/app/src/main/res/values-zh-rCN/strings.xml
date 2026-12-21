@@ -13,7 +13,6 @@
     <string name="notice_cant_open">"无法在这里打开"</string>
 
     <string name="tile_original_home">"系统主页"</string>
-    <string name="tile_koi_pond">"锦鲤池"</string>
     <string name="original_home_info">"打开电视原本的主页  ·  按 Home 返回这里"</string>
     <string name="notice_original_home_missing">"这台电视没有其他主页"</string>
 
@@ -81,6 +80,7 @@
     <string name="page_next">"下一页  ›"</string>
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"无需电脑即可执行命令"</string>
+    <string name="menu_adb_detail_missing">"尚未获取所有权限，请按此重试，或扫描 QR Code 到手机页用配对码连接"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"重新设置权限"</string>
     <string name="adb_setup_again_detail">"授予 Glass Pro Launcher 所需的全部权限"</string>
@@ -93,6 +93,15 @@
     <string name="adb_output_empty">"（没有输出）"</string>
     <string name="notice_adb_setup_start">"正在设置 Glass Pro Launcher · 请在电视上勾选“始终允许”，再按确定"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher 设置完成：Home 键、正在播放和权限"</string>
+    <string name="notice_adb_pair_need_11">"无线调试需要 Android 11 及以上版本"</string>
+    <string name="notice_adb_pair_code">"请输入 6 位配对码"</string>
+    <string name="notice_adb_pair_finding">"正在查找无线调试配对端口…"</string>
+    <string name="notice_adb_pair_no_port">"未找到配对端口，请在电视打开「使用配对码配对设备」。"</string>
+    <string name="notice_adb_pair_failed">"配对失败：%1$s"</string>
+    <string name="notice_adb_pair_connecting">"已配对！正在连接以授予权限…"</string>
+    <string name="notice_adb_pair_no_connect_port">"已配对，但未找到连接端口，请保持开启无线调试。"</string>
+    <string name="notice_adb_pair_auth_failed">"已连接，但授权失败"</string>
+    <string name="notice_adb_pair_error">"无线 ADB 错误：%1$s"</string>
     <string name="notice_adb_setup_failed">"设置未完成 · 可在“设置 › ADB Shell”中重试"</string>
     <string name="notice_adb_prompt_again">"电视的允许提示被关闭了 · Glass Pro Launcher 正在重新询问"</string>
     <string name="adb_prompt_closed_title">"允许提示被关闭了"</string>
@@ -152,7 +161,7 @@
     <string name="gh_update_to">"将 %1$s 更新至 %2$s"</string>
     <string name="gh_update_detail">"来自 GitHub · %s"</string>
     <plurals name="gh_caption">
-        <item quantity="other">"• GitHub 订阅：%d 个 App"</item>
+        <item quantity="other">"• GitHub 订阅：%d 个应用程序"</item>
     </plurals>
     <string name="notice_gh_available">"%1$s %2$s 已发布 · 设置"</string>
     <string name="notice_gh_downloading">"正在下载 %1$s %2$s…"</string>

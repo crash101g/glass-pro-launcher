@@ -50,6 +50,8 @@ if [ -n "$HOME_MODE" ]; then
   fi
 
   echo "== Enabling the Home button redirect (accessibility service)"
+  # Android 13+ blocks accessibility for sideloaded apps until restricted settings are allowed
+  "$TV" shell "[ \"\$(getprop ro.build.version.sdk)\" -lt 33 ] || appops set $PKG ACCESS_RESTRICTED_SETTINGS allow"
   SVC="$PKG/$PKG.HomeButtonService"
   CUR=$("$TV" shell "settings get secure enabled_accessibility_services" | tr -d '\r\n')
   case "$CUR" in

@@ -43,12 +43,18 @@ final class Lang {
 
     static void set(Context context, String tag) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, tag).commit();
+        SharedState.sync(context);
     }
 
     /** The context with Glass's language in place of the system's. */
     static Context wrap(Context base) {
+        return wrap(base, get(base));
+    }
+
+    /** The context wrapped with an explicit language tag (used by :web via SharedState). */
+    static Context wrap(Context base, String tag) {
         Configuration config = new Configuration(base.getResources().getConfiguration());
-        config.setLocale(Locale.forLanguageTag(get(base)));
+        config.setLocale(Locale.forLanguageTag(tag == null || tag.isEmpty() ? DEFAULT : tag));
         return base.createConfigurationContext(config);
     }
 

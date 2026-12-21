@@ -224,7 +224,12 @@ public class WebService extends Service {
         main.removeCallbacks(idleCheck);
         if (server != null) server.stop();
         server = null;
-        Store.delete(new java.io.File(getCacheDir(), "glass-backup.zip")); // the export, once sent, isn't kept
+        java.io.File[] cache = getCacheDir().listFiles();
+        if (cache != null) {
+            for (java.io.File f : cache) {
+                if (f.getName().startsWith("glass-backup")) Store.delete(f); // exports, once sent, aren't kept
+            }
+        }
         ApkPush.cancelAll(this); // a Push APK still waiting is given up: nothing is left staged
         super.onDestroy();
     }

@@ -13,7 +13,6 @@
     <string name="notice_cant_open">"無法在這裡開啟"</string>
 
     <string name="tile_original_home">"系統主頁"</string>
-    <string name="tile_koi_pond">"錦鯉池"</string>
     <string name="original_home_info">"開啟電視原本的主頁  ·  按 Home 返回這裡"</string>
     <string name="notice_original_home_missing">"這部電視沒有其他主頁"</string>
 
@@ -57,7 +56,7 @@
 
     <string name="menu_system_settings">"系統設定"</string>
     <string name="shortcuts_empty">"未有捷徑"</string>
-    <string name="shortcuts_empty_detail">"在 App 上按選單 › 更多 › 加入捷徑"</string>
+    <string name="shortcuts_empty_detail">"在應用程式上按選單 › 更多 › 加入捷徑"</string>
     <string name="bluetooth_on">"藍牙已開啟"</string>
     <string name="bluetooth_off">"藍牙已關閉"</string>
     <string name="bluetooth_none">"沒有已配對的裝置"</string>
@@ -81,6 +80,7 @@
     <string name="page_next">"下一頁  ›"</string>
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"無需電腦即可執行指令"</string>
+    <string name="menu_adb_detail_missing">"尚未取得所有權限，請按此重試，或掃描 QR Code 到手機頁用配對碼連線"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"重新設定權限"</string>
     <string name="adb_setup_again_detail">"授予 Glass Pro Launcher 所需的全部權限"</string>
@@ -93,6 +93,15 @@
     <string name="adb_output_empty">"（沒有輸出）"</string>
     <string name="notice_adb_setup_start">"正在設定 Glass Pro Launcher · 請在電視上剔選「一律允許」，再按確定"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher 設定完成：Home 鍵、正在播放及權限"</string>
+    <string name="notice_adb_pair_need_11">"無線偵錯需要 Android 11 以上版本"</string>
+    <string name="notice_adb_pair_code">"請輸入 6 位數配對碼"</string>
+    <string name="notice_adb_pair_finding">"正在尋找無線偵錯配對連接埠…"</string>
+    <string name="notice_adb_pair_no_port">"找不到配對連接埠，請在電視開啟「使用配對碼配對裝置」。"</string>
+    <string name="notice_adb_pair_failed">"配對失敗：%1$s"</string>
+    <string name="notice_adb_pair_connecting">"已配對！正在連線以授予權限…"</string>
+    <string name="notice_adb_pair_no_connect_port">"已配對，但找不到連線連接埠，請保持開啟無線偵錯。"</string>
+    <string name="notice_adb_pair_auth_failed">"已連線，但授權失敗"</string>
+    <string name="notice_adb_pair_error">"無線 ADB 錯誤：%1$s"</string>
     <string name="notice_adb_setup_failed">"設定未完成 · 可在「設定 › ADB Shell」再試"</string>
     <string name="notice_adb_prompt_again">"電視的允許提示被關閉了 · Glass Pro Launcher 正在重新詢問"</string>
     <string name="adb_prompt_closed_title">"允許提示被關閉了"</string>
@@ -152,14 +161,14 @@
     <string name="gh_update_to">"將 %1$s 更新至 %2$s"</string>
     <string name="gh_update_detail">"來自 GitHub · %s"</string>
     <plurals name="gh_caption">
-        <item quantity="other">"• GitHub 訂閱：%d 個 App"</item>
+        <item quantity="other">"• GitHub 訂閱：%d 個應用程式"</item>
     </plurals>
     <string name="notice_gh_available">"%1$s %2$s 已推出 · 設定"</string>
     <string name="notice_gh_downloading">"正在下載 %1$s %2$s…"</string>
     <string name="notice_gh_downloading_percent">"正在下載 %1$s %2$s · %3$d%%"</string>
     <string name="notice_gh_installed">"✓  %1$s 已更新至 %2$s"</string>
     <string name="gh_failed_cancelled">"%s：已取消更新"</string>
-    <string name="gh_failed_key">"%s：這個版本由其他人簽署，不能取代已安裝的 app"</string>
+    <string name="gh_failed_key">"%s：這個版本由其他人簽署，不能取代已安裝的應用程式"</string>
     <string name="gh_failed_older">"%s：電視上已是這個版本或更新的版本"</string>
     <string name="gh_failed_space">"%s：空間不足，無法更新"</string>
     <string name="gh_failed">"%s：更新未能安裝"</string>

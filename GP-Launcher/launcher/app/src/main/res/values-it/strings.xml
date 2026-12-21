@@ -15,7 +15,6 @@
 
     <!-- Glass's own tiles -->
     <string name="tile_original_home">"Home di sistema"</string>
-    <string name="tile_koi_pond">"Stagno delle carpe"</string>
     <string name="original_home_info">"Apre la schermata Home della TV  ·  Home riporta qui"</string>
     <string name="notice_original_home_missing">"Questa TV non ha un\'altra schermata Home"</string>
 
@@ -89,6 +88,7 @@
     <!-- ADB Shell -->
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"Esegue comandi senza computer"</string>
+    <string name="menu_adb_detail_missing">"Permessi incompleti — premi qui per riprovare o connetti con codice dalla pagina QR sul telefono"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"Configura di nuovo i permessi"</string>
     <string name="adb_setup_again_detail">"Concede tutti i permessi necessari a Glass Pro Launcher"</string>
@@ -101,6 +101,15 @@
     <string name="adb_output_empty">"(nessun output)"</string>
     <string name="notice_adb_setup_start">"Configurazione di Glass Pro Launcher · sulla TV, spunta Consenti sempre, poi OK"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher è configurato: tasto Home, In riproduzione e permessi"</string>
+    <string name="notice_adb_pair_need_11">"Il debug wireless richiede Android 11+"</string>
+    <string name="notice_adb_pair_code">"Inserisci il codice di accoppiamento a 6 cifre"</string>
+    <string name="notice_adb_pair_finding">"Ricerca porta di accoppiamento wireless…"</string>
+    <string name="notice_adb_pair_no_port">"Porta non trovata. Apri «Accoppia dispositivo con codice» sulla TV."</string>
+    <string name="notice_adb_pair_failed">"Accoppiamento non riuscito: %1$s"</string>
+    <string name="notice_adb_pair_connecting">"Accoppiato! Connessione per concedere i permessi…"</string>
+    <string name="notice_adb_pair_no_connect_port">"Accoppiato, ma porta di connessione non trovata. Tieni attivo il debug wireless."</string>
+    <string name="notice_adb_pair_auth_failed">"Connesso, ma autorizzazione non riuscita"</string>
+    <string name="notice_adb_pair_error">"Errore ADB wireless: %1$s"</string>
     <string name="notice_adb_setup_failed">"Configurazione non completata · Impostazioni › ADB Shell per riprovare"</string>
     <string name="notice_adb_prompt_again">"La richiesta Consenti della TV è stata chiusa · Glass Pro Launcher la ripropone"</string>
     <string name="adb_prompt_closed_title">"La richiesta Consenti è stata chiusa"</string>

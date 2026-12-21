@@ -15,7 +15,6 @@
 
     <!-- Glass's own tiles -->
     <string name="tile_original_home">"System-Startseite"</string>
-    <string name="tile_koi_pond">"Koi-Teich"</string>
     <string name="original_home_info">"Öffnet die eigene Startseite des Fernsehers  ·  Home führt hierher zurück"</string>
     <string name="notice_original_home_missing">"Dieser Fernseher hat keine andere Startseite"</string>
 
@@ -89,6 +88,7 @@
     <!-- ADB Shell -->
     <string name="menu_adb">"ADB-Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"Führt Befehle ohne Computer aus"</string>
+    <string name="menu_adb_detail_missing">"Berechtigungen unvollständig — hier erneut versuchen oder über die QR-Code-Seite per Code koppeln"</string>
     <string name="adb_caption">"ADB-Shell"</string>
     <string name="adb_setup_again">"Berechtigungen erneut einrichten"</string>
     <string name="adb_setup_again_detail">"Erteilt alle Berechtigungen, die Glass Pro Launcher braucht"</string>
@@ -101,6 +101,15 @@
     <string name="adb_output_empty">"(keine Ausgabe)"</string>
     <string name="notice_adb_setup_start">"Glass Pro Launcher wird eingerichtet · am Fernseher Immer zulassen ankreuzen, dann OK"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher ist eingerichtet: Home-Taste, Wiedergabe und Berechtigungen"</string>
+    <string name="notice_adb_pair_need_11">"Kabelloses Debugging erfordert Android 11+"</string>
+    <string name="notice_adb_pair_code">"6-stelligen Kopplungscode eingeben"</string>
+    <string name="notice_adb_pair_finding">"Kopplungsport für kabelloses Debugging wird gesucht…"</string>
+    <string name="notice_adb_pair_no_port">"Kopplungsport nicht gefunden. Öffne „Gerät über Kopplungscode koppeln“ auf dem TV."</string>
+    <string name="notice_adb_pair_failed">"Kopplung fehlgeschlagen: %1$s"</string>
+    <string name="notice_adb_pair_connecting">"Gekoppelt! Verbindung für Berechtigungen wird hergestellt…"</string>
+    <string name="notice_adb_pair_no_connect_port">"Gekoppelt, aber Verbindungsport nicht gefunden. Lass kabelloses Debugging aktiviert."</string>
+    <string name="notice_adb_pair_auth_failed">"Verbunden, aber Autorisierung fehlgeschlagen"</string>
+    <string name="notice_adb_pair_error">"Kabelloser ADB-Fehler: %1$s"</string>
     <string name="notice_adb_setup_failed">"Einrichtung nicht abgeschlossen · Einstellungen › ADB-Shell zum erneuten Versuch"</string>
     <string name="notice_adb_prompt_again">"Die Zulassen-Abfrage des Fernsehers wurde geschlossen · Glass Pro Launcher fragt erneut"</string>
     <string name="adb_prompt_closed_title">"Die Zulassen-Abfrage wurde geschlossen"</string>

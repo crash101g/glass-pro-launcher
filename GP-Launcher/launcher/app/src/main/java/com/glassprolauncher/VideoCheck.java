@@ -146,13 +146,16 @@ final class VideoCheck {
     }
 
     private static float decodeTest(MediaExtractor ex, MediaFormat format, String decoderName, long durationUs) throws IOException {
-        SurfaceTexture texture = Build.VERSION.SDK_INT >= 26 ? new SurfaceTexture(false) : new SurfaceTexture(0);
-        Surface surface = new Surface(texture);
-        MediaCodec codec = MediaCodec.createByCodecName(decoderName);
+        SurfaceTexture texture = null;
+        Surface surface = null;
+        MediaCodec codec = null;
         long limitUs = Math.min(TEST_MEDIA_US, durationUs);
         int frames = 0;
         long start = System.nanoTime();
         try {
+            texture = Build.VERSION.SDK_INT >= 26 ? new SurfaceTexture(false) : new SurfaceTexture(0);
+            surface = new Surface(texture);
+            codec = MediaCodec.createByCodecName(decoderName);
             codec.configure(format, surface, null, 0);
             codec.start();
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
@@ -183,13 +186,15 @@ final class VideoCheck {
                 }
             }
         } finally {
-            try {
-                codec.stop();
-            } catch (RuntimeException ignored) {
+            if (codec != null) {
+                try {
+                    codec.stop();
+                } catch (RuntimeException ignored) {
+                }
+                codec.release();
             }
-            codec.release();
-            surface.release();
-            texture.release();
+            if (surface != null) surface.release();
+            if (texture != null) texture.release();
         }
         double seconds = Math.max(0.001, (System.nanoTime() - start) / 1e9);
         return (float) (frames / seconds);

@@ -78,8 +78,9 @@ final class SettingsMenus {
         if (update != null || !apps.isEmpty()) items.add(MenuItem.divider()); // one line under all the updates
         items.add(new MenuItem(activity.getString(R.string.menu_system_settings), this::openSystemSettings));
         int adbRow = items.size();
-        items.add(new MenuItem(statusDot(activity.getString(R.string.menu_adb, "●"), AdbShell.isSetUp(activity)),
-                activity.getString(R.string.menu_adb_detail),
+        boolean adbReady = AdbShell.isSetUp(activity);
+        items.add(new MenuItem(statusDot(activity.getString(R.string.menu_adb, "●"), adbReady),
+                activity.getString(adbReady ? R.string.menu_adb_detail : R.string.menu_adb_detail_missing),
                 this::openAdb));
         int languageRow = items.size();
         items.add(new MenuItem(activity.getString(R.string.menu_language), Lang.name(activity), this::openLanguage));
@@ -184,7 +185,7 @@ final class SettingsMenus {
         try {
             activity.startActivity(fireSettings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (ActivityNotFoundException | SecurityException e) {
-            host.launch(new Intent(Settings.ACTION_SETTINGS));
+            host.launch(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         }
     }
 
@@ -246,8 +247,10 @@ final class SettingsMenus {
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItem.caption(activity.getString(R.string.adb_caption)));
         items.add(MenuItem.divider());
-        items.add(new MenuItem(activity.getString(R.string.adb_setup_again), activity.getString(R.string.adb_setup_again_detail),
-                () -> host.adb().setUp()));
+        if (!AdbShell.isSetUp(activity)) {
+            items.add(new MenuItem(activity.getString(R.string.adb_setup_again), activity.getString(R.string.adb_setup_again_detail),
+                    () -> host.adb().setUp()));
+        }
         items.add(new MenuItem(activity.getString(R.string.adb_run_command), () -> host.adb().askForCommand()));
         host.showSettingsMenu(items, () -> open("adb"), -1);
     }
@@ -272,10 +275,10 @@ final class SettingsMenus {
                 activity.getDrawable(R.drawable.ic_play)), () -> ScreensaverActivity.start(activity)));
         int tvSaver = tvSaverFirstMinutes(current);
         if (tvSaver > 0) {
-            // The TV's own screensaver would take over first: the pond starts just before it, and here's why
             items.add(MenuItem.divider());
             items.add(MenuItem.paragraph(activity.getString(R.string.screensaver_tv_first, tvSaver)));
         }
+
         host.showSettingsMenu(items, () -> open("screensaver"), selected);
     }
 

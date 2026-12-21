@@ -96,11 +96,13 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
   <tr>
     <td valign="top">
       <h3>💻 No computer needed</h3>
-      Glass Pro Launcher sets up its own permissions on the TV. Tick <b>Always allow</b> once and
-      <b>Settings › ADB Shell</b> turns green 🟢, with adb commands right on the TV.
+      Works across <b>Android 7 to the latest Android TV, Google TV and Fire TV</b>: set up permissions and run ADB
+      commands right from the TV or your phone, via Direct Connection (port 5555) or a 6-digit Wireless Debugging
+      pairing code (Android 11+). Once <b>Settings › ADB Shell</b> turns green 🟢, you're all set.
       <br><br>
-      <sub>Setup turns on a VPN only while it runs, just to reach the TV's own adb; nothing leaves the TV. If it
-      fails, give the permissions <a href="#get-it">from a computer</a>.</sub>
+      <sub>Direct Connection uses a local VPN only while setup runs so nothing leaves the TV; Wireless Debugging runs
+      over encrypted TLS with no VPN needed. If self-setup ever fails, you can still give permissions
+      <a href="#get-it">from a computer</a>.</sub>
     </td>
     <td valign="top"><img src="docs/settings-4.6.jpg" alt="Settings menu with a green dot next to ADB Shell"></td>
   </tr>
@@ -123,7 +125,7 @@ https://github.com/user-attachments/assets/b48f2536-5b4a-4bda-ad3d-6344dcc808ce
 
 **Also:** 🎵 Now Playing in the top bar (a long title slides once so you can read it all), and the remote's rewind / fast-forward skip songs from the home screen · 📶 Wi-Fi, Ethernet and Bluetooth status at a glance · 🏠 Home always opens
 Glass Pro Launcher on the dock's first app, on Fire OS 6 too · 🆕 shows what's new after each update · ⬆️ updates itself from GitHub ·
-🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 1.1 MB, open source, no trackers, no ads
+🛡️ falls back to a safe look if a setting ever crashes it · 🪶 about 927 KB, open source, no trackers, no ads
 
 ## 🔐 First launch: what Glass Pro Launcher asks for
 
@@ -143,6 +145,7 @@ Thanks for supporting Glass Pro Launcher!
 - Notification access: Now Playing shows the song and controls playback
 - Accessibility service: Home goes back to Glass Pro Launcher, and idle time is noticed to show the koi pond
 - `BLUETOOTH_CONNECT` (Android 12 and later): the Bluetooth button shows whether it's on
+- `ACCESS_RESTRICTED_SETTINGS` (Android 13 and later): allows the Home button service to stay on for sideloaded installs (Google TV often hides the manual "Allow restricted settings" option)
 - `GET_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `DUMP` (Fire OS 6 only): Fire OS 6 doesn't support the Home button service, so these stand in for it, and notice idle time for the koi pond
 
 **ADB Shell's green light**
@@ -196,10 +199,12 @@ the last one and keeps your settings.
 
 <br>
 
-Self-setup needs adb on port 5555 ("ADB debugging" on Fire TV, "Network debugging" on many Android TVs). Newer
-Google TVs with only "Wireless debugging" need this instead:
+Self-setup works without a computer on both port 5555 ("ADB debugging" on Fire TV, "Network debugging" on Android TV)
+and Android 11+ / Google TV "Wireless debugging" (6-digit pairing code from the phone page). If you ever prefer to
+grant permissions from a computer instead:
 
 ```bash
+adb -s 192.168.1.50:5555 shell appops set com.glassprolauncher ACCESS_RESTRICTED_SETTINGS allow
 adb -s 192.168.1.50:5555 shell settings put secure enabled_accessibility_services com.glassprolauncher/com.glassprolauncher.HomeButtonService
 adb -s 192.168.1.50:5555 shell settings put secure accessibility_enabled 1
 adb -s 192.168.1.50:5555 shell cmd notification allow_listener com.glassprolauncher/com.glassprolauncher.MediaListener
@@ -211,6 +216,7 @@ adb -s 192.168.1.50:5555 shell appops set com.glassprolauncher REQUEST_INSTALL_P
 
 | Permission | Why |
 |---|---|
+| Allow restricted settings (Android 13+) | Lets the Home button service stay on for sideloaded installs (Google TV often hides this option in Settings) |
 | Glass Pro Launcher Home button (accessibility) | Takes over the Home button: Fire OS and Google TV don't let you pick a launcher |
 | Notification access | Now Playing reads what other apps are playing |
 | Write secure settings | Switches the Home button service back on if Android stops it |

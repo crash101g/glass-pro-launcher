@@ -13,7 +13,6 @@
     <string name="notice_cant_open">"ここでは開けません"</string>
 
     <string name="tile_original_home">"システムホーム"</string>
-    <string name="tile_koi_pond">"鯉の池"</string>
     <string name="original_home_info">"テレビ本来のホーム画面を開く  ·  Home でここに戻る"</string>
     <string name="notice_original_home_missing">"このテレビには他のホーム画面がありません"</string>
 
@@ -81,6 +80,7 @@
     <string name="page_next">"次のページ  ›"</string>
     <string name="menu_adb">"ADB Shell  %1$s  ›"</string>
     <string name="menu_adb_detail">"パソコンなしでコマンドを実行"</string>
+    <string name="menu_adb_detail_missing">"一部の権限が未取得です。ここから再試行するか、QRコードのスマホ画面でペアリング接続してください"</string>
     <string name="adb_caption">"ADB Shell"</string>
     <string name="adb_setup_again">"権限をもう一度設定"</string>
     <string name="adb_setup_again_detail">"Glass Pro Launcher に必要な権限をすべて付与"</string>
@@ -93,6 +93,15 @@
     <string name="adb_output_empty">"（出力なし）"</string>
     <string name="notice_adb_setup_start">"Glass Pro Launcher を設定中 · テレビで「常に許可」にチェックして OK"</string>
     <string name="notice_adb_setup_done">"✓  Glass Pro Launcher の設定完了：Home ボタン、再生中、権限"</string>
+    <string name="notice_adb_pair_need_11">"ワイヤレスデバッグには Android 11 以降が必要です"</string>
+    <string name="notice_adb_pair_code">"6 桁のペア設定コードを入力してください"</string>
+    <string name="notice_adb_pair_finding">"ワイヤレスデバッグのペア設定ポートを検索中…"</string>
+    <string name="notice_adb_pair_no_port">"ペア設定ポートが見つかりません。テレビで「ペア設定コードによるデバイスのペア設定」を開いてください。"</string>
+    <string name="notice_adb_pair_failed">"ペア設定に失敗しました：%1$s"</string>
+    <string name="notice_adb_pair_connecting">"ペア設定完了！権限を付与するため接続中…"</string>
+    <string name="notice_adb_pair_no_connect_port">"ペア設定は完了しましたが接続ポートが見つかりません。ワイヤレスデバッグをオンのままにしてください。"</string>
+    <string name="notice_adb_pair_auth_failed">"接続しましたが認証に失敗しました"</string>
+    <string name="notice_adb_pair_error">"ワイヤレス ADB エラー：%1$s"</string>
     <string name="notice_adb_setup_failed">"設定が完了しませんでした · 設定 › ADB Shell から再試行"</string>
     <string name="notice_adb_prompt_again">"テレビの許可画面が閉じられました · Glass Pro Launcher がもう一度確認しています"</string>
     <string name="adb_prompt_closed_title">"許可画面が閉じられました"</string>

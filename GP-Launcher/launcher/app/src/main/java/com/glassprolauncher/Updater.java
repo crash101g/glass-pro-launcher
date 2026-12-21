@@ -58,6 +58,7 @@ final class Updater {
         SharedPreferences.Editor e = prefs(context).edit().putBoolean("updateChecks", on);
         if (!on) e.remove("updateVersion").remove("updateNotes").remove("updateUrl");
         e.apply();
+        SharedState.sync(context);
     }
 
     static String currentVersion(Context context) {
@@ -72,7 +73,11 @@ final class Updater {
     static Release available(Context context) {
         SharedPreferences p = prefs(context);
         String version = p.getString("updateVersion", null);
-        if (version == null || compare(version, currentVersion(context)) <= 0) return null;
+        try {
+            if (version == null || compare(version, currentVersion(context)) <= 0) return null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
         return new Release(version, p.getString("updateNotes", ""), p.getString("updateUrl", null));
     }
 
@@ -87,6 +92,7 @@ final class Updater {
     /** Asks GitHub for the latest release. Blocking: call off the main thread. */
     static Check check(Context context) {
         prefs(context).edit().putLong("updateTriedAt", System.currentTimeMillis()).apply();
+        SharedState.sync(context);
         try {
             JSONObject release = new JSONObject(get(LATEST));
             String version = release.getString("tag_name").replaceFirst("^[vV]", "");
@@ -97,16 +103,20 @@ final class Updater {
                 if (asset.getString("name").endsWith(".apk")) apkUrl = asset.getString("browser_download_url");
             }
             SharedPreferences.Editor e = prefs(context).edit().putLong("updateCheckedAt", System.currentTimeMillis());
-            if (apkUrl != null && compare(version, currentVersion(context)) > 0) {
+            if (apkUrl != null && apkUrl.toLowerCase(java.util.Locale.US).startsWith("https://")
+                    && compare(version, currentVersion(context)) > 0) {
                 e.putString("updateVersion", version)
                         .putString("updateNotes", firstNote(release.optString("body")))
                         .putString("updateUrl", apkUrl).apply();
+                SharedState.sync(context);
                 return Check.NEWER;
             }
             e.remove("updateVersion").remove("updateNotes").remove("updateUrl").apply();
+            SharedState.sync(context);
             return Check.UP_TO_DATE;
         } catch (java.io.FileNotFoundException e) { // 404: no releases yet (or the repo is private)
             prefs(context).edit().putLong("updateCheckedAt", System.currentTimeMillis()).apply();
+            SharedState.sync(context);
             return Check.UP_TO_DATE;
         } catch (Exception e) {
             Log.w(TAG, "update check failed: " + e);
@@ -126,7 +136,7 @@ final class Updater {
         params.setAppPackageName(context.getPackageName());
         int id = installer.createSession(params);
         try (PackageInstaller.Session session = installer.openSession(id)) {
-            HttpURLConnection c = (HttpURLConnection) new URL(release.apkUrl).openConnection();
+            HttpURLConnection c = openHttps(release.apkUrl);
             c.setConnectTimeout(10_000);
             c.setReadTimeout(30_000);
             long size = c.getContentLengthLong();
@@ -188,7 +198,7 @@ final class Updater {
         String[] x = a.split("\\."), y = b.split("\\.");
         for (int i = 0; i < Math.max(x.length, y.length); i++) {
             int p = i < x.length ? number(x[i]) : 0, q = i < y.length ? number(y[i]) : 0;
-            if (p != q) return p < q ? -1 : 1;
+            if (p != q) return Integer.compare(p, q);
         }
         return 0;
     }
@@ -208,8 +218,15 @@ final class Updater {
         return "";
     }
 
+    private static HttpURLConnection openHttps(String url) throws java.io.IOException {
+        if (url == null) throw new java.io.IOException("missing url");
+        URL parsed = new URL(url);
+        if (!"https".equalsIgnoreCase(parsed.getProtocol())) throw new java.io.IOException("HTTPS required");
+        return (HttpURLConnection) parsed.openConnection();
+    }
+
     private static String get(String url) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection c = openHttps(url);
         c.setConnectTimeout(5000);
         c.setReadTimeout(5000);
         c.setRequestProperty("Accept", "application/vnd.github+json");

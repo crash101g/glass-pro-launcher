@@ -190,6 +190,7 @@ final class ReleaseNotes {
 
     static void setShowAfterUpdate(Context context, boolean on) {
         context.getSharedPreferences("home", Context.MODE_PRIVATE).edit().putBoolean("whatsNew", on).apply();
+        SharedState.sync(context);
     }
 
     private ReleaseNotes() {}

@@ -116,15 +116,11 @@ public class HomeActivity extends Activity {
      */
     private float pillScale = 1f;
     private TextView dockTitle, moveHint;
-    private MarqueeText mediaText;
-    /** Now Playing's text width while something plays or is paused. */
-    private int mediaCap;
-    private ImageView wifiIcon, bluetoothIcon;
-    /** The network pill's icon now: ic_wifi, ic_ethernet or ic_wifi_off (0 before the first update). */
-    private int wifiIconRes;
-    private ImageView mediaArt, mediaPaused;
-    private MediaSessionManager sessions;
-    private MediaController media;
+    private NowPlayingController nowPlaying;
+    private TopBarStatus topBarStatus;
+    private PhoneCommandDispatcher phoneCommands;
+    /** Whether the focus was on Now Playing at the last focus change: landing on it slides a long name once. */
+    private boolean mediaFocused;
     private LinearLayout dockRow, inputsMenu;
     private RecyclerView grid;
     private ImageView wallpaper;
@@ -209,8 +205,6 @@ public class HomeActivity extends Activity {
     private long loadedConfigStamp;
     private float density;
     private SharedPreferences prefs;
-    private WifiManager wifiManager;
-    private ConnectivityManager connectivity;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final DecelerateInterpolator ease = new DecelerateInterpolator(1.8f);
@@ -266,8 +260,6 @@ public class HomeActivity extends Activity {
         density = getResources().getDisplayMetrics().density;
         layoutConfig = new android.content.res.Configuration(getResources().getConfiguration());
         prefs = getSharedPreferences("focus", MODE_PRIVATE);
-        wifiManager = getApplicationContext().getSystemService(WifiManager.class);
-        connectivity = getSystemService(ConnectivityManager.class);
 
         root = findViewById(R.id.root);
         page = findViewById(R.id.page);
@@ -278,8 +270,6 @@ public class HomeActivity extends Activity {
         clock = findViewById(R.id.clock);
         clockTextPx = clock.getTextSize(); // the layout's size: 100%
         dockTitle = findViewById(R.id.dockTitle);
-        wifiIcon = findViewById(R.id.wifiIcon);
-        bluetoothIcon = findViewById(R.id.bluetoothIcon);
         dockRow = findViewById(R.id.dockRow);
         grid = findViewById(R.id.grid);
         inputsMenu = findViewById(R.id.inputsMenu);
@@ -307,11 +297,10 @@ public class HomeActivity extends Activity {
         islandArt.setClipToOutline(true);
         pills = new View[] {findViewById(R.id.pillMedia), findViewById(R.id.pillWifi), findViewById(R.id.pillBluetooth),
                 findViewById(R.id.pillShortcuts), findViewById(R.id.pillSettings), findViewById(R.id.pillQr)};
-        mediaText = findViewById(R.id.mediaText);
-        // The text is as wide as the song's title and artist need, up to this cap (see updateMedia)
-        mediaCap = mediaText.getMaxWidth();
-        mediaArt = findViewById(R.id.mediaArt);
-        mediaPaused = findViewById(R.id.mediaPaused);
+        MarqueeText mediaText = findViewById(R.id.mediaText);
+        int mediaCap = mediaText.getMaxWidth();
+        ImageView mediaArt = findViewById(R.id.mediaArt);
+        ImageView mediaPaused = findViewById(R.id.mediaPaused);
         moveHint = findViewById(R.id.moveHint);
         mediaArt.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
@@ -319,7 +308,38 @@ public class HomeActivity extends Activity {
             }
         });
         mediaArt.setClipToOutline(true);
-        sessions = getSystemService(MediaSessionManager.class);
+        mediaText.setTypeface(Fonts.outfit(this, 400));
+        nowPlaying = new NowPlayingController(this, main, pills[PILL_MEDIA], mediaText, mediaArt, mediaPaused,
+                mediaCap, density, new NowPlayingController.Host() {
+                    @Override public void showMediaPill(boolean show) { HomeActivity.this.showMediaPill(show); }
+                    @Override public void updateIsland(String title, CharSequence artist, Bitmap art, boolean playing) {
+                        HomeActivity.this.updateIsland(title, artist, art, playing);
+                    }
+                    @Override public void updateHintBar() { HomeActivity.this.updateHintBar(); }
+                    @Override public boolean isCompactFolded() { return compact && barFolded; }
+                    @Override public void notice(CharSequence text) { HomeActivity.this.notice(text); }
+                    @Override public void launch(Intent intent) { HomeActivity.this.launch(intent); }
+                });
+        topBarStatus = new TopBarStatus(this, main, pills[PILL_WIFI], findViewById(R.id.wifiIcon),
+                pills[PILL_BLUETOOTH], findViewById(R.id.bluetoothIcon), new TopBarStatus.Host() {
+                    @Override public boolean isWifiPeekOpen() { return peekPill == PILL_WIFI; }
+                    @Override public boolean isBluetoothPeekOpen() { return peekPill == PILL_BLUETOOTH; }
+                    @Override public boolean isBluetoothPillFocusedWithoutMenu() {
+                        return zone == TOP && topIdx == PILL_BLUETOOTH && !menuOpen;
+                    }
+                    @Override public void openPeekMenu(View anchor, List<MenuItem> items) { openMenu(anchor, items, true); }
+                    @Override public void hidePeek() { HomeActivity.this.hidePeek(); }
+                    @Override public void openSystemSettings() { settingsMenus.openSystemSettings(); }
+                });
+        phoneCommands = new PhoneCommandDispatcher(this, main, io, new PhoneCommandDispatcher.Host() {
+            @Override public void checkForUpdate(boolean asked) { HomeActivity.this.checkForUpdate(asked); }
+            @Override public void installUpdate(Updater.Release update) { HomeActivity.this.installUpdate(update); }
+            @Override public void showUpdateDot() { HomeActivity.this.showUpdateDot(); }
+            @Override public void checkGitHub() { HomeActivity.this.checkGitHub(); }
+            @Override public void installGitHub(GitHubApps.Sub app) { HomeActivity.this.installGitHub(app); }
+            @Override public AdbShell adb() { return adbShell; }
+            @Override public boolean isAlive() { return !isFinishing() && !isDestroyed(); }
+        });
 
         clock.setTypeface(Fonts.outfit(this, 120));
         date = findViewById(R.id.date);
@@ -332,7 +352,6 @@ public class HomeActivity extends Activity {
         date.setFormat12Hour(datePattern);
         date.setFormat24Hour(datePattern);
         dockTitle.setTypeface(Fonts.outfit(this, 250));
-        mediaText.setTypeface(Fonts.outfit(this, 400));
 
         glowDrawable = new GradientDrawable();
         glowDrawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
@@ -407,7 +426,17 @@ public class HomeActivity extends Activity {
 
         loadApps();
         // Just installed: Glass gives itself its permissions (VPN request, then "Allow USB debugging?" on the TV)
-        main.postDelayed(adbShell::setupOnFirstRun, 1500);
+        if (WelcomeFlow.shouldShow(this)) {
+            android.view.ViewGroup rg = (android.view.ViewGroup) root;
+            for (int i = 0; i < rg.getChildCount(); i++) {
+                View ch = rg.getChildAt(i);
+                if (ch != inputsMenu) ch.setAlpha(0f);
+            }
+            root.setBackgroundColor(Color.rgb(122, 127, 134));
+            main.post(this::openWelcomeFlow);
+        } else {
+            main.postDelayed(adbShell::setupOnFirstRun, 1500);
+        }
         handleUpdateFailed(getIntent());
     }
 
@@ -415,14 +444,8 @@ public class HomeActivity extends Activity {
     protected void onStart() {
         super.onStart();
         stopped = false;
-        connectivity.registerDefaultNetworkCallback(networkCallback);
-        updateWifi();
-        IntentFilter bt = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
-        bt.addAction(BluetoothDevice.ACTION_ACL_CONNECTED); // the Bluetooth peek's dots follow devices coming and going
-        bt.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
-        registerReceiver(bluetoothReceiver, bt);
+        topBarStatus.start();
         main.post(this::updatePeek);
-        updateBluetooth();
         look.onStart();
         look.apply(false);
         applyDockStyle();
@@ -431,12 +454,13 @@ public class HomeActivity extends Activity {
         // what has the focus, once everything is laid out, wherever it was left
         highlight.jumpNext();
         main.post(() -> {
-            if (!menuOpen && !stopped) moveHighlight();
+            if (!menuOpen && !stopped && !WelcomeFlow.shouldShow(this)) moveHighlight();
         });
         restartDockIdle();
-        startMedia();
+        nowPlaying.start();
         main.removeCallbacks(markReady);
         main.postDelayed(markReady, READY_AFTER_MS);
+        io.execute(() -> SharedState.sync(this));
         showTierNotice();
         if (configStamp() != loadedConfigStamp) loadApps(); // dock.txt / hidden.txt edited
         showUpdateDot();
@@ -529,6 +553,253 @@ public class HomeActivity extends Activity {
      * front), and for any menu, move or notice to finish. Settings › Updates turns it off.
      */
     private static final long WHATS_NEW_AFTER_MS = 3000, WHATS_NEW_RETRY_MS = 2000;
+    private java.util.function.Predicate<KeyEvent> welcomePickerKey;
+    private boolean welcomeDialogOpen;
+
+    private void openWelcomeFlow() {
+        if (stopped) return;
+        if (WelcomeFlow.isPendingWelcome(this)) {
+            openWelcomeDialog();
+            return;
+        }
+        final android.view.ViewGroup rootGroup = (android.view.ViewGroup) root;
+        for (int i = 0; i < rootGroup.getChildCount(); i++) {
+            android.view.View child = rootGroup.getChildAt(i);
+            child.setAlpha(0f);
+            child.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            if (child instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) child).setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            }
+        }
+
+        final android.widget.FrameLayout overlay = new android.widget.FrameLayout(this);
+        overlay.setBackgroundColor(android.graphics.Color.rgb(122, 127, 134));
+        overlay.setClickable(true);
+        overlay.setElevation(dp(100));
+        overlay.setTranslationZ(dp(100));
+        overlay.setAlpha(1f);
+
+        android.widget.LinearLayout card = new android.widget.LinearLayout(this);
+        card.setOrientation(android.widget.LinearLayout.VERTICAL);
+        card.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        card.setClipChildren(false);
+        card.setClipToPadding(false);
+        int padH = (int) dp(36), padV = (int) dp(28);
+        card.setPadding(padH, padV, padH, padV);
+        if (inputsMenu != null && inputsMenu.getBackground() != null && inputsMenu.getBackground().getConstantState() != null) {
+            card.setBackground(inputsMenu.getBackground().getConstantState().newDrawable().mutate());
+        } else {
+            android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
+            cardBg.setCornerRadius(dp(24));
+            cardBg.setColor(android.graphics.Color.argb(68, 255, 255, 255));
+            cardBg.setStroke((int) Math.max(1, dp(1)), android.graphics.Color.argb(140, 255, 255, 255));
+            card.setBackground(cardBg);
+        }
+
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText(WelcomeFlow.title());
+        title.setTextColor(android.graphics.Color.WHITE);
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 26);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setGravity(android.view.Gravity.CENTER);
+        card.addView(title, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final android.widget.TextView subtitle = new android.widget.TextView(this);
+        subtitle.setText("Choose your language");
+        subtitle.setTextColor(android.graphics.Color.argb(220, 255, 255, 255));
+        subtitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+        subtitle.setGravity(android.view.Gravity.CENTER);
+        android.widget.LinearLayout.LayoutParams subLp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = (int) dp(6);
+        subLp.bottomMargin = (int) dp(22);
+        card.addView(subtitle, subLp);
+
+        final java.util.Map<String, String> greetings = new java.util.HashMap<>();
+        greetings.put("en", "Choose your language");
+        greetings.put("zh-TW", "選擇你的語言");
+        greetings.put("zh-CN", "选择你的语言");
+        greetings.put("fr", "Choisissez votre langue");
+        greetings.put("ja", "言語を選択");
+        greetings.put("ko", "언어를 선택하세요");
+        greetings.put("de", "Sprache wählen");
+        greetings.put("es", "Elige tu idioma");
+        greetings.put("pt-BR", "Escolha seu idioma");
+        greetings.put("it", "Scegli la lingua");
+        greetings.put("ru", "Выберите язык");
+
+        final int count = Lang.LANGUAGES.length;
+        final android.widget.TextView[] pillsArr = new android.widget.TextView[count];
+        final android.graphics.drawable.GradientDrawable bgIdle = new android.graphics.drawable.GradientDrawable();
+        bgIdle.setCornerRadius(dp(22));
+        bgIdle.setColor(android.graphics.Color.argb(30, 255, 255, 255));
+        bgIdle.setStroke((int) Math.max(1, dp(1)), android.graphics.Color.argb(75, 255, 255, 255));
+
+        final android.graphics.drawable.GradientDrawable bgFocus = new android.graphics.drawable.GradientDrawable();
+        bgFocus.setCornerRadius(dp(22));
+        bgFocus.setColor(android.graphics.Color.argb(245, 255, 255, 255));
+
+        int pillW = (int) dp(244), pillH = (int) dp(44), gapX = (int) dp(14), gapY = (int) dp(10);
+
+        for (int i = 0; i < count; i += 2) {
+            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER);
+            row.setClipChildren(false);
+            row.setClipToPadding(false);
+            row.setPadding((int) dp(10), 0, (int) dp(10), 0);
+            android.widget.LinearLayout.LayoutParams rowLp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) rowLp.topMargin = gapY;
+
+            for (int col = 0; col < 2; col++) {
+                int idx = i + col;
+                android.widget.LinearLayout.LayoutParams pLp = new android.widget.LinearLayout.LayoutParams(pillW, pillH);
+                if (col == 1) pLp.leftMargin = gapX;
+
+                if (idx >= count) {
+                    // Invisible spacer keeps odd last row (Русский) strictly left-aligned under column 1
+                    android.view.View spacer = new android.view.View(this);
+                    row.addView(spacer, pLp);
+                    continue;
+                }
+
+                final String label = Lang.LANGUAGES[idx][1];
+
+                final android.widget.TextView pill = new android.widget.TextView(this);
+                pill.setText(label);
+                pill.setGravity(android.view.Gravity.CENTER);
+                pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+                pill.setSingleLine(true);
+                pill.setBackground(bgIdle);
+                pill.setTextColor(android.graphics.Color.WHITE);
+                pillsArr[idx] = pill;
+                row.addView(pill, pLp);
+            }
+            card.addView(row, rowLp);
+        }
+
+        final int[] sel = {-1};
+        final Runnable renderSel = () -> {
+            for (int i = 0; i < count; i++) {
+                android.widget.TextView p = pillsArr[i];
+                if (i == sel[0]) {
+                    p.setBackground(bgFocus);
+                    p.setTextColor(android.graphics.Color.rgb(22, 26, 34));
+                    p.setTypeface(null, android.graphics.Typeface.BOLD);
+                    p.animate().scaleX(1.05f).scaleY(1.05f).setDuration(120).start();
+                    String g = greetings.get(Lang.LANGUAGES[i][0]);
+                    if (g != null && !g.contentEquals(subtitle.getText())) {
+                        subtitle.animate().alpha(0f).setDuration(80).withEndAction(() -> {
+                            subtitle.setText(g);
+                            subtitle.animate().alpha(1f).setDuration(140).start();
+                        }).start();
+                    }
+                } else {
+                    p.setBackground(bgIdle);
+                    p.setTextColor(android.graphics.Color.WHITE);
+                    p.setTypeface(null, android.graphics.Typeface.NORMAL);
+                    p.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+                }
+            }
+        };
+
+        final Runnable confirm = () -> {
+            if (sel[0] < 0 || sel[0] >= count) return;
+            String chosen = Lang.LANGUAGES[sel[0]][0];
+            welcomePickerKey = null;
+            Lang.set(HomeActivity.this, chosen);
+            WelcomeFlow.markLanguagePicked(HomeActivity.this);
+            SafeMode.ready(getFilesDir());
+            main.post(this::recreate);
+        };
+
+        for (int i = 0; i < count; i++) {
+            final int idx = i;
+            pillsArr[i].setOnClickListener(v -> {
+                sel[0] = idx;
+                confirm.run();
+            });
+        }
+
+        welcomePickerKey = ev -> {
+            int code = ev.getKeyCode();
+            if (ev.getAction() != KeyEvent.ACTION_DOWN) return true;
+            if (sel[0] < 0) {
+                if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    sel[0] = count > 1 ? 1 : 0;
+                    renderSel.run();
+                } else if (code == KeyEvent.KEYCODE_DPAD_DOWN
+                        || code == KeyEvent.KEYCODE_DPAD_LEFT
+                        || code == KeyEvent.KEYCODE_DPAD_UP) {
+                    sel[0] = 0;
+                    renderSel.run();
+                }
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (sel[0] % 2 == 0 && sel[0] + 1 < count) { sel[0]++; renderSel.run(); }
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (sel[0] % 2 == 1) { sel[0]--; renderSel.run(); }
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (sel[0] + 2 < count) { sel[0] += 2; renderSel.run(); }
+                else if (sel[0] == count - 2 && count % 2 == 1) { sel[0] = count - 1; renderSel.run(); }
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_UP) {
+                if (sel[0] - 2 >= 0) { sel[0] -= 2; renderSel.run(); }
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+                confirm.run();
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_BACK) return true;
+            return true;
+        };
+
+        android.widget.FrameLayout.LayoutParams cardLp = new android.widget.FrameLayout.LayoutParams(
+                (int) dp(CENTER_PANEL_DP),
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER);
+        overlay.addView(card, cardLp);
+        rootGroup.addView(overlay, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        overlay.bringToFront();
+        renderSel.run();
+        // instant opaque backdrop so desktop never flashes
+    }
+    private void openWelcomeDialog() {
+        if (stopped) return;
+        android.view.ViewGroup rg = (android.view.ViewGroup) root;
+        for (int i = 0; i < rg.getChildCount(); i++) {
+            android.view.View ch = rg.getChildAt(i);
+            if (ch != inputsMenu) ch.setAlpha(0f);
+        }
+        List<MenuItem> items = new ArrayList<>();
+        items.add(MenuItem.title(WelcomeFlow.title()));
+        items.add(MenuItem.paragraph(WelcomeFlow.body(this)));
+        items.add(MenuItem.divider());
+        items.add(new MenuItem(WelcomeFlow.startButton(this), () -> {
+            WelcomeFlow.markDone(HomeActivity.this);
+            android.view.ViewGroup rg2 = (android.view.ViewGroup) root;
+            for (int i = 0; i < rg2.getChildCount(); i++) rg2.getChildAt(i).animate().alpha(1f).setDuration(220).start();
+            SafeMode.ready(getFilesDir());
+            main.post(this::recreate);
+        }));
+        openCentered(items, -1);
+        welcomeDialogOpen = true;
+    }
+
     private final Runnable showWhatsNew = new Runnable() {
         @Override public void run() {
             if (stopped) return; // onResume asks again
@@ -610,9 +881,16 @@ public class HomeActivity extends Activity {
 
     /** The small blue dot on the Settings button while a newer Glass, or a newer release of a followed app, is waiting. */
     private void showUpdateDot() {
-        boolean any = Updater.available(this) != null || !GitHubApps.updates(this).isEmpty();
-        findViewById(R.id.updateDot).setVisibility(any ? View.VISIBLE : View.GONE);
-        timePillDot.setVisibility(any ? View.VISIBLE : View.GONE); // compact clock, buttons folded away: on the time
+        Context app = getApplicationContext();
+        if (io.isShutdown()) return;
+        io.execute(() -> {
+            boolean any = Updater.available(app) != null || !GitHubApps.updates(app).isEmpty();
+            main.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                findViewById(R.id.updateDot).setVisibility(any ? View.VISIBLE : View.GONE);
+                timePillDot.setVisibility(any ? View.VISIBLE : View.GONE); // compact clock, buttons folded away: on the time
+            });
+        });
     }
 
     /** A failed update install comes back here with why. True if the intent was that. */
@@ -628,17 +906,15 @@ public class HomeActivity extends Activity {
     protected void onStop() {
         super.onStop();
         stopped = true;
-        connectivity.unregisterNetworkCallback(networkCallback);
-        unregisterReceiver(bluetoothReceiver);
-        closeProfileProxies();
-        stopMedia();
+        topBarStatus.stop();
+        nowPlaying.stop();
         look.onStop();
         main.removeCallbacks(dockIdle);
         main.removeCallbacks(foldIdle);
         // Compact clock: back home, the buttons are folded away and the focus on the dock
         // (an update's install screen, say), with no menu left hanging from a folded button and the
         // focus frame moved now: left where it was, it stayed between two buttons that had folded away
-        if (compact && !barFolded) {
+        if (compact && !barFolded && !welcomeDialogOpen) {
             main.removeCallbacks(dwellUnfold);
             if (menuOpen) {
                 closeMenu();
@@ -678,7 +954,12 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (adbShell != null) adbShell.repairViaTlsIfNeeded();
         HomeCover.glassResumed();
+        if (!welcomeDialogOpen && welcomePickerKey == null && WelcomeFlow.isPendingWelcome(this)) {
+            main.post(this::openWelcomeDialog);
+            return;
+        }
         // Fire OS 6: HomeKeeper brings Glass back with moveToFront after Home, which never calls onNewIntent
         // (and from Glass itself, only pauses and resumes it). Only a fresh press: a stale one mustn't move it later.
         long pressed = homePressedAt;
@@ -697,8 +978,7 @@ public class HomeActivity extends Activity {
         super.onDestroy();
         unregisterReceiver(packageReceiver);
         unregisterReceiver(webReceiver);
-        main.removeCallbacks(reloadApps); // a reload after shutdownNow would be rejected by io
-        main.removeCallbacks(markReady);
+        main.removeCallbacksAndMessages(null); // no delayed callbacks may run after shutdownNow or touch destroyed views
         stopFrameMetrics();
         look.onDestroy();
         io.shutdownNow();
@@ -729,6 +1009,7 @@ public class HomeActivity extends Activity {
 
     /** The focus onto the dock's first app; with an empty dock, onto the first app below it. */
     private void focusDockStart(boolean animate) {
+        if (welcomeDialogOpen || welcomePickerKey != null) return;
         closeMenu();
         if (dockAway) showDock(animate);
         restartDockIdle();
@@ -844,8 +1125,9 @@ public class HomeActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (welcomePickerKey != null && welcomePickerKey.test(event)) return true;
         int key = event.getKeyCode();
-        if (skipKey(event)) return true;
+        if (nowPlaying.skipKey(event)) return true;
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             lastKeyAt = android.os.SystemClock.uptimeMillis();
             look.noteKey();
@@ -1001,9 +1283,9 @@ public class HomeActivity extends Activity {
 
     private void activate() {
         if (zone == TOP) {
-            if (topIdx == PILL_MEDIA) openMediaApp();
+            if (topIdx == PILL_MEDIA) nowPlaying.openMediaApp();
             else if (topIdx == PILL_WIFI) launch(new Intent(Settings.ACTION_WIFI_SETTINGS));
-            else if (topIdx == PILL_BLUETOOTH) openBluetoothSettings();
+            else if (topIdx == PILL_BLUETOOTH) topBarStatus.openBluetoothSettings();
             else if (topIdx == PILL_SHORTCUTS) settingsMenus.openShortcuts();
             else if (topIdx == PILL_QR) openQrPanel();
             else settingsMenus.open();
@@ -1128,7 +1410,7 @@ public class HomeActivity extends Activity {
             pills[i].setAlpha(zone == TOP && i != topIdx ? 0.6f : 1f);
         }
         boolean onMedia = zone == TOP && !barFolded && topIdx == PILL_MEDIA;
-        if (onMedia && !mediaFocused) mediaText.runOnce(); // landing on Now Playing: a long name slides once
+        if (onMedia && !mediaFocused) nowPlaying.runMarqueeOnce(); // landing on Now Playing: a long name slides once
         mediaFocused = onMedia;
 
         // Down from the dock slides the whole page up; deeper rows scroll the grid itself.
@@ -1334,6 +1616,7 @@ public class HomeActivity extends Activity {
         boolean refresh = menuRefresh && menuOpen && inputsMenu.getVisibility() == View.VISIBLE;
         menuRefresh = false;
         qrOpen = false; // openQrPanel sets it again for its own menu
+        welcomeDialogOpen = false;
         if (noticeShowing) { // a confirmation still on screen would sit on top of the menu
             main.removeCallbacks(endNotice);
             endNotice.run();
@@ -1436,7 +1719,8 @@ public class HomeActivity extends Activity {
                 text.setSpan(new RelativeSizeSpan(0.95f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 text.setSpan(new ForegroundColorSpan(0xD9FFFFFF), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 row.setSingleLine(false);
-                row.setMaxLines(2);
+                row.setMaxLines(4);
+                if (!panel) row.setMaxWidth((int) dp(NOTE_DP));
                 row.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
                 row.setPadding(row.getPaddingLeft(), (int) dp(8), row.getPaddingRight(), (int) dp(8));
                 row.setText(text);
@@ -1598,8 +1882,8 @@ public class HomeActivity extends Activity {
             main.postDelayed(this::retryPeek, wait);
             return;
         }
-        if (pill == PILL_WIFI) showNetworkPeek();
-        else if (pill == PILL_BLUETOOTH) showBluetoothPeek();
+        if (pill == PILL_WIFI) topBarStatus.showNetworkPeek();
+        else if (pill == PILL_BLUETOOTH) topBarStatus.showBluetoothPeek();
     };
 
     private void retryPeek() {
@@ -1700,6 +1984,7 @@ public class HomeActivity extends Activity {
         if (!menuOpen) return;
         menuOpen = false;
         qrOpen = false;
+        welcomeDialogOpen = false;
         showPage(true);
         main.removeCallbacks(titleBack);
         if (titleUnderMenu) main.postDelayed(titleBack, TITLE_BACK_MS);
@@ -1751,6 +2036,11 @@ public class HomeActivity extends Activity {
     private void menuKey(int key) {
         switch (key) {
             case KeyEvent.KEYCODE_DPAD_UP: // status lines (no action) are skipped
+                if (menuIdx < 0) {
+                    for (int i = 0; i < menuEntries.size(); i++) if (selectable(i)) { menuIdx = i; break; }
+                    updateMenuSelection();
+                    break;
+                }
                 if (menuIdx == scrollIdx && menuIdx >= 0) {
                     scrollNotes(-SCROLL_LINES);
                     break;
@@ -1768,6 +2058,7 @@ public class HomeActivity extends Activity {
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
                 if (android.os.SystemClock.uptimeMillis() < menuOkNotBefore) break; // just opened (Hidden Apps)
+                if (welcomeDialogOpen && menuIdx < 0) break; // require D-pad before confirming
                 if (menuIdx == scrollIdx && menuIdx >= 0) { // OK on the notes: a page further down
                     scrollNotes(notesPage());
                     break;
@@ -1778,6 +2069,7 @@ public class HomeActivity extends Activity {
                 break;
             case KeyEvent.KEYCODE_BACK:
             case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (welcomeDialogOpen) break;
                 if (menuBack != null) {
                     menuBack.run(); // a submenu: up one level
                     break;
@@ -1785,6 +2077,7 @@ public class HomeActivity extends Activity {
                 closeMenu();
                 break;
             default: // Right, Menu close it
+                if (welcomeDialogOpen) break;
                 closeMenu();
         }
     }
@@ -1984,12 +2277,12 @@ public class HomeActivity extends Activity {
         return height / 2;
     }
 
-    /** In a capped menu, scrolls so the selected row shows whole (the first one: from the top, with what's above it). */
+    /** In a capped menu, scrolls so the selected row shows whole (first: from the top; last: down to the bottom, with any trailing note). */
     private void keepSelectionInView() {
         int window = inputsMenu.getLayoutParams().height;
         if (window <= 0 || menuIdx < 0 || menuIdx >= inputsMenu.getChildCount()) return;
         window -= inputsMenu.getPaddingTop() + inputsMenu.getPaddingBottom();
-        int top = 0, bottom = 0, total = 0, first = -1;
+        int top = 0, bottom = 0, total = 0, first = -1, last = -1;
         int prevH = 0, nextH = 0, minRow = (int) dp(20); // how much of the rows either side shows (not dividers)
         for (int i = 0; i < inputsMenu.getChildCount(); i++) {
             View c = inputsMenu.getChildAt(i);
@@ -2002,13 +2295,17 @@ public class HomeActivity extends Activity {
                 if (i < menuIdx) prevH = lastLineMiddle(c, h);
                 else if (nextH == 0) nextH = firstLineMiddle(c, h);
             }
-            if (first < 0 && i < menuEntries.size() && selectable(i)) first = i;
+            if (i < menuEntries.size() && selectable(i)) {
+                if (first < 0) first = i;
+                last = i;
+            }
             total += lp.topMargin + h + lp.bottomMargin;
         }
         // The row beyond it stays in view to the middle of its nearest line of text: a sign of more that way
         int peekAbove = prevH, peekBelow = nextH;
         int offset = menuOffset;
         if (menuIdx == first) offset = 0;
+        else if (menuIdx == last) offset = Math.min(total - window, top);
         else if (top - peekAbove < offset) offset = top - peekAbove;
         else if (bottom + peekBelow > offset + window) offset = bottom + peekBelow - window;
         offset = Math.max(0, Math.min(offset, total - window));
@@ -2253,7 +2550,7 @@ public class HomeActivity extends Activity {
         look.setPanelsHidden(true); // no live blur while nothing frosted shows
         alignBar(true); // compact clock: the time pill slides into the corner
         hidePeek(); // a Wi-Fi / Bluetooth status peek goes with the focus frame
-        mediaText.hold(); // a long song name slides when the buttons are back, not while they fade
+        nowPlaying.holdMarquee(); // a long song name slides when the buttons are back, not while they fade
         // The top bar as it shows now: its buttons, or folded into the time pill (compact clock), which, like
         // the big clock, goes only if the clock is set to fade too
         View bar = barFolded ? (fadeClock ? timePill : null) : pillRow;
@@ -2276,7 +2573,7 @@ public class HomeActivity extends Activity {
         }
         updateDockTitle(animate); // the name and the glow come back at their usual strength
         main.postDelayed(islandBars::invalidate, 300); // the time pill's beat, if it stopped while it had faded
-        mediaText.resume(); // a song that came while the dock was away: its long name slides now
+        nowPlaying.resumeMarquee(); // a song that came while the dock was away: its long name slides now
     }
 
     // ---------------------------------------------------------------- compact clock: the top bar folds into the time
@@ -2841,218 +3138,6 @@ public class HomeActivity extends Activity {
         notice(app != null ? getString(R.string.notice_placed, app.label, extra) : getString(R.string.notice_placed_no_app, extra));
     }
 
-    // ---------------------------------------------------------------- now playing
-
-    private final MediaSessionManager.OnActiveSessionsChangedListener sessionsChanged =
-            controllers -> main.post(this::pickMedia);
-
-    private final MediaController.Callback mediaCallback = new MediaController.Callback() {
-        @Override public void onPlaybackStateChanged(PlaybackState state) { updateMedia(); }
-        @Override public void onMetadataChanged(MediaMetadata metadata) { updateMedia(); }
-        @Override public void onSessionDestroyed() { pickMedia(); }
-    };
-
-    private ComponentName mediaListener() {
-        return new ComponentName(this, MediaListener.class);
-    }
-
-    private void startMedia() {
-        try {
-            sessions.addOnActiveSessionsChangedListener(sessionsChanged, mediaListener(), main);
-        } catch (SecurityException e) {
-            // No notification access yet: the pill just opens the music app
-        }
-        pickMedia();
-    }
-
-    private void stopMedia() {
-        try {
-            sessions.removeOnActiveSessionsChangedListener(sessionsChanged);
-        } catch (SecurityException ignored) {
-        }
-        setMedia(null);
-    }
-
-    /** Prefers a player that is playing right now, else the most recent session. */
-    private void pickMedia() {
-        List<MediaController> list;
-        try {
-            list = sessions.getActiveSessions(mediaListener());
-        } catch (SecurityException e) {
-            list = new ArrayList<>();
-        }
-        MediaController pick = list.isEmpty() ? null : list.get(0);
-        for (MediaController c : list) {
-            PlaybackState s = c.getPlaybackState();
-            if (s != null && s.getState() == PlaybackState.STATE_PLAYING) { pick = c; break; }
-        }
-        setMedia(pick);
-    }
-
-    /**
-     * The callback goes on the controller kept here. Each look at the sessions hands back a new controller,
-     * even for the same player, and a controller only holds its callback weakly: one left registered on a
-     * controller that was then replaced was soon thrown away, and pausing or a new song no longer showed
-     * until the home screen came back.
-     */
-    private void setMedia(MediaController next) {
-        if (next != media) {
-            if (media != null) media.unregisterCallback(mediaCallback);
-            if (next != null) next.registerCallback(mediaCallback, main);
-            media = next;
-        }
-        updateMedia();
-    }
-
-    /** " (feat. X)", " [with Y]" and the like: dropped so the title and artist fit the pill. */
-    private static final Pattern FEATURING =
-            Pattern.compile("\\s*[(\\[](feat\\.?|ft\\.?|featuring|with)\\s[^)\\]]*[)\\]]", Pattern.CASE_INSENSITIVE);
-    private static final String SEPARATOR = " · ";
-
-    /**
-     * "[prefix]Title · Artist" within the pill's text cap. If it all fits it's shown in full;
-     * otherwise the artist keeps what it needs (up to 60% of the room) and the title is cut first,
-     * so who's playing stays visible and the cut never lands on the separator. The prefix
-     * ("Paused · ") is never cut, so playing and paused have the same structure.
-     */
-    private CharSequence mediaLabel(String prefix, CharSequence title, CharSequence artist) {
-        String clean = cleanTitle(title);
-        TextPaint paint = mediaText.getPaint();
-        // The cap, not the text's max width: setWidth() made that the last song's width
-        float cap = (mediaCap > 0 ? mediaCap : dp(200)) - mediaText.getCompoundPaddingLeft()
-                - mediaText.getCompoundPaddingRight() - paint.measureText(prefix);
-        if (TextUtils.isEmpty(artist)) return prefix + TextUtils.ellipsize(clean, paint, cap, TextUtils.TruncateAt.END);
-        float sep = paint.measureText(SEPARATOR);
-        float artistWidth = paint.measureText(artist, 0, artist.length());
-        if (paint.measureText(clean) + sep + artistWidth <= cap) return prefix + clean + SEPARATOR + artist;
-        CharSequence a = TextUtils.ellipsize(artist, paint, Math.min(artistWidth, cap * 0.6f), TextUtils.TruncateAt.END);
-        float titleRoom = cap - sep - paint.measureText(a, 0, a.length());
-        CharSequence t = TextUtils.ellipsize(clean, paint, titleRoom, TextUtils.TruncateAt.END);
-        return prefix + t + SEPARATOR + a;
-    }
-
-    private static String cleanTitle(CharSequence title) {
-        String clean = FEATURING.matcher(title).replaceAll("").trim();
-        return clean.isEmpty() ? title.toString() : clean;
-    }
-
-    /** Paused or stopped this long, Now Playing goes; playing again brings it back. */
-    private static final long MEDIA_LINGER_MS = 60_000;
-    /** When what's loaded stopped playing (elapsedRealtime), or 0 while it plays. */
-    private long mediaStoppedAt;
-    private final Runnable mediaLinger = this::updateMedia;
-
-    /** Playing, or about to (buffering, skipping to the next song): not "stopped" for MEDIA_LINGER_MS. */
-    private static boolean mediaActive(PlaybackState s) {
-        if (s == null) return false;
-        switch (s.getState()) {
-            case PlaybackState.STATE_PLAYING:
-            case PlaybackState.STATE_BUFFERING:
-            case PlaybackState.STATE_CONNECTING:
-            case PlaybackState.STATE_FAST_FORWARDING:
-            case PlaybackState.STATE_REWINDING:
-            case PlaybackState.STATE_SKIPPING_TO_NEXT:
-            case PlaybackState.STATE_SKIPPING_TO_PREVIOUS:
-            case PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private void updateMedia() {
-        main.removeCallbacks(mediaLinger);
-        MediaMetadata meta = media == null ? null : media.getMetadata();
-        CharSequence title = meta == null ? null : meta.getText(MediaMetadata.METADATA_KEY_TITLE);
-        if (TextUtils.isEmpty(title)) {
-            // Nothing playing or paused: the pill steps aside, leaving the four round buttons
-            mediaStoppedAt = 0;
-            showMediaPill(false);
-            updateIsland(null, null, null, false);
-            return;
-        }
-        PlaybackState now = media.getPlaybackState();
-        if (mediaActive(now)) {
-            mediaStoppedAt = 0;
-        } else {
-            long clock = android.os.SystemClock.elapsedRealtime();
-            if (mediaStoppedAt == 0) {
-                // From when the player says it stopped (it may have stopped before Glass Pro Launcher looked)
-                long said = now != null ? now.getLastPositionUpdateTime() : 0;
-                mediaStoppedAt = said > 0 && said <= clock ? said : clock;
-            }
-            long left = mediaStoppedAt + MEDIA_LINGER_MS - clock;
-            if (left <= 0) { // stopped a minute ago: gone until it plays again
-                showMediaPill(false);
-                updateIsland(null, null, null, false);
-                return;
-            }
-            main.postDelayed(mediaLinger, left);
-        }
-        showMediaPill(true);
-        boolean isPlaying = now != null && now.getState() == PlaybackState.STATE_PLAYING;
-        // Paused shows as the badge on the art (below), so the text keeps its room for the title; screen
-        // readers still hear it
-        CharSequence by = meta.getText(MediaMetadata.METADATA_KEY_ARTIST);
-        String clean = cleanTitle(title);
-        String whole = TextUtils.isEmpty(by) ? clean : clean + SEPARATOR + by;
-        boolean newSong = !whole.equals(mediaSong);
-        mediaSong = whole;
-        CharSequence label = mediaLabel("", title, by);
-        mediaText.setTexts(label, whole);
-        // As wide as the (shortened) title and artist, so the text ends as far in from the pill's end as the art
-        // starts; a name cut short slides once to show the rest
-        sizeMediaText((int) Math.ceil(mediaText.getPaint().measureText(label, 0, label.length()))
-                + mediaText.getCompoundPaddingLeft() + mediaText.getCompoundPaddingRight());
-        if (newSong && !(compact && barFolded)) mediaText.runOnce();
-        pills[PILL_MEDIA].setContentDescription(isPlaying ? null
-                : getString(R.string.media_paused) + SEPARATOR + whole);
-
-        Bitmap art = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
-        if (art == null) art = meta.getBitmap(MediaMetadata.METADATA_KEY_ART);
-        if (art == null) art = meta.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
-        if (art != null) mediaArt.setImageBitmap(art);
-        else mediaArt.setImageResource(R.drawable.ic_music);
-
-        PlaybackState state = media.getPlaybackState();
-        boolean playing = state != null && state.getState() == PlaybackState.STATE_PLAYING;
-        // Paused: a pause badge on the art, with the art and text dimmed a little
-        mediaPaused.setVisibility(playing ? View.GONE : View.VISIBLE);
-        mediaArt.setAlpha(playing ? 1f : 0.5f);
-        mediaText.setRestAlpha(playing ? 1f : 0.75f);
-        CharSequence artist = meta.getText(MediaMetadata.METADATA_KEY_ARTIST);
-        updateIsland(cleanTitle(title), artist, art, playing);
-        updateHintBar();
-    }
-
-    /** The song Now Playing shows (title · artist), so a new one can be told from an update to the same one. */
-    private String mediaSong;
-    private ValueAnimator mediaSize;
-    private int mediaSizeTo;
-    /** Whether the focus was on Now Playing at the last focus change: landing on it slides a long name once. */
-    private boolean mediaFocused;
-
-    /**
-     * Now Playing's text springs to its new width (a new song), as the time pill does; the buttons beside it
-     * move with it. Hidden, or not laid out yet, it just takes the width.
-     */
-    private void sizeMediaText(int to) {
-        // The player sends updates often (each second, for some): the same width carries on springing
-        if (mediaSize != null && mediaSize.isRunning() && to == mediaSizeTo) return;
-        if (mediaSize != null) mediaSize.cancel();
-        mediaSizeTo = to;
-        int from = mediaText.getWidth();
-        if (from == 0 || from == to || !pills[PILL_MEDIA].isShown()) {
-            mediaText.setWidth(to);
-            return;
-        }
-        mediaSize = ValueAnimator.ofInt(from, to);
-        mediaSize.setDuration(560);
-        mediaSize.setInterpolator(new OvershootInterpolator(1.6f));
-        mediaSize.addUpdateListener(a -> mediaText.setWidth((int) a.getAnimatedValue()));
-        mediaSize.start();
-    }
-
     // ---------------------------------------------------------------- compact clock: the Dynamic Island
 
     /** How long a new song's name shows in the time pill before the time comes back. */
@@ -3075,7 +3160,7 @@ public class HomeActivity extends Activity {
      */
     private void updateIsland(String title, CharSequence artist, Bitmap art, boolean playing) {
         boolean on = title != null;
-        String song = on ? (TextUtils.isEmpty(artist) ? title : title + SEPARATOR + artist) : null;
+        String song = on ? (TextUtils.isEmpty(artist) ? title : title + NowPlayingController.SEPARATOR + artist) : null;
         boolean wasOn = islandArt.getVisibility() == View.VISIBLE;
         // Not the song whose name showed last: coming back from an app with the same song playing shows no name
         boolean newSong = on && !song.equals(islandNamed);
@@ -3191,45 +3276,6 @@ public class HomeActivity extends Activity {
         return pills[PILL_MEDIA].getVisibility() == View.VISIBLE ? PILL_MEDIA : PILL_WIFI;
     }
 
-    /**
-     * The remote's rewind and fast-forward keys (and skip back / forward, on remotes that have those) on the
-     * home screen: previous and next song or video in what's playing or paused. Players often ignore those
-     * keys from the background (Spotify does), while they all take previous and next. One step per press,
-     * however long it's held. Anything else (nothing loaded, or a player without previous/next) goes on to
-     * the system as before.
-     */
-    private boolean skipKey(KeyEvent event) {
-        int key = event.getKeyCode();
-        boolean next = key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key == KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD;
-        if (!next && key != KeyEvent.KEYCODE_MEDIA_REWIND && key != KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD) return false;
-        PlaybackState state = media == null ? null : media.getPlaybackState();
-        if (state == null || media.getMetadata() == null) return false;
-        if (!mediaActive(state) && state.getState() != PlaybackState.STATE_PAUSED) return false;
-        long need = next ? PlaybackState.ACTION_SKIP_TO_NEXT : PlaybackState.ACTION_SKIP_TO_PREVIOUS;
-        if ((state.getActions() & need) == 0) return false;
-        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-            if (next) media.getTransportControls().skipToNext();
-            else media.getTransportControls().skipToPrevious();
-        }
-        return true; // its up and repeats too, so the system doesn't act on the same press
-    }
-
-    private void openMediaApp() {
-        String pkg = media != null ? media.getPackageName() : null;
-        if (pkg == null) {
-            notice(getString(R.string.media_nothing));
-            return;
-        }
-        PackageManager pm = getPackageManager();
-        Intent open = pm.getLeanbackLaunchIntentForPackage(pkg);
-        if (open == null) open = pm.getLaunchIntentForPackage(pkg);
-        if (open == null) {
-            notice(getString(R.string.notice_cant_open_app));
-            return;
-        }
-        launch(open);
-    }
-
     // ---------------------------------------------------------------- clock, wifi, wallpaper
 
     /**
@@ -3265,277 +3311,6 @@ public class HomeActivity extends Activity {
         date.setScaleY(scale);
         float timeLeft = clock.getLeft() + clock.getPaddingLeft() + ink.left;
         date.setTranslationX(timeLeft - (date.getLeft() + inkStart));
-    }
-
-    private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
-        @Override public void onAvailable(Network n) { main.post(HomeActivity.this::updateWifi); }
-        @Override public void onLost(Network n) { main.post(HomeActivity.this::updateWifi); }
-        @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities c) { main.post(HomeActivity.this::updateWifi); }
-    };
-
-    private void updateWifi() {
-        Network network = connectivity.getActiveNetwork();
-        NetworkCapabilities caps = network == null ? null : connectivity.getNetworkCapabilities(network);
-        String text;
-        int icon = R.drawable.ic_wifi; // Wi-Fi and any other connection keep the Wi-Fi fan
-        if (caps == null) {
-            text = getString(R.string.net_offline);
-            icon = R.drawable.ic_wifi_off;
-        } else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
-            text = getString(R.string.net_ethernet);
-            icon = R.drawable.ic_ethernet;
-        } else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-            WifiInfo info = wifiManager.getConnectionInfo();
-            String ssid = info == null ? null : info.getSSID();
-            if (ssid == null || ssid.equals(WifiManager.UNKNOWN_SSID) || ssid.isEmpty()) {
-                text = getString(R.string.net_wifi); // name hidden: location permission or location mode is off
-            } else {
-                text = ssid.startsWith("\"") && ssid.endsWith("\"") ? ssid.substring(1, ssid.length() - 1) : ssid;
-            }
-        } else {
-            text = getString(R.string.net_connected);
-        }
-        pills[PILL_WIFI].setContentDescription(text); // icon only: the name is still there for TalkBack
-        if (icon != wifiIconRes) {
-            wifiIconRes = icon;
-            wifiIcon.setImageResource(icon);
-        }
-        if (peekPill == PILL_WIFI) showNetworkPeek();
-    }
-
-    /**
-     * Network pill, focus resting on it: a status-only peek. Wi-Fi: its name with a green dot, under it the standard,
-     * band and signal. Ethernet: a green dot and the port's link speed when the TV reports it.
-     * Offline: a red dot. Nothing in it can be selected; OK on the pill still opens the Wi-Fi settings.
-     */
-    private void showNetworkPeek() {
-        List<MenuItem> items = new ArrayList<>();
-        Network network = connectivity.getActiveNetwork();
-        NetworkCapabilities caps = network == null ? null : connectivity.getNetworkCapabilities(network);
-        if (caps == null) {
-            items.add(new MenuItem(SettingsMenus.withDot(this, getString(R.string.net_offline), false), null));
-        } else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
-            items.add(new MenuItem(SettingsMenus.withDot(this, getString(R.string.net_ethernet), true),
-                    ethernetSpeed(network), null));
-        } else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-            WifiInfo info = wifiManager.getConnectionInfo();
-            String ssid = info == null ? null : info.getSSID();
-            if (ssid == null || ssid.equals(WifiManager.UNKNOWN_SSID) || ssid.isEmpty()) {
-                // Name hidden (no location permission, or the TV's location service is off): no peek
-                if (peekPill == PILL_WIFI) hidePeek();
-                return;
-            }
-            String name = ssid.startsWith("\"") && ssid.endsWith("\"") ? ssid.substring(1, ssid.length() - 1) : ssid;
-            items.add(new MenuItem(SettingsMenus.withDot(this, name, true), wifiDetail(info), null));
-        } else {
-            items.add(new MenuItem(SettingsMenus.withDot(this, getString(R.string.net_connected), true), null));
-        }
-        openMenu(pills[PILL_WIFI], items, true);
-    }
-
-    /** "5 GHz | Wi-Fi 6 | Signal 66%": whichever of the three the TV reports (null if none). */
-    private String wifiDetail(WifiInfo info) {
-        if (info == null) return null;
-        int freq = info.getFrequency();
-        List<String> parts = new ArrayList<>();
-        String band = wifiBand(freq);
-        if (band != null) parts.add(band);
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            String standard = wifiStandard(info.getWifiStandard(), freq);
-            if (standard != null) parts.add(standard);
-        }
-        int rssi = info.getRssi();
-        if (rssi < 0 && rssi > -127) { // -127 = no reading
-            parts.add(getString(R.string.net_signal, Math.max(0, Math.min(100, 2 * (rssi + 100)))));
-        }
-        return parts.isEmpty() ? null : TextUtils.join(" | ", parts);
-    }
-
-    /** WifiInfo.getWifiStandard() (API 30) as its Wi-Fi Alliance name; Wi-Fi 6 on 6 GHz is Wi-Fi 6E. */
-    private static String wifiStandard(int standard, int freq) {
-        switch (standard) {
-            case 1: // WIFI_STANDARD_LEGACY: 802.11a on 5 GHz, b/g on 2.4 GHz
-                return freq >= 4900 && freq < 5925 ? "802.11a" : "802.11b/g";
-            case 4: return "Wi-Fi 4"; // 802.11n
-            case 5: return "Wi-Fi 5"; // 802.11ac
-            case 6: return freq >= 5925 && freq <= 7125 ? "Wi-Fi 6E" : "Wi-Fi 6"; // 802.11ax
-            case 7: return "WiGig"; // 802.11ad, 60 GHz
-            case 8: return "Wi-Fi 7"; // 802.11be (API 33)
-            default: return null; // unknown
-        }
-    }
-
-    private static String wifiBand(int freq) {
-        if (freq >= 2400 && freq < 2500) return "2.4 GHz";
-        if (freq >= 4900 && freq < 5925) return "5 GHz";
-        if (freq >= 5925 && freq <= 7125) return "6 GHz";
-        if (freq >= 57000 && freq <= 71000) return "60 GHz";
-        if (freq >= 750 && freq < 1000) return "900 MHz"; // 802.11ah (Wi-Fi HaLow)
-        return null;
-    }
-
-    /** The Ethernet port's negotiated speed from /sys/class/net/<port>/speed ("1 Gbps"), or null if unreadable. */
-    private String ethernetSpeed(Network network) {
-        LinkProperties link = connectivity.getLinkProperties(network);
-        String port = link == null || link.getInterfaceName() == null ? "eth0" : link.getInterfaceName();
-        try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.FileReader("/sys/class/net/" + port + "/speed"))) {
-            int mbps = Integer.parseInt(in.readLine().trim());
-            if (mbps <= 0) return null;
-            if (mbps < 1000) return mbps + " Mbps";
-            return (mbps % 1000 == 0 ? String.valueOf(mbps / 1000) : String.format(Locale.US, "%.1f", mbps / 1000f)) + " Gbps";
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /**
-     * Bluetooth pill, focus resting on it: a status-only peek of the paired devices, a green dot by each one
-     * connected now and a red dot by the rest. Whether a device is connected comes from the hidden
-     * isConnected(), else from the public A2DP / Headset / Bluetooth LE lists; if neither can be asked
-     * (or Bluetooth can't be read at all) there is no peek rather than a guess. OK on the pill still
-     * opens the Bluetooth settings.
-     */
-    private void showBluetoothPeek() {
-        List<MenuItem> items = new ArrayList<>();
-        BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
-        try {
-            if (adapter == null) {
-                items = null; // no Bluetooth on this TV
-            } else if (!adapter.isEnabled()) {
-                items.add(new MenuItem(getString(R.string.bluetooth_off), null));
-            } else {
-                List<BluetoothDevice> devices = new ArrayList<>(adapter.getBondedDevices());
-                java.util.Set<BluetoothDevice> fallback = null;
-                List<MenuItem> on = new ArrayList<>(), off = new ArrayList<>(); // connected ones first
-                for (BluetoothDevice device : devices) {
-                    Boolean connected = hiddenIsConnected(device);
-                    if (connected == null) {
-                        if (fallback == null) fallback = publicConnected(adapter);
-                        if (fallback == null) { items = null; break; } // can't tell: no peek
-                        connected = fallback.contains(device);
-                    }
-                    String name = device.getName();
-                    if (name == null || name.trim().isEmpty()) name = device.getAddress();
-                    MenuItem row = new MenuItem(name, null);
-                    row.endIcon = SettingsMenus.dot(this, connected); // at the right edge: every row's dot lines up
-                    (connected ? on : off).add(row);
-                }
-                if (items != null) {
-                    items.addAll(on);
-                    items.addAll(off);
-                    if (items.isEmpty()) items.add(new MenuItem(getString(R.string.bluetooth_none), null));
-                }
-            }
-        } catch (SecurityException e) { // Android 12+ without BLUETOOTH_CONNECT (ADB Shell › Set up permissions gives it)
-            items = null;
-        }
-        if (items == null) {
-            if (peekPill == PILL_BLUETOOTH) hidePeek();
-            return;
-        }
-        openMenu(pills[PILL_BLUETOOTH], items, true);
-    }
-
-    /** BluetoothDevice.isConnected(): hidden, but callable from Android 7 to 11 at least; null if it can't be asked. */
-    private static Boolean hiddenIsConnected(BluetoothDevice device) {
-        try {
-            Object result = BluetoothDevice.class.getMethod("isConnected").invoke(device);
-            return result instanceof Boolean ? (Boolean) result : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /** A2DP (speakers, headphones) and Headset proxies for publicConnected; bound the first time they're needed. */
-    private android.bluetooth.BluetoothProfile a2dpProxy, headsetProxy;
-    private boolean profilesRequested;
-    private final android.bluetooth.BluetoothProfile.ServiceListener profileListener =
-            new android.bluetooth.BluetoothProfile.ServiceListener() {
-                @Override public void onServiceConnected(int profile, android.bluetooth.BluetoothProfile proxy) {
-                    if (profile == android.bluetooth.BluetoothProfile.A2DP) a2dpProxy = proxy; else headsetProxy = proxy;
-                    if (zone == TOP && topIdx == PILL_BLUETOOTH && !menuOpen) showBluetoothPeek(); // now it can tell
-                }
-                @Override public void onServiceDisconnected(int profile) {
-                    if (profile == android.bluetooth.BluetoothProfile.A2DP) a2dpProxy = null; else headsetProxy = null;
-                }
-            };
-
-    /**
-     * The devices connected as speakers / headphones (A2DP), headsets, or Bluetooth LE (remotes),
-     * through public APIs only; null until at least the A2DP or Headset list can be read.
-     */
-    private java.util.Set<BluetoothDevice> publicConnected(BluetoothAdapter adapter) {
-        if (!profilesRequested) {
-            profilesRequested = true;
-            try {
-                adapter.getProfileProxy(this, profileListener, android.bluetooth.BluetoothProfile.A2DP);
-                adapter.getProfileProxy(this, profileListener, android.bluetooth.BluetoothProfile.HEADSET);
-            } catch (Exception ignored) {
-            }
-        }
-        java.util.Set<BluetoothDevice> out = new java.util.HashSet<>();
-        boolean answered = false;
-        for (android.bluetooth.BluetoothProfile proxy : new android.bluetooth.BluetoothProfile[] {a2dpProxy, headsetProxy}) {
-            if (proxy == null) continue;
-            try {
-                out.addAll(proxy.getConnectedDevices());
-                answered = true;
-            } catch (Exception ignored) {
-            }
-        }
-        if (!answered) return null;
-        try {
-            android.bluetooth.BluetoothManager manager = getSystemService(android.bluetooth.BluetoothManager.class);
-            //noinspection MissingPermission (a SecurityException is caught below)
-            if (manager != null) out.addAll(manager.getConnectedDevices(android.bluetooth.BluetoothProfile.GATT));
-        } catch (Exception ignored) {
-        }
-        return out;
-    }
-
-    private void closeProfileProxies() {
-        BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
-        try {
-            if (adapter != null && a2dpProxy != null) adapter.closeProfileProxy(android.bluetooth.BluetoothProfile.A2DP, a2dpProxy);
-            if (adapter != null && headsetProxy != null) adapter.closeProfileProxy(android.bluetooth.BluetoothProfile.HEADSET, headsetProxy);
-        } catch (Exception ignored) {
-        }
-        a2dpProxy = headsetProxy = null;
-        profilesRequested = false;
-    }
-
-    private final BroadcastReceiver bluetoothReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context context, Intent intent) { updateBluetooth();
-            if (peekPill == PILL_BLUETOOTH) main.postDelayed(HomeActivity.this::showBluetoothPeek, 500); // isConnected settles a moment later
-        }
-    };
-
-    /** The Bluetooth pill: one icon while Bluetooth is on, a crossed-out one while it is off (or the TV has none). */
-    private void updateBluetooth() {
-        boolean on = false;
-        BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
-        try {
-            on = adapter != null && adapter.isEnabled();
-        } catch (SecurityException e) {
-            on = true; // Android 12+ without BLUETOOTH_CONNECT (ADB Shell › Set up permissions gives it): can't tell
-        }
-        bluetoothIcon.setImageResource(on ? R.drawable.ic_bluetooth : R.drawable.ic_bluetooth_off);
-        bluetoothIcon.setAlpha(on ? 0.9f : 0.6f);
-        pills[PILL_BLUETOOTH].setContentDescription(getString(on ? R.string.bluetooth_on : R.string.bluetooth_off));
-    }
-
-    /** Bluetooth pill › Select: the TV's Bluetooth (remotes, headphones) page, else its main settings. */
-    private void openBluetoothSettings() {
-        // Android's own Bluetooth page; Fire OS has none and calls it "Controllers and Bluetooth Devices"
-        for (String action : new String[] {Settings.ACTION_BLUETOOTH_SETTINGS,
-                "android.settings.CONTROLLERS_SETTINGS", "com.amazon.device.settings.action.CONTROLLERS"}) {
-            try {
-                startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                return;
-            } catch (ActivityNotFoundException | SecurityException ignored) {
-            }
-        }
-        settingsMenus.openSystemSettings();
     }
 
     // ---------------------------------------------------------------- Advanced Settings (QR pill, phone page)
@@ -3665,7 +3440,7 @@ public class HomeActivity extends Activity {
                 return;
             }
             if (WebService.ACTION_DO.equals(intent.getAction())) {
-                fromPhone(intent);
+                phoneCommands.dispatch(intent);
                 return;
             }
             String what = intent.getStringExtra("what");
@@ -3688,68 +3463,6 @@ public class HomeActivity extends Activity {
             }
         }
     };
-
-    /**
-     * What the phone page's More tab asks the TV to do (WebApi sends it; only Glass Pro Launcher
-     * itself can): the same things as Settings › Screensaver, Updates and ADB Shell.
-     */
-    private void fromPhone(Intent intent) {
-        String what = intent.getStringExtra("do");
-        if (what == null) return;
-        switch (what) {
-            case "screensaver":
-                ScreensaverActivity.start(this);
-                break;
-            case "updateCheck":
-                checkForUpdate(true);
-                break;
-            case "updateInstall": {
-                Updater.Release update = Updater.available(this);
-                if (update != null) installUpdate(update);
-                else checkForUpdate(true);
-                break;
-            }
-            case "ghFollow": case "ghAsset": case "ghChannel": case "ghUnfollow": {
-                // GitHub apps: only this process writes github.json; the phone page reads it back
-                String pkg = intent.getStringExtra("pkg"), value = intent.getStringExtra("value");
-                if (pkg == null) break;
-                Context app = getApplicationContext();
-                GitHubApps.net.execute(() -> {
-                    if (what.equals("ghFollow") && value != null) GitHubApps.follow(app, pkg, value);
-                    else if (what.equals("ghAsset") && value != null) GitHubApps.chooseAsset(app, pkg, value);
-                    else if (what.equals("ghChannel") && value != null) GitHubApps.chooseChannel(app, pkg, value.equals("beta"));
-                    else if (what.equals("ghUnfollow")) GitHubApps.unfollow(app, pkg);
-                    main.post(this::showUpdateDot);
-                });
-                break;
-            }
-            case "ghCheck":
-                checkGitHub();
-                break;
-            case "ghInstall": {
-                String pkg = intent.getStringExtra("pkg");
-                for (GitHubApps.Sub s : GitHubApps.updates(this)) if (s.pkg.equals(pkg)) installGitHub(s);
-                break;
-            }
-            case "adbSetup":
-                adbShell.setUp();
-                break;
-            case "adbRun": {
-                String id = intent.getStringExtra("id"), cmd = intent.getStringExtra("cmd");
-                if (id == null || cmd == null) break;
-                java.io.File out = new java.io.File(getFilesDir(), WebApi.ADB_RESULT);
-                adbShell.runForPhone(cmd, output -> io.execute(() -> {
-                    try {
-                        Store.writeText(out, new org.json.JSONObject().put("id", id).put("output", output).toString());
-                    } catch (Exception ignored) {
-                    }
-                }));
-                break;
-            }
-            default:
-                break;
-        }
-    }
 
     // ---------------------------------------------------------------- device tier (measured)
 
