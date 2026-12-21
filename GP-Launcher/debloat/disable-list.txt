@@ -35,7 +35,7 @@ com.amazon.tv.releasenotes
 ## Background services you don't need
 com.amazon.sharingservice.android.client.proxy
 com.amazon.ods.kindleconnect
-com.amazon.tv.ottssocompanionapp
+# com.amazon.tv.ottssocompanionapp  (kept: single sign-on for streaming apps)
 com.android.printservice.recommendation
 com.android.protips
 
