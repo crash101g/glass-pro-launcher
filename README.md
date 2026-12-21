@@ -2,10 +2,26 @@
 > (the original project, by its author) with my own security hardening and a few features I wanted for my Fire TV Stick.
 > It isn't an official release and isn't supported; for the real thing, use the original project.
 >
-> - **Security hardening:** in-app adb, the phone page's shell, APK installs and self-update are turned off; the debloat
->   never touches Fire OS updates; every change to the TV is recorded and reversible. Findings: **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**.
-> - **Personal changes:** Uninstall in a tile's menu, an "Amazon Home Launcher" System Home tile, a square app icon and
->   Home-button support on Fire OS 6. Details and setup: **[HARDENED-FORK.md](HARDENED-FORK.md)** (work on the `hardened` branch).
+> **Features I've added**
+>
+> - **Uninstall from a tile's menu,** like Amazon's launcher: press ☰ on an app and choose Uninstall. Android asks you to
+>   confirm first. Only offered for apps you installed yourself, never for Fire OS or Amazon apps, or for Glass itself.
+> - **"Amazon Home Launcher" tile:** the System Home tile shows those words instead of a plain house icon, so it's clear
+>   it opens Amazon's own home screen.
+> - **"Glass Pro Launcher" icon:** a square icon with the name on it, so Glass's tile on Amazon's home screen isn't
+>   squished on Fire OS 6.
+> - **Home button on Fire OS 6:** pressing Home brings Glass back (by granting usage access). Undone by `restore.sh`.
+>
+> **Security hardening**
+>
+> - In-app adb, the phone page's shell, APK installs and self-update are turned off.
+> - The debloat never touches Fire OS updates (nothing matching ota/update/upgrade) and never uninstalls Amazon apps;
+>   it only disables apps, and leaves Amazon's sign-in companion (`ottssocompanionapp`) on.
+> - Every change to the TV is recorded in a log and is reversible: `snapshot.sh` saves a baseline, `restore.sh` puts
+>   the TV back to it (including the permissions Glass was given), and `verify.sh` checks that Fire OS updates still work.
+> - A CI check fails the build if a turned-off feature or removed permission comes back, if the debloat list ever
+>   names an update package, or if the app starts talking to a new internet host.
+> - Findings and fixes: **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**. Setup and how to undo everything: **[HARDENED-FORK.md](HARDENED-FORK.md)**.
 >
 > Parts of the README below describe upstream features that are off here.
 
