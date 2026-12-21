@@ -64,6 +64,17 @@ If the Home button lands on Amazon's home, re-run `./install.sh` (it re-grants t
 
 There's no in-app updater by design. To update: `git pull`, read the diff, then `./install.sh`. Same key = keeps your settings.
 
+**Fire OS 6 (Fire TV Stick 4K 1st gen, AFTMM) notes**
+
+- Amazon's launcher shows a sideloaded app by its square `android:icon`, centred with grey bars either side (every
+  sideloaded app looks like that there; the 16:9 banner isn't used). The icon is drawn by `GP-Launcher/tools/draw_icon.py`.
+- Updating Glass in place (`./install.sh` over an existing install) leaves its tile on Amazon's home as a grey
+  "broken image": the launcher keeps pointing at the old APK path (`/data/app/com.glassprolauncher-1` vs `-2`).
+  A restart doesn't fix it. A fresh install does: `tools/tv shell 'pm uninstall com.glassprolauncher'`, then
+  `./install.sh` (Glass's own settings reset; export a backup from the phone page first if you changed them).
+- Home can't be taken over from Amazon here: the in-app setup that gave Glass usage access is off in this fork,
+  so Home stays on Amazon's launcher and Glass opens from its tile.
+
 ## Pulling in upstream changes
 
 ```sh
