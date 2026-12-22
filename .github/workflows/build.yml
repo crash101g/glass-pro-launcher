@@ -33,9 +33,10 @@ jobs:
           fi
       - name: New network endpoints need review
         run: |
-          # Every hard-coded URL in app code must be in this reviewed list
+          # Every hard-coded URL in app code must be in this reviewed list.
+          # sylvan.apple.com: Apple's aerial videos, only after Settings > Screensaver > Aerial videos (off by default)
           grep -rhoE 'https?://[A-Za-z0-9.-]+' GP-Launcher/launcher/app/src/main/java | sort -u > found.txt
-          printf '%s\n' http://%s https://api.github.com https://github.com https://ipwho.is https://api.open-meteo.com | sort -u > allowed.txt
+          printf '%s\n' http://%s https://api.github.com https://github.com https://ipwho.is https://api.open-meteo.com https://sylvan.apple.com | sort -u > allowed.txt
           comm -23 found.txt allowed.txt | tee new.txt
           if [ -s new.txt ]; then echo "::error::new hosts in app code: review them, then add to allowed.txt in this workflow"; exit 1; fi
 

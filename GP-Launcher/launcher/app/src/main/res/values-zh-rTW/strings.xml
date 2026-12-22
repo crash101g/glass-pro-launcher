@@ -66,6 +66,8 @@
     <string name="menu_language">"語言  ›"</string>
     <string name="screensaver_caption">"螢幕保護"</string>
     <string name="screensaver_off">"關閉"</string>
+    <string name="screensaver_pond">"錦鯉池"</string>
+    <string name="screensaver_aerial">"空拍影片（Apple，線上）"</string>
     <string name="screensaver_idle">"閒置 %d 分鐘後顯示錦鯉池"</string>
     <string name="screensaver_after">"%d 分鐘後"</string>
     <string name="screensaver_preview">"▶  立即預覽"</string>

@@ -73,6 +73,8 @@
     <string name="menu_language">"Lingua  ›"</string>
     <string name="screensaver_caption">"Salvaschermo"</string>
     <string name="screensaver_off">"Disattivato"</string>
+    <string name="screensaver_pond">"Laghetto delle carpe koi"</string>
+    <string name="screensaver_aerial">"Video aerei (Apple, online)"</string>
     <string name="screensaver_idle">"Stagno delle carpe dopo %d minuti di inattività"</string>
     <string name="screensaver_after">"Dopo %d minuti"</string>
     <string name="screensaver_preview">"▶  Guarda ora"</string>

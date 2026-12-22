@@ -15,6 +15,10 @@ package com.glassprolauncher;
  *  - SELF_UPDATE:    in-app updater. You update by rebuilding and running install.sh, so a compromised
  *                    GitHub account can never push code into the TV.
  *  - POND_WEATHER:   koi pond calls to ipwho.is (IP geolocation) and Open-Meteo. The pond follows the clock.
+ *
+ * Not a flag but a runtime opt-in, off by default: Settings › Screensaver › Aerial videos streams Apple's aerial
+ * videos from sylvan.apple.com (ScreensaverActivity). Nothing is fetched until it is chosen on the TV; Apple's
+ * root CA is trusted for that host only (res/xml/network_security_config.xml). See SECURITY-AUDIT.md.
  */
 public final class Hardening {
     private Hardening() {}

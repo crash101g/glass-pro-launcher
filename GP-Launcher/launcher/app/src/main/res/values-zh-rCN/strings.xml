@@ -66,6 +66,8 @@
     <string name="menu_language">"语言  ›"</string>
     <string name="screensaver_caption">"屏幕保护"</string>
     <string name="screensaver_off">"关闭"</string>
+    <string name="screensaver_pond">"锦鲤池"</string>
+    <string name="screensaver_aerial">"航拍视频（Apple，在线）"</string>
     <string name="screensaver_idle">"闲置 %d 分钟后显示锦鲤池"</string>
     <string name="screensaver_after">"%d 分钟后"</string>
     <string name="screensaver_preview">"▶  立即预览"</string>

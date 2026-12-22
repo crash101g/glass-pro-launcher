@@ -73,6 +73,8 @@
     <string name="menu_language">"Idioma  ›"</string>
     <string name="screensaver_caption">"Protetor de tela"</string>
     <string name="screensaver_off">"Desligado"</string>
+    <string name="screensaver_pond">"Lago de carpas"</string>
+    <string name="screensaver_aerial">"Vídeos aéreos (Apple, online)"</string>
     <string name="screensaver_idle">"Lago de carpas após %d minutos parado"</string>
     <string name="screensaver_after">"Após %d minutos"</string>
     <string name="screensaver_preview">"▶  Ver agora"</string>

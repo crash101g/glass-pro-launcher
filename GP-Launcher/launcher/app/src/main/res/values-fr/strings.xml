@@ -66,6 +66,8 @@
     <string name="menu_language">"Langue  ›"</string>
     <string name="screensaver_caption">"Économiseur d'écran"</string>
     <string name="screensaver_off">"Désactivé"</string>
+    <string name="screensaver_pond">"Bassin de koïs"</string>
+    <string name="screensaver_aerial">"Vidéos aériennes (Apple, en ligne)"</string>
     <string name="screensaver_idle">"Étang aux koïs après %d minutes d'inactivité"</string>
     <string name="screensaver_after">"Après %d minutes"</string>
     <string name="screensaver_preview">"▶  Aperçu"</string>

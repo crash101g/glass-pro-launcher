@@ -73,6 +73,8 @@
     <string name="menu_language">"Sprache  ›"</string>
     <string name="screensaver_caption">"Bildschirmschoner"</string>
     <string name="screensaver_off">"Aus"</string>
+    <string name="screensaver_pond">"Koi-Teich"</string>
+    <string name="screensaver_aerial">"Luftaufnahmen (Apple, online)"</string>
     <string name="screensaver_idle">"Koi-Teich nach %d Min. Inaktivität"</string>
     <string name="screensaver_after">"Nach %d Min."</string>
     <string name="screensaver_preview">"▶  Jetzt ansehen"</string>

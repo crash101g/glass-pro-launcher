@@ -263,6 +263,11 @@ final class SettingsMenus {
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItem.caption(activity.getString(R.string.screensaver_caption)));
         items.add(MenuItem.divider());
+        // Hardened fork: which screensaver. Aerial videos stream from Apple, so they're an opt-in
+        boolean aerial = ScreensaverActivity.aerial(activity);
+        items.add(MenuItem.option(activity.getString(R.string.screensaver_pond), !aerial, () -> setAerial(false)));
+        items.add(MenuItem.option(activity.getString(R.string.screensaver_aerial), aerial, () -> setAerial(true)));
+        items.add(MenuItem.divider());
         int selected = -1;
         for (int minutes : SCREENSAVER_MINUTES) {
             String label = minutes == 0 ? activity.getString(R.string.screensaver_off)
@@ -282,6 +287,11 @@ final class SettingsMenus {
         host.showSettingsMenu(items, () -> open("screensaver"), selected);
     }
 
+    private void setAerial(boolean on) {
+        ScreensaverActivity.setAerial(activity, on);
+        host.notice("✓  " + activity.getString(on ? R.string.screensaver_aerial : R.string.screensaver_pond));
+    }
+
     private void setScreensaver(int minutes) {
         HomeButtonService.setScreensaverMinutes(activity, minutes);
         host.notice(minutes == 0 ? activity.getString(R.string.notice_screensaver_off)
@@ -292,6 +302,8 @@ final class SettingsMenus {
     private String screensaverSummary(int minutes) {
         if (minutes == 0) return activity.getString(R.string.screensaver_off);
         int tvSaver = tvSaverFirstMinutes(minutes);
+        // The two strings below name the koi pond; aerial videos get the plain "After N minutes"
+        if (ScreensaverActivity.aerial(activity)) return activity.getString(R.string.screensaver_after, tvSaver > 0 ? tvSaver : minutes);
         return tvSaver > 0 ? activity.getString(R.string.screensaver_early, tvSaver)
                 : activity.getString(R.string.screensaver_idle, minutes);
     }

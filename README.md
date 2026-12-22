@@ -11,6 +11,10 @@
 > - **"Glass Pro Launcher" icon:** a square icon with the name on it, so Glass's tile on Amazon's home screen isn't
 >   squished on Fire OS 6.
 > - **Home button on Fire OS 6:** pressing Home brings Glass back (by granting usage access). Undone by `restore.sh`.
+> - **Aerial videos screensaver (opt-in):** Settings › Screensaver › Aerial videos plays Apple's aerial videos instead
+>   of the koi pond, streamed from Apple at 30 fps with hardware decoding. Off by default; see SECURITY-AUDIT.md.
+> - **Smoother koi pond:** smooth scaling instead of hard pixels, at the same frame rate.
+> - **My dock and app order by default:** Prime Video, Netflix, Disney+, Amazon Home Launcher, then my grid order.
 >
 > **Security hardening**
 >

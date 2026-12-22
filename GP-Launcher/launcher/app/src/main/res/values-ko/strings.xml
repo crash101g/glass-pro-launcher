@@ -66,6 +66,8 @@
     <string name="menu_language">"언어  ›"</string>
     <string name="screensaver_caption">"화면 보호기"</string>
     <string name="screensaver_off">"끄기"</string>
+    <string name="screensaver_pond">"잉어 연못"</string>
+    <string name="screensaver_aerial">"항공 영상 (Apple, 온라인)"</string>
     <string name="screensaver_idle">"%d분 동안 사용하지 않으면 잉어 연못 표시"</string>
     <string name="screensaver_after">"%d분 후"</string>
     <string name="screensaver_preview">"▶  지금 미리보기"</string>

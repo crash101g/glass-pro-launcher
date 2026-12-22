@@ -73,6 +73,8 @@
     <string name="menu_language">"Язык  ›"</string>
     <string name="screensaver_caption">"Заставка"</string>
     <string name="screensaver_off">"Выкл."</string>
+    <string name="screensaver_pond">"Пруд с карпами кои"</string>
+    <string name="screensaver_aerial">"Аэросъёмка (Apple, онлайн)"</string>
     <string name="screensaver_idle">"Пруд с карпами через %d мин простоя"</string>
     <string name="screensaver_after">"Через %d мин"</string>
     <string name="screensaver_preview">"▶  Посмотреть сейчас"</string>

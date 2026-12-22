@@ -18,9 +18,16 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.VideoView;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -41,6 +48,76 @@ public class ScreensaverActivity extends Activity {
     private static final String TAG = "Screensaver";
     private static final long WEATHER_REFRESH = 15 * 60_000L;
     private static final int GIANT_ODDS = 20;
+
+    /**
+     * Hardened fork: Settings › Screensaver › Aerial videos, a runtime opt-in (off by default). Streams Apple's
+     * aerial videos (1080p H.264) from sylvan.apple.com, the only host Glass trusts Apple's own root CA for
+     * (res/xml/network_security_config.xml). A file, not a preference: this activity runs in its own process.
+     */
+    static final String AERIAL_FILE = "aerial-screensaver.on";
+    private static final String APPLE = "https://sylvan.apple.com/itunes-assets/";
+    private static final String[] AERIALS = {
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_A007_C017_01156B_v02_SDR_PS_20180925_SDR_2K_AVC.mov", // San Francisco
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_N008_C009_PS_v01_SDR_PS_20180925_SDR_2K_AVC.mov", // New York
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_L010_C006_PS_v01_SDR_PS_20180925_SDR_2K_AVC.mov", // London
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_LA_A005_C009_PSNK_ALT_v09_SDR_PS_201809134_SDR_2K_AVC.mov", // Los Angeles
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_DB_D002_C003_PSNK_v04_SDR_PS_20180914_SDR_2K_AVC.mov", // Dubai
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_H007_C003_PS_v01_SDR_PS_20180925_SDR_2K_AVC.mov", // Hawaii
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/I005_C008_CROP_SDR_2K_AVC.mov", // Iceland
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_GL_G002_C002_PSNK_v03_SDR_PS_20180925_SDR_2K_AVC.mov", // Greenland
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/S003_C020_SDR_2K_AVC.mov", // Scotland
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/P006_C002_UHD_SDR_2K_AVC.mov", // Patagonia
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/Y011_C001_SDR_2K_AVC.mov", // Yosemite
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/G010_C026_UHD_SDR_v02_2K_AVC.mov", // Grand Canyon
+            "Aerials116/v4/e6/1a/ca/e61acac6-1c10-41a6-b796-7dc03fbc4517/R013_C039_F01_2K_AVC.mov", // Redwoods
+            "Aerials116/v4/e6/1a/ca/e61acac6-1c10-41a6-b796-7dc03fbc4517/M012_C065_S04_2K_AVC.mov", // Monument Valley, Utah
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_A105_C003_0212CT_FLARE_v10_SDR_PS_FINAL_20180711_SDR_2K_AVC.mov", // New Zealand
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_GMT110_112NC_364D_1054_AURORA_ANTARTICA__COMP_FINAL_v34_PS_SDR_20181107_SDR_2K_AVC.mov", // Antarctica
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/comp_GMT308_139K_142NC_CARIBBEAN_DAY_v09_SDR_FINAL_22062018_SDR_2K_AVC.mov", // Caribbean Day
+            "Aerials116/v4/97/e9/06/97e90616-1227-c670-6118-bd5ae991b43b/g201_WH_D004_L014_SDR_20191031_SDR_2K_AVC.mov", // Humpback Whale
+    };
+
+    static boolean aerial(Context context) {
+        return new File(context.getFilesDir(), AERIAL_FILE).isFile();
+    }
+
+    static void setAerial(Context context, boolean on) {
+        File f = new File(context.getFilesDir(), AERIAL_FILE);
+        try {
+            if (on) f.createNewFile(); else f.delete();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private VideoView video;
+    private final List<String> playlist = new ArrayList<>();
+    private int failures;
+
+    /** Next video, in a new random order each round; 3 failures in a row (offline) close the screensaver. */
+    private void playNext() {
+        if (playlist.isEmpty()) {
+            playlist.addAll(Arrays.asList(AERIALS));
+            Collections.shuffle(playlist);
+        }
+        video.setVideoURI(Uri.parse(APPLE + playlist.remove(0)));
+        video.start();
+    }
+
+    private void startAerial() {
+        FrameLayout box = new FrameLayout(this);
+        box.setBackgroundColor(Color.BLACK);
+        video = new VideoView(this);
+        box.addView(video, new FrameLayout.LayoutParams(-1, -1, android.view.Gravity.CENTER));
+        video.setOnPreparedListener(mp -> { failures = 0; mp.setVolume(0f, 0f); });
+        video.setOnCompletionListener(mp -> playNext());
+        video.setOnErrorListener((mp, what, extra) -> {
+            Log.w(TAG, "aerial video failed: " + what + "/" + extra);
+            if (++failures >= 3) finish(); else playNext();
+            return true;
+        });
+        setContentView(box);
+        playNext();
+    }
 
     static void start(Context context) {
         context.startActivity(new Intent(context, ScreensaverActivity.class)
@@ -65,6 +142,11 @@ public class ScreensaverActivity extends Activity {
         main.postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), sleepAfter);
 
         Intent in = getIntent();
+        if (aerial(this) && !in.hasExtra("weather")) { // the weather extra previews the pond (debug)
+            Log.i(TAG, "aerial videos");
+            startAerial();
+            return;
+        }
         Random random = new Random();
         seed = random.nextInt(Integer.MAX_VALUE);
         boolean giant = in.hasExtra("giant") ? in.getBooleanExtra("giant", false) : random.nextInt(GIANT_ODDS) == 0;
@@ -159,6 +241,7 @@ public class ScreensaverActivity extends Activity {
         super.onDestroy();
         main.removeCallbacksAndMessages(null);
         io.shutdownNow();
+        if (video != null) video.stopPlayback();
         if (web != null) {
             web.destroy();
             web = null;

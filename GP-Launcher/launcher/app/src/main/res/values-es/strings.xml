@@ -73,6 +73,8 @@
     <string name="menu_language">"Idioma  ›"</string>
     <string name="screensaver_caption">"Salvapantallas"</string>
     <string name="screensaver_off">"Desactivado"</string>
+    <string name="screensaver_pond">"Estanque koi"</string>
+    <string name="screensaver_aerial">"Vídeos aéreos (Apple, en línea)"</string>
     <string name="screensaver_idle">"Estanque koi tras %d minutos de inactividad"</string>
     <string name="screensaver_after">"Tras %d minutos"</string>
     <string name="screensaver_preview">"▶  Ver ahora"</string>

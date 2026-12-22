@@ -78,6 +78,8 @@
     <string name="menu_language">"Language  ›"</string>
     <string name="screensaver_caption">"Screensaver"</string>
     <string name="screensaver_off">"Off"</string>
+    <string name="screensaver_pond">"Koi pond"</string>
+    <string name="screensaver_aerial">"Aerial videos (Apple, online)"</string>
     <string name="screensaver_idle">"Koi pond after %d minutes idle"</string>
     <string name="screensaver_after">"After %d minutes"</string>
     <string name="screensaver_preview">"▶  Preview now"</string>
