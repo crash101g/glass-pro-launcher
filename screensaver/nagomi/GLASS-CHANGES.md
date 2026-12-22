@@ -10,6 +10,9 @@ Only the pond itself is kept: the web app around it is gone (see "Removed" below
 - `src/tv.ts`: URL options (`seed`, `weather`, `rain`, `giant`) and `tvRandom(salt)` seeded generators.
 - `src/tv-main.ts`: UI-free pond (no React, sound, analytics or saved settings), 30 fps, and
   `window.glassTv.setWeather(id, rain)` (fade through black) for live sky changes from Android.
+  Hardened fork (crash101g): the 480x270 pond is stretched to the screen with smooth scaling instead of
+  `image-rendering: pixelated` (soft edges instead of 4x4 blocks on 1080p, same frame rate). Drawing at 2x
+  (960x540) was tried and dropped: the Fire TV Stick 4K's GPU fell from ~16 to ~6 fps.
 - `src/tv-randomize.ts`: random koi count, sizes, tiny-fish schools, lotus leaves/flowers and duckweed per seed;
   larger tiny fish and butterflies and longer, wider rain rings for viewing from across a room.
   Collections are written field by field (the store only validates leaf values).

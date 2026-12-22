@@ -21,7 +21,7 @@ const isPreset = (id: string | null): id is WeatherPresetId =>
 const style = document.createElement("style");
 style.textContent = `
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
-  canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated;
+  canvas { display: block; width: 100vw; height: 100vh; /* smooth scaling (Glass hardened fork), was pixelated */
            transition: opacity 1.4s ease; }`;
 document.head.append(style);
 const canvas = document.createElement("canvas");
