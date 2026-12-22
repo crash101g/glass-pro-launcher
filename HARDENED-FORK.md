@@ -74,9 +74,12 @@ There's no in-app updater by design. To update: `git pull`, read the diff, then 
   for Glass, or any sideloaded app (e.g. WyzeCam), won't show on Amazon's home by itself, and changing the manifest
   doesn't help. adb can't clear it either: `pm trim-caches` needs `CLEAR_APP_CACHE`, and Fire OS 6 refuses component
   enable/disable from the shell.
-  - Fix to try: Fire TV Settings › Applications › Manage Installed Applications › Amazon's home app › **Clear cache**
-    (cache files only: no apps, settings, sign-ins or updates are touched). Not yet tried here.
-  - Last resort, ask first: **Clear data** on that app resets Amazon's home layout. Never uninstall or disable it.
+  - Clear cache isn't available: Fire OS 6's Settings › Applications › Manage Installed Applications doesn't list
+    Amazon's home app (`com.amazon.tv.launcher`), and its Show filter offers only All Applications / Internal Only
+    (checked 2026-12-21).
+  - The only remaining option is clearing its data (`pm clear com.amazon.tv.launcher`). That resets Amazon's home
+    layout (pinned apps and their order), and it isn't certain to fix the tile. Ask first. Never uninstall or
+    disable Amazon's home app.
   - An in-place update (`pm install -r`, path `-1` to `-2`) has also left Glass's tile as a grey broken image; a fresh
     install brings the saved picture back, but still the saved one. Fresh install: `tools/tv shell 'pm uninstall
     com.glassprolauncher'`, then `./install.sh`; Glass's settings reset (dock, order and hidden apps fall back to the
