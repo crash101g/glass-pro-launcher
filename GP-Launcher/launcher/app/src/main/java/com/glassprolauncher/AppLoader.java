@@ -97,7 +97,10 @@ final class AppLoader {
         result.grid.sort((a, b) -> collator.compare(a.label, b.label));
         // order.txt (written when a tile is moved on screen) pins the grid order; apps not in it
         // (newly installed) keep their alphabetical place after the ordered ones.
-        List<String> order = readList(context, "order.txt");
+        List<String> saved = readList(context, "order.txt");
+        // Hardened fork: no order.txt yet (fresh install or reset) = the built-in order (res/values/config.xml)
+        List<String> order = saved.isEmpty() && !new File(context.getFilesDir(), "order.txt").isFile()
+                ? Arrays.asList(context.getResources().getStringArray(R.array.grid_order)) : saved;
         if (!order.isEmpty()) {
             result.grid.sort((a, b) -> Integer.compare(rank(order, a), rank(order, b)));
         }
