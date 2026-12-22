@@ -1,38 +1,120 @@
-> **This is a personal fork, for my own use.** It's a copy of [kennethlo321/glass-pro-launcher](https://github.com/kennethlo321/glass-pro-launcher)
-> (the original project, by its author) with my own security hardening and a few features I wanted for my Fire TV Stick.
-> It isn't an official release and isn't supported; for the real thing, use the original project.
->
-> **Features I've added**
->
-> - **Uninstall from a tile's menu,** like Amazon's launcher: press ☰ on an app and choose Uninstall. Android asks you to
->   confirm first. Only offered for apps you installed yourself, never for Fire OS or Amazon apps, or for Glass itself.
-> - **"Amazon Home Launcher" tile:** the System Home tile shows those words instead of a plain house icon, so it's clear
->   it opens Amazon's own home screen.
-> - **"Glass Pro Launcher" icon:** a square icon with the name on it, so Glass's tile on Amazon's home screen isn't
->   squished on Fire OS 6.
-> - **Home button on Fire OS 6:** pressing Home brings Glass back (by granting usage access). Undone by `restore.sh`.
-> - **Aerial videos screensaver (opt-in):** Settings › Screensaver › Aerial videos plays Apple's 75 aerial videos
->   instead of the koi pond, streamed from Apple at 30 fps with hardware decoding. Off by default; see SECURITY-AUDIT.md.
->   **Data caps:** it streams about **4 GB per hour** (1080p, 6–10.7 Mbps, 8.8 on average; the menu says so too).
->   It plays only until the Fire TV's own sleep timer (15 minutes by default, about 1 GB). On a capped or metered
->   plan, keep the koi pond (no data), or wait longer before it starts, or shorten the Fire TV's sleep timer.
-> - **Longer screensaver wait:** 1, 2, 4 or 8 hours as well as 2–30 minutes; **2 hours is the default**. The Fire TV's
->   own screensaver still comes first when it's set sooner (Glass's menu explains how to turn it off).
-> - **Smoother koi pond:** smooth scaling instead of hard pixels, at the same frame rate.
-> - **My dock and app order by default:** Prime Video, Netflix, Disney+, Amazon Home Launcher, then my grid order.
->
-> **Security hardening**
->
-> - In-app adb, the phone page's shell, APK installs and self-update are turned off.
-> - The debloat never touches Fire OS updates (nothing matching ota/update/upgrade) and never uninstalls Amazon apps;
->   it only disables apps, and leaves Amazon's sign-in companion (`ottssocompanionapp`) on.
-> - Every change to the TV is recorded in a log and is reversible: `snapshot.sh` saves a baseline, `restore.sh` puts
->   the TV back to it (including the permissions Glass was given), and `verify.sh` checks that Fire OS updates still work.
-> - A CI check fails the build if a turned-off feature or removed permission comes back, if the debloat list ever
->   names an update package, or if the app starts talking to a new internet host.
-> - Findings and fixes: **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**. Setup and how to undo everything: **[HARDENED-FORK.md](HARDENED-FORK.md)**.
->
-> Parts of the README below describe upstream features that are off here.
+<div align="center">
+
+# Glass Pro Launcher · Hardened Fork
+
+### An Apple TV-style home screen for the Fire TV Stick: security-audited, locked down, and fully reversible.
+
+[![Fork of kennethlo321/glass-pro-launcher](https://img.shields.io/badge/fork_of-kennethlo321%2Fglass--pro--launcher-555?style=flat-square&logo=github)](https://github.com/kennethlo321/glass-pro-launcher)
+[![Security audit](https://img.shields.io/badge/security-audited-2ea44f?style=flat-square)](SECURITY-AUDIT.md)
+[![Fire OS updates](https://img.shields.io/badge/Fire_OS_updates-never_blocked-FF9900?style=flat-square)](HARDENED-FORK.md)
+[![Reversible](https://img.shields.io/badge/every_change-reversible-blue?style=flat-square)](HARDENED-FORK.md)
+[![CI](https://github.com/crash101g/glass-pro-launcher/actions/workflows/build.yml/badge.svg?branch=hardened)](https://github.com/crash101g/glass-pro-launcher/actions/workflows/build.yml)
+
+<img src="docs/fork/home.jpg" alt="Glass Pro Launcher's home screen: clock, and a dock with Prime Video, Netflix, Disney+ and Amazon Home Launcher" width="820">
+
+</div>
+
+> **Credit where it's due.** Glass Pro Launcher is the work of **[kennethlo321](https://github.com/kennethlo321)**:
+> the design, the frosted-glass look, the phone page and nearly all of the code are theirs. This is my **personal fork**
+> of [kennethlo321/glass-pro-launcher](https://github.com/kennethlo321/glass-pro-launcher), for my own Fire TV Stick 4K.
+> It adds a security audit, hardening and a few features I wanted. It isn't an official release and isn't supported.
+> If you like Glass, use and support **[the original project](https://github.com/kennethlo321/glass-pro-launcher)**
+> ([Buy the author a coffee](https://buymeacoffee.com/kennethlo1w)).
+
+## What it is
+
+Fire TV's home screen is busy and built around ads. **Glass Pro Launcher** replaces it with a calm, minimal home
+screen in the style of Apple TV: a big clock, a dock of your favourite apps, every app in a tidy grid, and a koi pond
+screensaver. No root needed, and the Home button still works.
+
+**This fork** keeps all of that, and makes it something I'm comfortable leaving on my TV: I audited the code, turned
+off every way it could run commands or install apps remotely, made every change to the TV undoable, and guaranteed that
+Fire OS updates keep working.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/fork/app-grid.jpg" alt="The dock above a grid of apps: SmartTube, Hulu, Pluto TV, Tubi, Xumo Play, Peacock TV, Spotify, SiriusXM"><br>
+      <b>Dock and app grid,</b> in my own order by default.</td>
+    <td width="50%" valign="top"><img src="docs/fork/uninstall.jpg" alt="A tile's menu: App Info, Move, Hide, Uninstall, More"><br>
+      <b>Uninstall from a tile's menu,</b> like Amazon's launcher (new in this fork).</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/fork/aerial-videos.jpg" alt="Aerial video screensaver: London and the Thames at sunset"><br>
+      <b>Aerial videos screensaver:</b> 75 of Apple's aerial films at 30 fps (new, opt-in).</td>
+    <td valign="top"><img src="docs/fork/koi-pond.jpg" alt="The koi pond screensaver with lily pads and fish"><br>
+      <b>Koi pond screensaver,</b> now with smooth scaling instead of hard pixels.</td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top"><img src="docs/fork/screensaver-menu.jpg" alt="Screensaver menu: Koi pond or Aerial videos, a data-use note, and waits up to 8 hours"><br>
+      <b>Screensaver menu:</b> choose Koi pond or Aerial videos, see the data use up front, and wait up to 8 hours.</td>
+  </tr>
+</table>
+
+## Features I added
+
+| | Feature | Details |
+|---|---|---|
+| 🎬 | **Aerial videos screensaver** | Settings › Screensaver › **Aerial videos** plays Apple's 75 aerial videos (1080p, shuffled, muted) with the TV's hardware video decoder: a steady 30 fps at about 1% CPU. Written from scratch for Glass. **Off by default.** |
+| 📶 | **Data-cap friendly** | The menu says what Aerial videos costs: about **4 GB per hour** (8.8 Mbps on average, measured from all 75 videos). It plays only until the Fire TV's sleep timer (15 minutes by default, about 1 GB). The koi pond uses no data at all. |
+| ⏱️ | **Longer screensaver waits** | 1, 2, 4 or 8 hours as well as 2–30 minutes. **2 hours** is the new default. |
+| 🐟 | **Smoother koi pond** | Smooth scaling instead of blocky pixels, at the same frame rate. |
+| 🗑️ | **Uninstall from the home screen** | Press ☰ on an app tile and choose Uninstall. Android asks first. Never offered for Fire OS, Amazon apps or Glass itself. |
+| 🏠 | **"Amazon Home Launcher" tile** | The System Home tile says what it does: opens Amazon's own home screen. |
+| 🖼️ | **"Glass Pro Launcher" icon** | A square icon with the name on it, so Glass's tile on Amazon's home isn't squished or blank on Fire OS 6. |
+| 🔁 | **Home button on Fire OS 6** | Pressing Home brings Glass back (usage access, granted by `install.sh` and undone by `restore.sh`). |
+| 📋 | **My layout by default** | Dock: Prime Video, Netflix, Disney+, Amazon Home Launcher; then my app order, with two Amazon apps I don’t use hidden. Only apps that are installed show up. |
+
+## Security audit and hardening
+
+I audited upstream version 5.0.0 (the Android app, the phone page, and the install, debloat and restore scripts).
+The goal: **no remote path to code execution on the TV, fully reversible, Fire OS updates never blocked.**
+Full findings and fixes: **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**.
+
+| | Found | Fixed in this fork |
+|---|---|---|
+| 🔴 High | The debloat list **disabled two Fire OS update components**. | Removed. The debloat script now refuses anything matching `ota`, `update` or `upgrade`, and CI checks it. |
+| 🔴 High | The phone page could **run any shell command** on the TV over plain HTTP. | Turned off. |
+| 🔴 High | An **in-app adb client** kept a permanently authorized key on the TV. | Turned off. |
+| 🔴 High | **Three ways to install APKs** remotely: self-update, followed GitHub repos and Push APK. | All three turned off, and the install permission is removed. |
+| 🟠 Medium | Restore wasn't exact; Amazon's launcher could be disabled; the accessibility service could read the screen. | Exact, logged restore. Amazon's launcher is never disabled. Screen reading is off. |
+| 🟢 Low | IP geolocation for pond weather; location permission for the Wi-Fi name; phone casting disabled by default. | Weather lookup off; permission removed; casting left on. |
+
+**How it stays safe:**
+
+- 🛡️ **Turned off at build time.** Risky features are off in `Hardening.java`, not hidden behind a setting.
+- 🤖 **CI guards it.** The build fails if a removed permission or feature comes back, if the debloat list names an
+  update package, or if the app starts talking to an internet host nobody reviewed.
+- ↩️ **Every change is reversible.** `snapshot.sh` saves a baseline of the TV, every change goes into a log,
+  `restore.sh` puts the TV back exactly (including the permissions Glass was given), and `verify.sh` checks the TV
+  against the baseline and confirms Fire OS updates still work.
+- 🚫 **Amazon is left alone.** Amazon packages are never uninstalled, only optionally disabled, and never anything
+  to do with updates.
+- 🌐 **Opt-ins stay opt-in.** Aerial videos are off until you choose them on the TV. Apple's certificate is trusted
+  for Apple's video server only, and every other connection keeps Android's defaults.
+
+Setup, the debloat, and how to undo everything: **[HARDENED-FORK.md](HARDENED-FORK.md)**.
+
+## Tested on
+
+Fire TV Stick 4K (1st generation), Fire OS 6.7.1.1 (Android 7.1). Unit tests and a release build run in CI on every push.
+
+## Credits
+
+- **Glass Pro Launcher** by [kennethlo321](https://github.com/kennethlo321): the original project and almost all of this code.
+- **Koi pond** ("nagomi") by Mayank Kadam ([msk1039](https://github.com/msk1039)), PolyForm Noncommercial licence.
+- **Aerial videos** are Apple's, streamed from Apple's servers; none are copied into this repo.
+- Hardening, audit and the features above: this fork, with help from Claude.
+
+---
+
+## The original README
+
+*Everything below is upstream's README, kept for reference. Features it describes as remote shell, APK install,
+GitHub updates and pond weather are **turned off** in this fork; install with this fork's
+[HARDENED-FORK.md](HARDENED-FORK.md) instead of the download links below.*
+
 
 <div align="center">
 
