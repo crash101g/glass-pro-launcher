@@ -68,10 +68,19 @@ There's no in-app updater by design. To update: `git pull`, read the diff, then 
 
 - Amazon's launcher shows a sideloaded app by its square `android:icon`, centred with grey bars either side (every
   sideloaded app looks like that there; the 16:9 banner isn't used). The icon is drawn by `GP-Launcher/tools/draw_icon.py`.
-- Updating Glass in place (`./install.sh` over an existing install) leaves its tile on Amazon's home as a grey
-  "broken image": the launcher keeps pointing at the old APK path (`/data/app/com.glassprolauncher-1` vs `-2`).
-  A restart doesn't fix it. A fresh install does: `tools/tv shell 'pm uninstall com.glassprolauncher'`, then
-  `./install.sh` (Glass's own settings reset; export a backup from the phone page first if you changed them).
+- **Amazon's launcher keeps the first tile picture it saw for each sideloaded app, by package name.** Updates and
+  uninstall + reinstall don't replace it (tested 2026-12-21: Glass's tile still showed the squeezed 16:9 banner from
+  its first install, when `android:icon` was the banner, even with a build that had no banner at all). So a new icon
+  for Glass, or any sideloaded app (e.g. WyzeCam), won't show on Amazon's home by itself, and changing the manifest
+  doesn't help. adb can't clear it either: `pm trim-caches` needs `CLEAR_APP_CACHE`, and Fire OS 6 refuses component
+  enable/disable from the shell.
+  - Fix to try: Fire TV Settings › Applications › Manage Installed Applications › Amazon's home app › **Clear cache**
+    (cache files only: no apps, settings, sign-ins or updates are touched). Not yet tried here.
+  - Last resort, ask first: **Clear data** on that app resets Amazon's home layout. Never uninstall or disable it.
+  - An in-place update (`pm install -r`, path `-1` to `-2`) has also left Glass's tile as a grey broken image; a fresh
+    install brings the saved picture back, but still the saved one. Fresh install: `tools/tv shell 'pm uninstall
+    com.glassprolauncher'`, then `./install.sh`; Glass's settings reset (dock, order and hidden apps fall back to the
+    built-in defaults; set the screensaver again).
 - Home: Fire OS 6 never binds the Home button service, so `install.sh` gives Glass usage access (`GET_USAGE_STATS`)
   instead. Glass's HomeKeeper then brings Glass back whenever Amazon's home comes up (after Home, and at boot); Amazon's
   home may flash for a split second first. `./restore.sh` takes the access back; `verify.sh` lists it while it's on.
