@@ -192,7 +192,14 @@ final class AppLoader {
     static List<String> readList(Context context, String fileName) {
         List<String> pkgs = new ArrayList<>();
         File file = new File(context.getFilesDir(), fileName);
-        if (!file.isFile()) return pkgs;
+        if (!file.isFile()) {
+            // Hardened fork: until the user hides or unhides anything (fresh install or reset), the hidden list
+            // starts from res/values/config.xml default_hidden; unhiding one writes hidden.txt, which then wins
+            if ("hidden.txt".equals(fileName)) {
+                pkgs.addAll(Arrays.asList(context.getResources().getStringArray(R.array.default_hidden)));
+            }
+            return pkgs;
+        }
         try (BufferedReader r = new BufferedReader(new FileReader(file))) {
             String line;
             while ((line = r.readLine()) != null) {

@@ -16,6 +16,13 @@
     <!-- Hardened fork: the grid's order (the apps after the dock), used until a tile is moved on screen or from the
          phone (that writes files/order.txt, which then wins; Settings › Reset brings this back). Apps that aren't
          installed are skipped; installed apps not listed here follow in alphabetical order. -->
+    <!-- Hardened fork: hidden like Menu › Hide until hidden.txt exists (fresh install or reset), so they can still
+         be brought back from Settings › Hidden apps. Unlike hidden_packages below, which are never shown. -->
+    <string-array name="default_hidden">
+        <item>com.amazon.vizzini.ftvcds</item>
+        <item>com.amazon.imdb.tv.android.app</item>
+    </string-array>
+
     <string-array name="grid_order">
         <item>org.smarttube.stable</item>
         <item>com.hulu.plus</item>

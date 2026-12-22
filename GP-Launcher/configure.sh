@@ -3,7 +3,7 @@
 #   ./configure.sh dock com.stremio.one org.smarttube.beta com.spotify.tv.android com.netflix.ninja
 #   ./configure.sh dock reset                 back to the order in res/values/config.xml
 #   ./configure.sh hide org.videolan.vlc ...  hide apps from the grid (adds to the built-in list)
-#   ./configure.sh hide reset                 show them again
+#   ./configure.sh hide reset                 back to the default hidden list (default_hidden in config.xml)
 #   ./configure.sh wallpaper ~/Pictures/x.jpg JPG or PNG, shown dimmed behind everything
 #   ./configure.sh wallpaper none             back to pitch black
 #   ./configure.sh apps                       list installed package names
