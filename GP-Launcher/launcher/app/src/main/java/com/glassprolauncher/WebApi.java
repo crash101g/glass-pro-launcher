@@ -52,7 +52,7 @@ final class WebApi implements HttpServer.Handler {
 
     private static final Pattern PACKAGE = Pattern.compile("[A-Za-z0-9_][A-Za-z0-9._-]{0,199}");
     private static final Pattern HOST = Pattern.compile("(localhost|\\d{1,3}(\\.\\d{1,3}){3}|\\[[0-9a-fA-F:.]+\\])(:\\d{1,5})?");
-    private static final int[] SCREENSAVER_CHOICES = {0, 2, 5, 10, 15, 30};
+    private static final int[] SCREENSAVER_CHOICES = {0, 2, 5, 10, 15, 30, 60, 120, 240, 480}; // hardened fork: up to 8 hours
     private static final long JSON_MAX = 16 * 1024;
 
     private final Context context;

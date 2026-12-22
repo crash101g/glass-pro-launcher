@@ -68,8 +68,11 @@
     <string name="screensaver_off">"关闭"</string>
     <string name="screensaver_pond">"锦鲤池"</string>
     <string name="screensaver_aerial">"航拍视频（Apple，在线）"</string>
+    <string name="screensaver_aerial_data">"航拍视频每小时约消耗 4 GB 流量（平均 9 Mbps）。如果你的网络套餐有流量上限，请选择锦鲤池：它不消耗流量。"</string>
     <string name="screensaver_idle">"闲置 %d 分钟后显示锦鲤池"</string>
     <string name="screensaver_after">"%d 分钟后"</string>
+    <string name="screensaver_after_hour">"1 小时后"</string>
+    <string name="screensaver_after_hours">"%d 小时后"</string>
     <string name="screensaver_preview">"▶  立即预览"</string>
     <string name="notice_screensaver_off">"✓  已关闭屏幕保护"</string>
     <string name="screensaver_early">"闲置 %d 分钟后显示锦鲤池，早于电视自带的屏幕保护程序"</string>

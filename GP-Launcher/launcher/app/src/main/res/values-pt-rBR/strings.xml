@@ -75,8 +75,11 @@
     <string name="screensaver_off">"Desligado"</string>
     <string name="screensaver_pond">"Lago de carpas"</string>
     <string name="screensaver_aerial">"Vídeos aéreos (Apple, online)"</string>
+    <string name="screensaver_aerial_data">"Os vídeos aéreos usam cerca de 4 GB por hora (9 Mbps em média). Se o seu plano de internet tem limite de dados, escolha Lago de carpas: ele não usa dados."</string>
     <string name="screensaver_idle">"Lago de carpas após %d minutos parado"</string>
     <string name="screensaver_after">"Após %d minutos"</string>
+    <string name="screensaver_after_hour">"Após 1 hora"</string>
+    <string name="screensaver_after_hours">"Após %d horas"</string>
     <string name="screensaver_preview">"▶  Ver agora"</string>
     <string name="notice_screensaver_off">"✓  Protetor de tela desligado"</string>
     <string name="screensaver_early">"Lago de carpas antes do protetor de tela da TV (%d min)"</string>

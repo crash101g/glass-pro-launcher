@@ -161,8 +161,11 @@ public class HomeButtonService extends AccessibilityService {
     }
 
     /** Idle minutes before the koi screensaver starts; 0 = off. Set in Glass's Settings menu. */
+    /** Hardened fork: 2 hours (was 10 minutes). */
+    static final int DEFAULT_SCREENSAVER_MINUTES = 120;
+
     static int screensaverMinutes(Context context) {
-        return context.getSharedPreferences("home", MODE_PRIVATE).getInt("screensaverMinutes", 10);
+        return context.getSharedPreferences("home", MODE_PRIVATE).getInt("screensaverMinutes", DEFAULT_SCREENSAVER_MINUTES);
     }
 
     /** How long before the TV's own screensaver the pond starts, when that would come first. */

@@ -75,8 +75,11 @@
     <string name="screensaver_off">"Desactivado"</string>
     <string name="screensaver_pond">"Estanque koi"</string>
     <string name="screensaver_aerial">"Vídeos aéreos (Apple, en línea)"</string>
+    <string name="screensaver_aerial_data">"Los vídeos aéreos consumen unos 4 GB por hora (9 Mbps de media). Si tu plan de internet tiene límite de datos, elige Estanque koi: no consume datos."</string>
     <string name="screensaver_idle">"Estanque koi tras %d minutos de inactividad"</string>
     <string name="screensaver_after">"Tras %d minutos"</string>
+    <string name="screensaver_after_hour">"Tras 1 hora"</string>
+    <string name="screensaver_after_hours">"Tras %d horas"</string>
     <string name="screensaver_preview">"▶  Ver ahora"</string>
     <string name="notice_screensaver_off">"✓  Salvapantallas desactivado"</string>
     <string name="screensaver_early">"Estanque koi antes del salvapantallas de la TV (%d min)"</string>

@@ -1120,7 +1120,8 @@
   function screensaverCard(p) {
     const saver = el('select', { 'aria-label': t('pref_screensaver'), onchange: e => setPref({ screensaver: Number(e.target.value) }) },
       p.screensaverChoices.map(m => el('option', { value: String(m), selected: m === p.screensaver,
-        text: m === 0 ? t('screensaver_off') : t('screensaver_after', { n: m }) })));
+        text: m === 0 ? t('screensaver_off') : m === 60 ? t('screensaver_after_hour')
+          : m > 60 && m % 60 === 0 ? t('screensaver_after_hours', { n: m / 60 }) : t('screensaver_after', { n: m }) })));
     return el('section', { class: 'card' },
       el('h2', { text: t('pref_screensaver') }), el('p', { class: 'desc', text: t('screensaver_desc') }),
       saver,

@@ -11,8 +11,13 @@
 > - **"Glass Pro Launcher" icon:** a square icon with the name on it, so Glass's tile on Amazon's home screen isn't
 >   squished on Fire OS 6.
 > - **Home button on Fire OS 6:** pressing Home brings Glass back (by granting usage access). Undone by `restore.sh`.
-> - **Aerial videos screensaver (opt-in):** Settings › Screensaver › Aerial videos plays Apple's aerial videos instead
->   of the koi pond, streamed from Apple at 30 fps with hardware decoding. Off by default; see SECURITY-AUDIT.md.
+> - **Aerial videos screensaver (opt-in):** Settings › Screensaver › Aerial videos plays Apple's 75 aerial videos
+>   instead of the koi pond, streamed from Apple at 30 fps with hardware decoding. Off by default; see SECURITY-AUDIT.md.
+>   **Data caps:** it streams about **4 GB per hour** (1080p, 6–10.7 Mbps, 8.8 on average; the menu says so too).
+>   It plays only until the Fire TV's own sleep timer (15 minutes by default, about 1 GB). On a capped or metered
+>   plan, keep the koi pond (no data), or wait longer before it starts, or shorten the Fire TV's sleep timer.
+> - **Longer screensaver wait:** 1, 2, 4 or 8 hours as well as 2–30 minutes; **2 hours is the default**. The Fire TV's
+>   own screensaver still comes first when it's set sooner (Glass's menu explains how to turn it off).
 > - **Smoother koi pond:** smooth scaling instead of hard pixels, at the same frame rate.
 > - **My dock and app order by default:** Prime Video, Netflix, Disney+, Amazon Home Launcher, then my grid order.
 >

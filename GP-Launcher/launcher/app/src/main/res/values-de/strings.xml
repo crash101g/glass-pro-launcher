@@ -75,8 +75,11 @@
     <string name="screensaver_off">"Aus"</string>
     <string name="screensaver_pond">"Koi-Teich"</string>
     <string name="screensaver_aerial">"Luftaufnahmen (Apple, online)"</string>
+    <string name="screensaver_aerial_data">"Luftaufnahmen streamen etwa 4 GB pro Stunde (im Schnitt 9 Mbit/s). Bei einem Internettarif mit Datenlimit Koi-Teich wählen: Er verbraucht keine Daten."</string>
     <string name="screensaver_idle">"Koi-Teich nach %d Min. Inaktivität"</string>
     <string name="screensaver_after">"Nach %d Min."</string>
+    <string name="screensaver_after_hour">"Nach 1 Stunde"</string>
+    <string name="screensaver_after_hours">"Nach %d Stunden"</string>
     <string name="screensaver_preview">"▶  Jetzt ansehen"</string>
     <string name="notice_screensaver_off">"✓  Bildschirmschoner aus"</string>
     <string name="screensaver_early">"Koi-Teich nach %d Min. Inaktivität, vor dem Bildschirmschoner des Fernsehers"</string>

@@ -42,7 +42,7 @@ final class SettingsMenus {
         void holdOk(long ms);
     }
 
-    private static final int[] SCREENSAVER_MINUTES = {0, 2, 5, 10, 15, 30};
+    private static final int[] SCREENSAVER_MINUTES = {0, 2, 5, 10, 15, 30, 60, 120, 240, 480}; // hardened fork: up to 8 hours
     /** Hidden Apps ignores OK this long after opening, so the press that opened it doesn't bring its first app back. */
     private static final long HIDDEN_OK_DELAY_MS = 500;
 
@@ -267,11 +267,11 @@ final class SettingsMenus {
         boolean aerial = ScreensaverActivity.aerial(activity);
         items.add(MenuItem.option(activity.getString(R.string.screensaver_pond), !aerial, () -> setAerial(false)));
         items.add(MenuItem.option(activity.getString(R.string.screensaver_aerial), aerial, () -> setAerial(true)));
+        items.add(MenuItem.paragraph(activity.getString(R.string.screensaver_aerial_data))); // for data caps
         items.add(MenuItem.divider());
         int selected = -1;
         for (int minutes : SCREENSAVER_MINUTES) {
-            String label = minutes == 0 ? activity.getString(R.string.screensaver_off)
-                    : activity.getString(R.string.screensaver_after, minutes);
+            String label = minutes == 0 ? activity.getString(R.string.screensaver_off) : afterLabel(minutes);
             if (minutes == current) selected = items.size(); // start on the current choice
             items.add(MenuItem.option(label, minutes == current, () -> setScreensaver(minutes)));
         }
@@ -285,6 +285,13 @@ final class SettingsMenus {
         }
 
         host.showSettingsMenu(items, () -> open("screensaver"), selected);
+    }
+
+    /** "After 10 minutes", "After 1 hour", "After 2 hours". */
+    private String afterLabel(int minutes) {
+        if (minutes == 60) return activity.getString(R.string.screensaver_after_hour);
+        if (minutes > 60 && minutes % 60 == 0) return activity.getString(R.string.screensaver_after_hours, minutes / 60);
+        return activity.getString(R.string.screensaver_after, minutes);
     }
 
     private void setAerial(boolean on) {
@@ -303,8 +310,9 @@ final class SettingsMenus {
         if (minutes == 0) return activity.getString(R.string.screensaver_off);
         int tvSaver = tvSaverFirstMinutes(minutes);
         // The two strings below name the koi pond; aerial videos get the plain "After N minutes"
-        if (ScreensaverActivity.aerial(activity)) return activity.getString(R.string.screensaver_after, tvSaver > 0 ? tvSaver : minutes);
-        return tvSaver > 0 ? activity.getString(R.string.screensaver_early, tvSaver)
+        if (ScreensaverActivity.aerial(activity)) return afterLabel(tvSaver > 0 ? tvSaver : minutes);
+        if (tvSaver > 0) return activity.getString(R.string.screensaver_early, tvSaver);
+        return minutes >= 60 ? activity.getString(R.string.screensaver_pond) + " · " + afterLabel(minutes)
                 : activity.getString(R.string.screensaver_idle, minutes);
     }
 

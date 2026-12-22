@@ -68,8 +68,11 @@
     <string name="screensaver_off">"Désactivé"</string>
     <string name="screensaver_pond">"Bassin de koïs"</string>
     <string name="screensaver_aerial">"Vidéos aériennes (Apple, en ligne)"</string>
+    <string name="screensaver_aerial_data">"Les vidéos aériennes consomment environ 4 Go par heure (9 Mbit/s en moyenne). Avec un forfait internet limité en données, choisissez Bassin de koïs : il ne consomme aucune donnée."</string>
     <string name="screensaver_idle">"Étang aux koïs après %d minutes d'inactivité"</string>
     <string name="screensaver_after">"Après %d minutes"</string>
+    <string name="screensaver_after_hour">"Après 1 heure"</string>
+    <string name="screensaver_after_hours">"Après %d heures"</string>
     <string name="screensaver_preview">"▶  Aperçu"</string>
     <string name="notice_screensaver_off">"✓  Économiseur d'écran désactivé"</string>
     <string name="screensaver_early">"Étang aux koïs avant l'économiseur d'écran de la TV (%d min)"</string>

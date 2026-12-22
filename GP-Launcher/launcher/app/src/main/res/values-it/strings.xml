@@ -75,8 +75,11 @@
     <string name="screensaver_off">"Disattivato"</string>
     <string name="screensaver_pond">"Laghetto delle carpe koi"</string>
     <string name="screensaver_aerial">"Video aerei (Apple, online)"</string>
+    <string name="screensaver_aerial_data">"I video aerei consumano circa 4 GB all'ora (9 Mbps in media). Con un piano internet con limite di dati, scegli Laghetto delle carpe koi: non consuma dati."</string>
     <string name="screensaver_idle">"Stagno delle carpe dopo %d minuti di inattività"</string>
     <string name="screensaver_after">"Dopo %d minuti"</string>
+    <string name="screensaver_after_hour">"Dopo 1 ora"</string>
+    <string name="screensaver_after_hours">"Dopo %d ore"</string>
     <string name="screensaver_preview">"▶  Guarda ora"</string>
     <string name="notice_screensaver_off">"✓  Salvaschermo disattivato"</string>
     <string name="screensaver_early">"Stagno delle carpe prima del salvaschermo della TV (%d min)"</string>

@@ -68,8 +68,11 @@
     <string name="screensaver_off">"オフ"</string>
     <string name="screensaver_pond">"鯉の池"</string>
     <string name="screensaver_aerial">"空撮ビデオ（Apple、オンライン）"</string>
+    <string name="screensaver_aerial_data">"空撮ビデオは1時間あたり約4 GB（平均9 Mbps）を使います。データ量に上限のあるプランなら、鯉の池を選んでください。データを使いません。"</string>
     <string name="screensaver_idle">"%d 分間操作がないと鯉の池を表示"</string>
     <string name="screensaver_after">"%d 分後"</string>
+    <string name="screensaver_after_hour">"1 時間後"</string>
+    <string name="screensaver_after_hours">"%d 時間後"</string>
     <string name="screensaver_preview">"▶  今すぐプレビュー"</string>
     <string name="notice_screensaver_off">"✓  スクリーンセーバーをオフにしました"</string>
     <string name="screensaver_early">"%d 分間操作がないと鯉の池を表示（テレビのスクリーンセーバーより先）"</string>

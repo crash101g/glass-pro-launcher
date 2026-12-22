@@ -68,8 +68,11 @@
     <string name="screensaver_off">"關閉"</string>
     <string name="screensaver_pond">"錦鯉池"</string>
     <string name="screensaver_aerial">"空拍影片（Apple，線上）"</string>
+    <string name="screensaver_aerial_data">"空拍影片每小時約使用 4 GB 流量（平均 9 Mbps）。如果你的網路方案有流量上限，請選擇錦鯉池：它不使用流量。"</string>
     <string name="screensaver_idle">"閒置 %d 分鐘後顯示錦鯉池"</string>
     <string name="screensaver_after">"%d 分鐘後"</string>
+    <string name="screensaver_after_hour">"1 小時後"</string>
+    <string name="screensaver_after_hours">"%d 小時後"</string>
     <string name="screensaver_preview">"▶  立即預覽"</string>
     <string name="notice_screensaver_off">"✓  已關閉螢幕保護"</string>
     <string name="screensaver_early">"閒置 %d 分鐘後顯示錦鯉池，早於電視內建的螢幕保護程式"</string>

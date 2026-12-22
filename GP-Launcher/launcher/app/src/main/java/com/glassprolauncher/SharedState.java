@@ -50,7 +50,7 @@ final class SharedState {
             SharedPreferences settings = context.getSharedPreferences("settings", Context.MODE_PRIVATE);
             Properties p = new Properties();
             p.setProperty("language", settings.getString("language", "en"));
-            p.setProperty("screensaverMinutes", String.valueOf(home.getInt("screensaverMinutes", 10)));
+            p.setProperty("screensaverMinutes", String.valueOf(home.getInt("screensaverMinutes", HomeButtonService.DEFAULT_SCREENSAVER_MINUTES)));
             p.setProperty("updateChecks", String.valueOf(home.getBoolean("updateChecks", true)));
             p.setProperty("whatsNew", String.valueOf(home.getBoolean("whatsNew", true)));
             String ver = home.getString("updateVersion", null);
@@ -83,7 +83,7 @@ final class SharedState {
         if (ver != null && ver.isEmpty()) ver = null;
         return new SharedState(
                 lang,
-                parseInt(p.getProperty("screensaverMinutes"), 10),
+                parseInt(p.getProperty("screensaverMinutes"), HomeButtonService.DEFAULT_SCREENSAVER_MINUTES),
                 parseBool(p.getProperty("updateChecks"), true),
                 parseBool(p.getProperty("whatsNew"), true),
                 ver,

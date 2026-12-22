@@ -15,7 +15,7 @@ public class ApplyReceiver extends BroadcastReceiver {
 
     static final String ACTION_PREFS = "com.glassprolauncher.APPLY_PREFS";
     static final String ACTION_ACCEPT_TIER = "com.glassprolauncher.ACCEPT_TIER";
-    private static final int[] SCREENSAVER_CHOICES = {0, 2, 5, 10, 15, 30};
+    private static final int[] SCREENSAVER_CHOICES = {0, 2, 5, 10, 15, 30, 60, 120, 240, 480}; // hardened fork: up to 8 hours
 
     @Override
     public void onReceive(Context context, Intent intent) {

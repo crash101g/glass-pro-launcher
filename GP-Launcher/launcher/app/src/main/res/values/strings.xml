@@ -80,8 +80,11 @@
     <string name="screensaver_off">"Off"</string>
     <string name="screensaver_pond">"Koi pond"</string>
     <string name="screensaver_aerial">"Aerial videos (Apple, online)"</string>
+    <string name="screensaver_aerial_data">"Aerial videos stream about 4 GB per hour (9 Mbps on average). On an internet plan with a data cap, choose Koi pond: it uses no data."</string>
     <string name="screensaver_idle">"Koi pond after %d minutes idle"</string>
     <string name="screensaver_after">"After %d minutes"</string>
+    <string name="screensaver_after_hour">"After 1 hour"</string>
+    <string name="screensaver_after_hours">"After %d hours"</string>
     <string name="screensaver_preview">"▶  Preview now"</string>
     <string name="notice_screensaver_off">"✓  Screensaver off"</string>
     <string name="screensaver_early">"Koi pond before the TV's own screensaver (%d min)"</string>

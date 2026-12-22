@@ -75,8 +75,11 @@
     <string name="screensaver_off">"Выкл."</string>
     <string name="screensaver_pond">"Пруд с карпами кои"</string>
     <string name="screensaver_aerial">"Аэросъёмка (Apple, онлайн)"</string>
+    <string name="screensaver_aerial_data">"Аэросъёмка расходует около 4 ГБ в час (в среднем 9 Мбит/с). Если у вашего тарифа есть лимит трафика, выберите «Пруд с карпами кои»: он не расходует трафик."</string>
     <string name="screensaver_idle">"Пруд с карпами через %d мин простоя"</string>
     <string name="screensaver_after">"Через %d мин"</string>
+    <string name="screensaver_after_hour">"Через 1 час"</string>
+    <string name="screensaver_after_hours">"Через %d ч"</string>
     <string name="screensaver_preview">"▶  Посмотреть сейчас"</string>
     <string name="notice_screensaver_off">"✓  Заставка выключена"</string>
     <string name="screensaver_early">"Пруд с карпами через %d мин простоя, раньше заставки телевизора"</string>
