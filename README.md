@@ -64,6 +64,7 @@ Fire OS updates keep working.
 | 🏠 | **"Amazon Home Launcher" tile** | The System Home tile says what it does: opens Amazon's own home screen. |
 | 🖼️ | **"Glass Pro Launcher" icon** | A square icon with the name on it, so Glass's tile on Amazon's home isn't squished or blank on Fire OS 6. |
 | 🔁 | **Home button on Fire OS 6** | Pressing Home brings Glass back (usage access, granted by `install.sh` and undone by `restore.sh`). |
+| 🎯 | **Choose where Home goes** | Settings › Home Button: Glass Pro Launcher (default) or the Amazon Home Launcher. |
 | 📋 | **My layout by default** | Dock: Prime Video, Netflix, Disney+, Amazon Home Launcher; then my app order, with two Amazon apps I don’t use hidden. Only apps that are installed show up. |
 
 ## Security audit and hardening

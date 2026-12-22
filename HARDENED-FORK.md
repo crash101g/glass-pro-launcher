@@ -87,6 +87,10 @@ There's no in-app updater by design. To update: `git pull`, read the diff, then 
 - Home: Fire OS 6 never binds the Home button service, so `install.sh` gives Glass usage access (`GET_USAGE_STATS`)
   instead. Glass's HomeKeeper then brings Glass back whenever Amazon's home comes up (after Home, and at boot); Amazon's
   home may flash for a split second first. `./restore.sh` takes the access back; `verify.sh` lists it while it's on.
+  Fire OS NS6711 hides the Home press itself from Glass (it needs `com.amazon.permission.ENABLE_KEYGUARD_FLAGS`), so
+  a visit from the Amazon Home Launcher tile ends when Amazon's home comes up a second time or Glass is opened again.
+- Settings › Home Button chooses where Home goes: Glass Pro Launcher (default) or Amazon's home. With Amazon's home
+  chosen, Glass doesn't open by itself after Home, app exits or a restart; open it from Amazon's apps.
 
 ## Pulling in upstream changes
 

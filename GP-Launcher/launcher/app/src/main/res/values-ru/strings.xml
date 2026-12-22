@@ -71,6 +71,9 @@
     <string name="menu_screensaver">"Заставка  ›"</string>
     <string name="menu_hidden_apps">"Скрытые приложения  ›"</string>
     <string name="menu_language">"Язык  ›"</string>
+    <string name="menu_home_button">"Кнопка «Домой»  ›"</string>
+    <string name="home_button_caption">"Кнопка «Домой» на пульте открывает"</string>
+    <string name="home_button_note">"Если выбран главный экран телевизора, откройте Glass Pro Launcher из приложений телевизора, чтобы вернуться сюда."</string>
     <string name="screensaver_caption">"Заставка"</string>
     <string name="screensaver_off">"Выкл."</string>
     <string name="screensaver_pond">"Пруд с карпами кои"</string>

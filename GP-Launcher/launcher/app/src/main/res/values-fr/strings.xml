@@ -64,6 +64,9 @@
     <string name="menu_screensaver">"Économiseur d'écran  ›"</string>
     <string name="menu_hidden_apps">"Apps masquées  ›"</string>
     <string name="menu_language">"Langue  ›"</string>
+    <string name="menu_home_button">"Bouton Home  ›"</string>
+    <string name="home_button_caption">"Le bouton Home de la télécommande ouvre"</string>
+    <string name="home_button_note">"Si l'accueil d'origine du téléviseur est choisi, ouvrez Glass Pro Launcher depuis les applis du téléviseur pour revenir ici."</string>
     <string name="screensaver_caption">"Économiseur d'écran"</string>
     <string name="screensaver_off">"Désactivé"</string>
     <string name="screensaver_pond">"Bassin de koïs"</string>

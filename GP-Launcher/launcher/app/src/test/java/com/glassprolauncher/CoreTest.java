@@ -572,7 +572,7 @@ public class CoreTest {
     public void keeperBringsGlassBackOnlyForTheStockHome() {
         String own = "com.glassprolauncher", amazon = "com.amazon.tv.launcher";
         java.util.Set<String> none = Collections.emptySet();
-        boolean[] visiting = {false};
+        boolean[] visiting = {false, false}; // visiting, and the visit has reached the stock home
         // Amazon's home: back to Glass; its Settings (same package) and other screens are left alone
         assertEquals(HomeKeeper.OPEN_GLASS, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, visiting));
         assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(amazon, amazon + ".settings.MainSettingsActivity", own, null, none, visiting));
@@ -582,9 +582,9 @@ public class CoreTest {
 
         // A visit from the System Home tile stays until another app or Fire OS Settings opens
         visiting[0] = true;
-        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, visiting));
+        HomeKeeper.decide(own, own + ".HomeActivity", own, null, none, visiting); // Glass from before the visit doesn't end it
         assertTrue(visiting[0]);
-        HomeKeeper.decide(own, own + ".HomeActivity", own, null, none, visiting); // Glass itself doesn't end it
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, visiting));
         assertTrue(visiting[0]);
         HomeKeeper.decide(HomeButtonService.AMAZON_HOME_STARTER, HomeButtonService.AMAZON_HOME_STARTER + ".HomeStarterActivity", own, null, none, visiting); // trampoline doesn't end it
         assertTrue(visiting[0]);
@@ -593,6 +593,18 @@ public class CoreTest {
         visiting[0] = true;
         HomeKeeper.decide(amazon, amazon + ".settings.MainSettingsActivity", own, null, none, visiting);
         assertFalse(visiting[0]);
+
+        // Home during a visit opens the stock home a second time: that ends it (Fire OS 6 doesn't announce the press)
+        boolean[] home = {true, false};
+        assertEquals(HomeKeeper.NOTHING, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, home));
+        assertEquals(HomeKeeper.OPEN_GLASS, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, home));
+        assertFalse(home[0]);
+        // Glass opened from the stock home ends it too, so the next Home press comes back to Glass
+        boolean[] reopened = {true, false};
+        HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, reopened);
+        HomeKeeper.decide(own, own + ".HomeActivity", own, null, none, reopened);
+        assertFalse(reopened[0]);
+        assertEquals(HomeKeeper.OPEN_GLASS, HomeKeeper.decide(amazon, amazon + ".ui.HomeActivity_vNext", own, null, none, reopened));
 
         // Other TVs: their stock launcher's home screen, matched by class
         java.util.Set<String> tvHome = Collections.singleton("com.google.android.leanbacklauncher.MainActivity");

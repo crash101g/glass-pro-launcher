@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Settings pill's menus (System Settings, Language ›, Screensaver ›, Hidden Apps ›, ADB Shell ›) and the
+ * The Settings pill's menus (System Settings, Language ›, Home Button ›, Screensaver ›, Hidden Apps ›, ADB Shell ›) and the
  * Shortcuts pill's list. HomeActivity draws the menu and handles its keys; this
  * class only decides what's in it and what each row does.
  */
@@ -60,7 +60,7 @@ final class SettingsMenus {
         open(null);
     }
 
-    /** returnTo: the submenu ("language" / "screensaver" / "hidden" / "adb" / "updates") being left, so its row comes back selected. */
+    /** returnTo: the submenu ("language" / "homeButton" / "screensaver" / "hidden" / "adb" / "updates") being left, so its row comes back selected. */
     private void open(String returnTo) {
         int minutes = HomeButtonService.screensaverMinutes(activity);
         List<MenuItem> items = new ArrayList<>();
@@ -84,6 +84,11 @@ final class SettingsMenus {
                 this::openAdb));
         int languageRow = items.size();
         items.add(new MenuItem(activity.getString(R.string.menu_language), Lang.name(activity), this::openLanguage));
+        int homeButtonRow = items.size();
+        if (HomeButtonService.originalHome(activity) != null) { // nothing to choose on a TV with no other home screen
+            items.add(new MenuItem(activity.getString(R.string.menu_home_button),
+                    homeName(HomeButtonService.stockHomeChosen(activity)), this::openHomeButton));
+        }
         int screensaverRow = items.size();
         items.add(new MenuItem(activity.getString(R.string.menu_screensaver), screensaverSummary(minutes),
                 this::openScreensaver));
@@ -96,6 +101,7 @@ final class SettingsMenus {
                 Updater.enabled(activity) ? R.string.updates_daily_detail : R.string.updates_off_detail), this::openUpdates));
         int select = returnTo == null ? -1 : returnTo.equals("hidden") ? hiddenRow
                 : returnTo.equals("language") ? languageRow : returnTo.equals("adb") ? adbRow
+                : returnTo.equals("homeButton") ? homeButtonRow
                 : returnTo.equals("updates") ? updatesRow : screensaverRow;
         host.showSettingsMenu(items, null, select);
     }
@@ -212,6 +218,40 @@ final class SettingsMenus {
             }));
         }
         host.showSettingsMenu(items, () -> open("language"), selected);
+    }
+
+    // ---------------------------------------------------------------- Home Button ›
+
+    /** Which home screen the remote's Home button goes to (✓ on the current one). */
+    private void openHomeButton() {
+        boolean stock = HomeButtonService.stockHomeChosen(activity);
+        List<MenuItem> items = new ArrayList<>();
+        items.add(MenuItem.caption(activity.getString(R.string.home_button_caption)));
+        items.add(MenuItem.divider());
+        int glassRow = items.size();
+        items.add(MenuItem.option(homeName(false), !stock, () -> setHomeButton(false)));
+        items.add(MenuItem.option(homeName(true), stock, () -> setHomeButton(true)));
+        items.add(MenuItem.divider());
+        items.add(MenuItem.paragraph(activity.getString(R.string.home_button_note)));
+        host.showSettingsMenu(items, () -> open("homeButton"), stock ? glassRow + 1 : glassRow);
+    }
+
+    private void setHomeButton(boolean stock) {
+        HomeButtonService.setStockHomeChosen(activity, stock);
+        host.notice("✓  " + homeName(stock));
+    }
+
+    /** Glass, or the TV's own home screen: Amazon's as its tile calls it, another maker's by its app name. */
+    private String homeName(boolean stock) {
+        if (!stock) return activity.getString(R.string.app_name);
+        android.content.ComponentName home = HomeButtonService.originalHome(activity);
+        if (home != null && HomeButtonService.AMAZON_LAUNCHER.equals(home.getPackageName())) return "Amazon Home Launcher";
+        try {
+            PackageManager pm = activity.getPackageManager();
+            if (home != null) return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(home.getPackageName(), 0)));
+        } catch (PackageManager.NameNotFoundException ignored) {
+        }
+        return activity.getString(R.string.tile_original_home);
     }
 
     // ---------------------------------------------------------------- Updates ›

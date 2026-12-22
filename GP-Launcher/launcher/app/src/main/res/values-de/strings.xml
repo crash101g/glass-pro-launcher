@@ -71,6 +71,9 @@
     <string name="menu_screensaver">"Bildschirmschoner  ›"</string>
     <string name="menu_hidden_apps">"Ausgeblendete Apps  ›"</string>
     <string name="menu_language">"Sprache  ›"</string>
+    <string name="menu_home_button">"Home-Taste  ›"</string>
+    <string name="home_button_caption">"Die Home-Taste der Fernbedienung öffnet"</string>
+    <string name="home_button_note">"Ist die eigene Startseite des Fernsehers gewählt, öffne Glass Pro Launcher über die Apps des Fernsehers, um hierher zurückzukehren."</string>
     <string name="screensaver_caption">"Bildschirmschoner"</string>
     <string name="screensaver_off">"Aus"</string>
     <string name="screensaver_pond">"Koi-Teich"</string>

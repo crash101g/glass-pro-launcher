@@ -64,6 +64,8 @@ public class HomeKeeper extends Service {
     private static final long BOOT_WINDOW = 3 * 60_000L;
     /** The last screen to come up was the stock home screen (the redirect may have been missed). */
     private boolean stockHomeOnTop;
+    /** The current visit (HomeButtonService.visitingFireHome) has reached the stock home. */
+    private boolean visitArrived;
     private String otherHomePkg;
     private final Set<String> otherHomeClasses = new HashSet<>();
 
@@ -90,8 +92,10 @@ public class HomeKeeper extends Service {
 
     /**
      * What to do about a screen that came to the front, given whether the stock home screen is being
-     * visited on purpose (the System Home tile). visiting[0] is read and updated. Mirrors
-     * HomeButtonService.onAccessibilityEvent.
+     * visited on purpose (the System Home tile). visiting[0] (visiting) and visiting[1] (the visit has reached
+     * the stock home) are read and updated. Mirrors HomeButtonService.onAccessibilityEvent, except for how Home
+     * ends a visit: Fire OS 6 doesn't let Glass receive the Home press (see homeKey), but the tile opens the stock
+     * home as an ordinary app and Home then opens it again as the home screen, so it comes to the front twice.
      */
     static int decide(String pkg, String cls, String ownPkg, String otherHomePkg, Set<String> otherHomeClasses,
                       boolean[] visiting) {
@@ -102,15 +106,27 @@ public class HomeKeeper extends Service {
                 visiting[0] = false;
                 return NOTHING;
             }
-            if (cls.contains("HomeActivity")) return visiting[0] ? NOTHING : OPEN_GLASS;
+            if (cls.contains("HomeActivity")) return stockHome(visiting);
             return NOTHING;
         }
         if (otherHomePkg != null && otherHomePkg.equals(pkg) && otherHomeClasses.contains(cls)) {
-            return visiting[0] ? NOTHING : OPEN_GLASS;
+            return stockHome(visiting);
         }
+        // Glass opened again from the stock home ends a visit (its screen from before the visit doesn't)
+        if (visiting[1] && pkg.equals(ownPkg) && cls.equals(HomeActivity.class.getName())) visiting[0] = false;
         if (!pkg.equals(ownPkg) && !pkg.equals("com.android.systemui")
                 && !pkg.equals(HomeButtonService.AMAZON_HOME_STARTER)) visiting[0] = false; // another app ends a visit
         return NOTHING;
+    }
+
+    /** The stock home came to the front: the start of a visit is left alone, anything later goes to Glass. */
+    private static int stockHome(boolean[] visiting) {
+        if (visiting[0] && !visiting[1]) {
+            visiting[1] = true;
+            return NOTHING;
+        }
+        visiting[0] = false;
+        return OPEN_GLASS;
     }
 
     @Override
@@ -224,7 +240,8 @@ public class HomeKeeper extends Service {
         }
         if (events == null) return;
         UsageEvents.Event e = new UsageEvents.Event();
-        boolean[] visiting = {HomeButtonService.visitingFireHome};
+        boolean wasVisiting = HomeButtonService.visitingFireHome;
+        boolean[] visiting = {wasVisiting, wasVisiting && visitArrived};
         int last = -1;
         String lastPkg = null;
         while (events.hasNextEvent()) {
@@ -240,7 +257,9 @@ public class HomeKeeper extends Service {
         // An app came up instead of Glass (or Fire TV Settings): the Home cover mustn't stay over it
         if (lastPkg != null && !stockHomeOnTop && !lastPkg.equals(getPackageName())
                 && !lastPkg.equals("com.android.systemui")) HomeCover.hide();
-        HomeButtonService.visitingFireHome = visiting[0];
+        // Only when it ended here: the System Home tile may be starting a visit on the main thread right now
+        if (wasVisiting && !visiting[0]) HomeButtonService.visitingFireHome = false;
+        visitArrived = visiting[0] && visiting[1];
         if (last == OPEN_GLASS) {
             retryUntil = SystemClock.uptimeMillis() + RETRY_FOR;
             lastLaunch = 0; // a new Home press: don't wait out the previous one
@@ -256,6 +275,7 @@ public class HomeKeeper extends Service {
 
     /** Brings Glass's own task to the front, or opens Glass when it has none. */
     private void openGlass() {
+        if (HomeButtonService.stockHomeChosen(this)) return; // Settings › Home Button
         long now = SystemClock.uptimeMillis();
         if (now - lastLaunch < 600) return; // one launch per Home press
         lastLaunch = now;
@@ -392,15 +412,17 @@ public class HomeKeeper extends Service {
 
     /**
      * The Home button itself. Android sends "close system dialogs" with reason "homekey" just before it opens the
-     * stock home. While visiting Amazon's home (System Home tile) the usage events can't tell a Home press from
-     * Amazon's home simply staying up, so this is what ends a visit, as Home does on Fire OS 8. Glass is moved
+     * stock home. Where it arrives, it ends a visit (System Home tile), as Home does on Fire OS 8, and Glass is moved
      * forward a moment later, once the stock home's own start is through (see openGlass); the poll retries.
+     * Only a shortcut: Fire OS 6.7 (NS6711) sends it only to holders of Amazon's own
+     * com.amazon.permission.ENABLE_KEYGUARD_FLAGS, so there the usage events do all of this (see decide).
      */
     private static final long AFTER_HOME_KEY = 150;
     private final BroadcastReceiver homeKey = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (!"homekey".equals(intent.getStringExtra("reason")) || HomeButtonService.isRunning()) return;
+            if (!"homekey".equals(intent.getStringExtra("reason")) || HomeButtonService.isRunning()
+                    || HomeButtonService.stockHomeChosen(HomeKeeper.this)) return;
             HomeButtonService.visitingFireHome = false;
             stockHomeOnTop = true;
             retryUntil = SystemClock.uptimeMillis() + RETRY_FOR;

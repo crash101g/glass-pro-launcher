@@ -64,6 +64,9 @@
     <string name="menu_screensaver">"螢幕保護  ›"</string>
     <string name="menu_hidden_apps">"已隱藏的應用程式  ›"</string>
     <string name="menu_language">"語言  ›"</string>
+    <string name="menu_home_button">"Home 鍵  ›"</string>
+    <string name="home_button_caption">"遙控器的 Home 鍵開啟"</string>
+    <string name="home_button_note">"選擇電視原本的主頁後，可從電視的應用程式清單開啟 Glass Pro Launcher 返回這裡。"</string>
     <string name="screensaver_caption">"螢幕保護"</string>
     <string name="screensaver_off">"關閉"</string>
     <string name="screensaver_pond">"錦鯉池"</string>

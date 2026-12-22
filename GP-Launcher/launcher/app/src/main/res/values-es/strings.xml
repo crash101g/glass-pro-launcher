@@ -71,6 +71,9 @@
     <string name="menu_screensaver">"Salvapantallas  ›"</string>
     <string name="menu_hidden_apps">"Apps ocultas  ›"</string>
     <string name="menu_language">"Idioma  ›"</string>
+    <string name="menu_home_button">"Botón Inicio  ›"</string>
+    <string name="home_button_caption">"El botón Inicio del mando abre"</string>
+    <string name="home_button_note">"Si eliges la pantalla de inicio propia de la TV, abre Glass Pro Launcher desde las apps de la TV para volver aquí."</string>
     <string name="screensaver_caption">"Salvapantallas"</string>
     <string name="screensaver_off">"Desactivado"</string>
     <string name="screensaver_pond">"Estanque koi"</string>

@@ -71,6 +71,9 @@
     <string name="menu_screensaver">"Salvaschermo  ›"</string>
     <string name="menu_hidden_apps">"App nascoste  ›"</string>
     <string name="menu_language">"Lingua  ›"</string>
+    <string name="menu_home_button">"Tasto Home  ›"</string>
+    <string name="home_button_caption">"Il tasto Home del telecomando apre"</string>
+    <string name="home_button_note">"Se scegli la schermata Home della TV, apri Glass Pro Launcher dalle app della TV per tornare qui."</string>
     <string name="screensaver_caption">"Salvaschermo"</string>
     <string name="screensaver_off">"Disattivato"</string>
     <string name="screensaver_pond">"Laghetto delle carpe koi"</string>

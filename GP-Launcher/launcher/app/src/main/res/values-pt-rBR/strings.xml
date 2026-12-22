@@ -71,6 +71,9 @@
     <string name="menu_screensaver">"Protetor de tela  ›"</string>
     <string name="menu_hidden_apps">"Apps ocultos  ›"</string>
     <string name="menu_language">"Idioma  ›"</string>
+    <string name="menu_home_button">"Botão Início  ›"</string>
+    <string name="home_button_caption">"O botão Início do controle abre"</string>
+    <string name="home_button_note">"Com a tela inicial da própria TV escolhida, abra o Glass Pro Launcher nos apps da TV para voltar para cá."</string>
     <string name="screensaver_caption">"Protetor de tela"</string>
     <string name="screensaver_off">"Desligado"</string>
     <string name="screensaver_pond">"Lago de carpas"</string>

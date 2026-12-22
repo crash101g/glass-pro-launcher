@@ -160,6 +160,27 @@ public class HomeButtonService extends AccessibilityService {
         }
     }
 
+    /**
+     * Settings › Home Button: the owner wants Home to stay on the TV's own home screen, so nothing brings Glass
+     * back by itself. False (Glass) by default, and whenever the TV has no other home screen to go to.
+     */
+    static boolean stockHomeChosen(Context context) {
+        return context.getSharedPreferences("home", MODE_PRIVATE).getBoolean("homeButtonStock", false)
+                && originalHome(context) != null;
+    }
+
+    static void setStockHomeChosen(Context context, boolean stock) {
+        context.getSharedPreferences("home", MODE_PRIVATE).edit().putBoolean("homeButtonStock", stock).apply();
+        visitingFireHome = false; // a visit from before the choice doesn't outlast it
+    }
+
+    /** Glass is what Android itself opens for Home (possible on some TVs, never on a Fire TV). */
+    private static boolean isDefaultHome(Context context) {
+        android.content.pm.ResolveInfo ri = context.getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+        return ri != null && ri.activityInfo != null && context.getPackageName().equals(ri.activityInfo.packageName);
+    }
+
     /** Idle minutes before the koi screensaver starts; 0 = off. Set in Glass's Settings menu. */
     /** Hardened fork: 2 hours (was 10 minutes). */
     static final int DEFAULT_SCREENSAVER_MINUTES = 120;
@@ -410,6 +431,11 @@ public class HomeButtonService extends AccessibilityService {
         lastKey = SystemClock.uptimeMillis();
         if (event.getAction() == KeyEvent.ACTION_DOWN) armScreensaver();
         if (event.getKeyCode() != KeyEvent.KEYCODE_HOME) return false;
+        if (stockHomeChosen(this)) {
+            if (!isDefaultHome(this)) return false; // the TV opens its own home screen by itself
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) visitOriginalHome(this);
+            return true;
+        }
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
             visitingFireHome = false; // Home always ends a visit to Amazon's home
             openGlass();
@@ -452,6 +478,8 @@ public class HomeButtonService extends AccessibilityService {
             }
             boolean ownScreen = pkg.toString().equals(getPackageName()) && isActivity(pkg.toString(), cls.toString());
             if (ownScreen || isOtherAppsScreen(pkg.toString(), cls.toString())) {
+                // Glass opened again from the stock home ends a visit too
+                if (fireHomeOnTop && cls.toString().equals(HomeActivity.class.getName())) visitingFireHome = false;
                 fireHomeOnTop = false;
                 if (!ownScreen) visitingFireHome = false;
             }
@@ -568,6 +596,7 @@ public class HomeButtonService extends AccessibilityService {
     }
 
     private void openGlass() {
+        if (stockHomeChosen(this)) return; // Settings › Home Button
         long now = SystemClock.uptimeMillis();
         if (now - lastLaunch < 600) return; // one launch per Home press / launcher flash
         lastLaunch = now;

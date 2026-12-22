@@ -76,6 +76,9 @@
     <string name="menu_screensaver">"Screensaver  ›"</string>
     <string name="menu_hidden_apps">"Hidden Apps  ›"</string>
     <string name="menu_language">"Language  ›"</string>
+    <string name="menu_home_button">"Home Button  ›"</string>
+    <string name="home_button_caption">"The remote's Home button opens"</string>
+    <string name="home_button_note">"With the TV's own home screen chosen, open Glass Pro Launcher from the TV's apps to come back here."</string>
     <string name="screensaver_caption">"Screensaver"</string>
     <string name="screensaver_off">"Off"</string>
     <string name="screensaver_pond">"Koi pond"</string>
