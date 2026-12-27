@@ -19,6 +19,8 @@ package com.glassprolauncher;
  * Not a flag but a runtime opt-in, off by default: Settings › Screensaver › Aerial videos streams Apple's aerial
  * videos from sylvan.apple.com (ScreensaverActivity). Nothing is fetched until it is chosen on the TV; Apple's
  * root CA is trusted for that host only (res/xml/network_security_config.xml). See SECURITY-AUDIT.md.
+ * Likewise Settings › Screensaver › Photos: a fixed list of Wikimedia Commons photos (assets/photos.txt) from
+ * thumb.wikimedia.org (PhotoShow), with Android's default certificate checks.
  */
 public final class Hardening {
     private Hardening() {}

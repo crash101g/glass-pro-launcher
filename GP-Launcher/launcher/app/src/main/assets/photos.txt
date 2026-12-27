@@ -1,0 +1,186 @@
+# The Photos screensaver's pictures (PhotoShow.java): finalists of Wikimedia Commons' Picture of the Year votes,
+# 2010-2025, that are at least 3840 px wide, wider than 1.45:1 and freely licensed, then picked by eye for a TV.
+# path on thumb.wikimedia.org | title | photographer · licence (only the title is shown on the TV; keep
+# the credits here, the licences ask for them)
+7/73/Lake_Vuoksa_1.jpg|Lake Vuoksa, Russia|Dmitry A. Mottl · CC BY-SA 3.0
+6/67/Eilean_Donan_Castle%2C_Scotland_-_Jan_2011.jpg|Eilean Donan Castle, Scotland|Diliff · CC BY-SA 3.0
+6/6f/SNCF_TGV_Duplex_Viaduc_de_Cize_-_Bolozon.jpg|TGV on the Cize–Bolozon viaduct, France|David Gubler · CC BY-SA 3.0
+a/a1/Lanzarote_3_Luc_Viatour.jpg|Lanzarote, Canary Islands|Luc Viatour · CC BY-SA 3.0
+1/10/Lanzarote_5_Luc_Viatour.jpg|Cueva de los Verdes, Lanzarote|Luc Viatour · CC BY-SA 3.0
+e/e9/Lake_Bondhus_Norway_2862.jpg|Lake Bondhus, Norway|Alchemist-hp · Free Art License
+7/7c/Vicu%C3%B1a_-_Chimborazo%2C_Ecuador.jpg|Vicuña at Chimborazo, Ecuador|David Torres Costales · CC BY-SA 3.0
+6/6b/Endeavour_silhouette_STS-130.jpg|Space Shuttle Endeavour above Earth|NASA, Expedition 22 · Public domain
+d/d0/RhB_ABe_8-12_Allegra_between_Lagalb_and_Ospizio_Bernina.jpg|Bernina railway in winter, Switzerland|David Gubler · CC BY-SA 3.0
+6/6f/Arlington_Row_Bibury.jpg|Arlington Row, Bibury, England|Saffron Blaze · CC BY-SA 3.0
+9/96/SNCF_TGV_PSE_Viaduc_de_Cize_-_Bolozon.jpg|Cize–Bolozon viaduct, France|David Gubler · CC BY-SA 3.0
+1/17/Tarvasj%C3%B5gi.jpg|Tarvasjõgi river, Estonia|Ireen Trummer · CC BY-SA 3.0
+1/13/RhB_ABe_4-4_III_Kreisviadukt_Brusio.jpg|Brusio spiral viaduct, Switzerland|David Gubler · CC BY 3.0
+3/34/Basteibr%C3%BCcke_morgens.jpg|Bastei Bridge, Germany|Thomas Wolf · CC BY-SA 3.0 de
+7/7c/Giant_sequoias_in_Sequoia_National_Park_2013.jpg|Giant sequoias, Sequoia National Park|Tuxyso · CC BY-SA 3.0
+1/12/Hommik_Viru_rabas.jpg|Morning in Viru Bog, Estonia|Abrget47j · CC BY-SA 3.0
+c/c9/Tamme-Lauri_tamm_suvep%C3%A4eval.jpg|Tamme-Lauri oak, Estonia|Abrget47j · CC BY-SA 3.0
+6/6f/Purekkari_neemel.jpg|Cape Purekkari, Estonia|Abrget47j · CC BY-SA 3.0
+1/1a/D%C3%BClmen%2C_Umland%2C_Sonnenaufgang_--_2012_--_8069.jpg|Sunrise near Dülmen, Germany|Dietmar Rabich · CC BY-SA 4.0
+1/1d/Penguin_in_Antarctica_jumping_out_of_the_water.jpg|Emperor penguin, Antarctica|Christopher Michel · CC BY 2.0
+0/0e/Itsukushima_Gate.jpg|Itsukushima Gate, Japan|JordyMeow · CC BY-SA 3.0
+8/87/Amanhecer_no_Hercules_--.jpg|Dedo de Deus, Brazil|Carlos Perez Couto · CC BY-SA 3.0
+a/a0/Ruine_Aggstein_02.JPG|Aggstein Castle, Austria|Uoaei1 · CC BY-SA 3.0 at
+8/88/Puente_Pulteney%2C_Bath%2C_Inglaterra%2C_2014-08-12%2C_DD_51.JPG|Pulteney Bridge, Bath, England|Diego Delso · CC BY-SA 4.0
+5/59/Cheetah_at_Sunset.jpg|Cheetah at sunset|Arturo de Frias Marques · CC BY-SA 4.0
+c/c8/Altja_j%C3%B5gi_Lahemaal.jpg|Altja river, Lahemaa National Park, Estonia|Margus Opp · CC BY-SA 4.0
+4/48/Sveti_Stefan_%2806%29.jpg|Sveti Stefan, Montenegro|Marcin Konsek · CC BY-SA 4.0
+2/28/%D0%9A%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%81%D0%BA%D0%B8%D0%B9_05.jpg|Carpathian National Park, Ukraine|Balkhovitin · CC BY-SA 3.0
+6/69/Seljalandsfoss%2C_Su%C3%B0urland%2C_Islandia%2C_2014-08-16%2C_DD_201-203_HDR.JPG|Behind Seljalandsfoss, Iceland|Diego Delso · CC BY-SA 4.0
+6/66/Singapore_Flower-Dome-and-Cloud-Forest-in-The-Gardens-01.jpg|Gardens by the Bay, Singapore|Uwe Aranas · CC BY-SA 3.0
+5/52/Slussen_Stan_May_2015.jpg|Slussen, Stockholm|Arild Vågen · CC BY-SA 4.0
+5/53/Arauc%C3%A1rias_ao_fundo_Parque_Nacional_da_Serra_da_Bocaina_-_denoise.jpg|Serra da Bocaina National Park, Brazil|Heris Luiz Cordeiro Rocha · CC BY-SA 3.0
+0/02/Berdorf_%28LU%29%2C_Hohllay_--_2015_--_6097-101.jpg|Hohllay cave, Berdorf, Luxembourg|Dietmar Rabich · CC BY-SA 4.0
+c/c8/Doorgang_in_muur._Locatie%2C_Chinese_tuin_Het_Verborgen_Rijk_van_Ming._Locatie._Hortus_Haren_01.jpg|Hidden Realm of Ming garden, Netherlands|Dominicus Johannes Bergsma · CC BY-SA 4.0
+c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg|Storm at Port-la-Nouvelle, France|Maxime Raynal · CC BY 2.0
+c/ca/D%C3%BClmen%2C_B%C3%B6rnste%2C_Eisenbahnlinie_Dortmund-Enschede_--_2015_--_9918.jpg|Railway in autumn, Dülmen, Germany|Dietmar Rabich · CC BY-SA 4.0
+e/ef/D%C3%BClmen%2C_B%C3%B6rnste%2C_Waldweg_--_2015_--_4649.jpg|Autumn woods, Dülmen, Germany|Dietmar Rabich · CC BY-SA 4.0
+3/38/Sunset_of_Mykonos.jpg|Mykonos at sunset, Greece|Roberto Faccenda · CC BY-SA 2.0
+8/8c/Klonglan_waterfall_03.jpg|Khlong Lan waterfall, Thailand|Khunkay · CC BY-SA 3.0
+e/e8/Khaoyai_06.jpg|Elephants in Khao Yai National Park, Thailand|Khunkay · CC BY-SA 3.0
+b/b2/Sugarloaf_Sunrise_2.jpg|Sugarloaf sunrise, Rio de Janeiro|Donatas Dabravolskas · CC BY-SA 4.0
+c/c4/Engelsburg_und_Engelsbr%C3%BCcke_abends.jpg|Castel Sant'Angelo, Rome|Thomas Wolf · CC BY-SA 3.0 de
+4/40/Aurora_australis_dancing_over_an_LED_illuminated_igloo.jpg|Aurora australis over an igloo, Antarctica|Ross Burgener · Public domain
+6/6b/%D0%A4%D0%B5%D0%B9%D0%B5%D1%80%D0%B2%D0%B5%D1%80%D0%BA_%D0%B2_%D0%BC%D0%BE%D1%80%D1%81%D0%BA%D0%BE%D0%BC_%D0%BF%D0%BE%D1%80%D1%82%D1%83_%D0%A1%D0%BE%D1%87%D0%B8_9_%D0%BC%D0%B0%D1%8F_2015_%D0%B3%D0%BE%D0%B4%D0%B0.jpg|Fireworks over the port of Sochi, Russia|Илья Бунин · CC BY-SA 4.0
+b/b5/%D0%9F%D0%BB%D0%BE%D1%81%D0%BA%D0%B0%D1%8F_%D0%91%D0%B0%D1%88%D0%BD%D1%8F_%D0%9F%D1%81%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%9A%D1%80%D0%B5%D0%BC%D0%BB%D1%8F.jpg|Pskov Kremlin, Russia|Sachkv · CC BY-SA 4.0
+a/a3/Mezquita_de_Nasirolmolk%2C_Shiraz%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_66-68_HDR.jpg|Nasir al-Mulk Mosque, Shiraz, Iran|Diego Delso · CC BY-SA 4.0
+c/cf/Cappuchin_Bridge_%2830706076020%29.jpg|Capuchin Bridge, Škofja Loka, Slovenia|Bernd Thaller · CC BY 2.0
+b/b9/Osaka_Castle_Outer_Moat_and_Osaka_Business_Park%2C_November_2016.jpg|Osaka Castle moat, Japan|Martin Falbisoner · CC BY-SA 4.0
+0/0f/Ravenel_Bridge_at_night_from_Mt_Pleasant.jpg|Ravenel Bridge, Charleston|Juliancolton · CC BY-SA 4.0
+c/c6/Caravan_in_the_desert.jpg|Caravan in the desert|Sergey Pesterev · CC BY-SA 4.0
+d/d7/San_Francisco_Bay_Bridge_Western_Span_at_night.jpg|San Francisco–Oakland Bay Bridge|Dllu · CC BY-SA 4.0
+8/80/Pryor%27s_Wood_Bluebells_2017-04-26-4.jpg|Bluebells in Pryor's Wood, England|Colin · CC BY-SA 4.0
+7/77/Ogoy_island_in_winter.jpg|Ogoy Island in winter, Lake Baikal|Sergey Pesterev · CC BY-SA 4.0
+a/a5/Grand_Canyon_Horseshoe_Bend.jpg|Horseshoe Bend, Arizona|Thomas Wolf · CC BY-SA 3.0
+3/3d/Baleine_%C3%A0_bosse_et_son_baleineau_2.jpg|Humpback whale and calf|Jérémie Silvestro · CC BY-SA 4.0
+8/80/Pedra_Azul_Milky_Way.jpg|Milky Way over Pedra Azul, Brazil|EduardoMSNeves · CC BY-SA 4.0
+b/b5/P%C3%A4rnu_j%C3%B5gi_Sindis.jpg|Pärnu river, Estonia|Kristian Pikner · CC BY 4.0
+9/96/01-%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%99%E0%B8%B1%E0%B9%88%E0%B8%87%E0%B8%84%E0%B8%B9%E0%B8%AB%E0%B8%B2%E0%B8%84%E0%B8%A4%E0%B8%AB%E0%B8%B2%E0%B8%AA%E0%B8%99%E0%B9%8C.jpg|Phraya Nakhon Cave, Thailand|BerryJ · CC BY-SA 4.0
+c/cd/Sydneyoperahouse_at_night.jpg|Sydney Opera House at night|Thomas Adams · CC BY-SA 4.0
+6/6d/2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg|Star trails at La Hague lighthouse, France|Antoine Lamielle · CC BY-SA 4.0
+3/35/%D0%9C%D0%B0%D1%8F%D0%BA_%D0%90%D0%BD%D0%B8%D0%B2%D0%B0.jpg|Aniva lighthouse, Sakhalin|Yaroslav Shuraev · CC BY-SA 4.0
+2/28/Tallmon_1.jpg|Pine forest at sunrise|Pixpep · CC BY-SA 4.0
+5/58/Mezquita_de_Nasirolmolk%2C_Shiraz%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_57-59_HDR.jpg|Ceiling of Nasir al-Mulk Mosque, Shiraz|Diego Delso · CC BY-SA 4.0
+d/d0/Ice_planet_and_antarctic_jellyfish.jpg|Antarctic jellyfish under the ice|Erwan AMICE · CC BY 4.0
+7/7b/Flooded_Albizia_Saman_%28rain_tree%29_in_the_Mekong.jpg|Rain tree in the Mekong, Laos|Basile Morin · CC BY-SA 4.0
+e/e8/Hamburg%E2%80%99s_Speicherstadt_at_night.jpg|Speicherstadt, Hamburg|Frank Schulenburg · CC BY-SA 4.0
+5/5e/21-224-5054_NNP_Synevyr_RB_18.jpg|Synevyr National Park, Ukraine|Rbrechko · CC BY-SA 4.0
+2/2b/Schloss_Gluecksburg_msu_2018_-7111.jpg|Glücksburg Castle, Germany|Matthias Süßen · CC BY-SA 4.0
+a/a9/Rubjerg_Knude_Fyr%2C_Hj%C3%B8rring%2C_Denmark%2C_1807072231%2C_ako.jpg|Rubjerg Knude lighthouse, Denmark|Ansgar Koreng · CC BY-SA 4.0
+d/d6/The_Cloisters_at_Gloucester_Cathedral.jpg|Gloucester Cathedral cloisters, England|Christopher JT Cherrington · CC BY-SA 4.0
+9/9d/Pont_Vieux_et_Cath%C3%A9drale_Saint-Nazaire.jpg|Pont Vieux, Béziers, France|Christian Ferrer · CC BY 4.0
+5/53/Lake_Baikal_in_winter.jpg|Lake Baikal in winter|Sergey Pesterev · CC BY-SA 4.0
+c/ca/%D0%91%D0%BE%D0%BB%D0%BE%D1%82%D0%BD%D1%8B%D0%B5_%D0%9A%D0%B8%D0%BF%D0%B0%D1%80%D0%B8%D1%81%D1%8B.jpg|Swamp cypresses near Sukko, Russia|HoroshilovAleksandr · CC BY-SA 4.0
+8/89/%D0%9C%D1%8B%D1%81_%D0%A1%D1%82%D0%BE%D0%BB%D0%B1%D1%87%D0%B0%D1%82%D1%8B%D0%B9._%D0%9F%D0%BE%D1%81%D0%BB%D0%B5_%D0%B7%D0%B0%D0%BA%D0%B0%D1%82%D0%B0.jpg|Cape Stolbchaty, Kuril Islands|Екатерина Васягина · CC BY-SA 4.0
+9/9e/%D0%9D%D0%B5%D1%80%D0%BF%D0%B8%D1%87%D0%B8%D0%B9_%D0%B2%D0%B7%D0%B3%D0%BB%D1%8F%D0%B4.jpg|Ringed seal, Laptev Sea|Кирилл Уютнов · CC BY-SA 4.0
+3/3c/Dampfzug_am_Brocken_in_Winterlandschaft_%282%29.jpg|Steam train on the Brocken, Germany|Markus Trienke · CC BY-SA 2.0
+c/cf/Blue_Hour_at_Pakistan_Monument.jpg|Pakistan Monument, Islamabad|Muhammad Ashar · CC BY-SA 4.0
+5/52/68-104-9007_Kamianets-Podilskyi_Fortress_RB_18_2.jpg|Kamianets-Podilskyi Castle, Ukraine|Rbrechko · CC BY-SA 4.0
+8/84/2018_-_Nyhavn_on_sunset.jpg|Nyhavn at sunset, Copenhagen|Moahim · CC BY-SA 4.0
+f/f9/Sheikhlotfolah.jpg|Sheikh Lotfollah Mosque, Isfahan|Ara9979 · CC BY-SA 4.0
+0/0e/Little_Venice_in_Colmar_01.jpg|Little Venice, Colmar, France|Krzysztof Golik · CC BY-SA 4.0
+4/46/Dead_Vlei%2C_Sossusvlei%2C_Namibia%2C_2018-08-06%2C_DD_085.jpg|Dead Vlei, Namibia|Diego Delso · CC BY-SA 4.0
+c/c5/Noctilucent-clouds-msu-6817.jpg|Noctilucent clouds|Matthias Süßen · CC BY-SA 4.0
+d/d9/Lion%27s_mane_jellyfish_in_Gullmarn_fjord_at_S%C3%A4mstad_3.jpg|Lion's mane jellyfish, Gullmarn fjord, Sweden|W.carter · CC0
+f/f7/Lion%27s_mane_jellyfish_in_Gullmarn_fjord_at_S%C3%A4mstad_8.jpg|Lion's mane jellyfish, Gullmarn fjord, Sweden|W.carter · CC0
+3/37/T%C3%BCbingen_-_Altstadt_-_Neckarfront_-_Ansicht_von_Neckarinsel_mit_Stocherkahn.jpg|Tübingen old town, Germany|Roman Eisele · CC BY-SA 4.0
+d/d8/Vault_of_the_Jameh_Mosque_of_Isfahan.jpg|Jameh Mosque of Isfahan, Iran|Amir Pashaei · CC BY-SA 4.0
+a/af/ISS035-E-007148_Nile_-_Sinai_-_Dead_Sea_-_Wide_Angle_View.jpg|The Nile and Sinai from space|NASA, Expedition 35 · Public domain
+4/4d/Eilat_Dolphin_Reef_%283%29.jpg|Dolphin Reef, Eilat|טל שמע · CC BY-SA 4.0
+0/0a/Habonim-Dor_Beach.jpg|Habonim Dor Beach, Israel|טל שמע · CC BY-SA 4.0
+8/86/Clo%C3%AEtre_Abbaye_du_Mont_Saint-Michel_2015-05-28.jpg|Cloisters of Mont-Saint-Michel, France|Benh Lieu Song · CC BY-SA 4.0
+e/e4/Doca_do_Cavacas_-_Funchal_01.jpg|Doca do Cavacas, Madeira|H. Zell · CC BY-SA 3.0
+0/03/Milky_way_seen_from_bolivian_high_altiplano_03.jpg|Milky Way over the Altiplano, Bolivia|Thomas Fuhrmann · CC BY-SA 4.0
+7/7d/One_of_the_iwan_ceilings_of_Fatima_Masumeh_Shrine_in_atabki_sahn%2C_Qom%2C_Iran.jpg|Fatima Masumeh Shrine, Qom, Iran|Amir Pashaei · CC BY-SA 4.0
+4/4c/Contrasts_of_Rio_de_Janeiro_-_Rocinha%2C_Ipanema%2C_and_Mountains_at_Sunrise.jpg|Rio de Janeiro at sunrise|Donatas Dabravolskas · CC BY-SA 4.0
+9/92/2016-11-13_01_Kjeungskj%C3%A6r_Lighthouse%2C_S%C3%B8r-Tr%C3%B8ndelag%2C_Norway.jpg|Kjeungskjær lighthouse, Norway|Gordon Leggett · CC BY-SA 4.0
+6/60/Forrest_Gump_Point_Monument_Valley_November_2018_001.jpg|Monument Valley, Utah|King of Hearts · CC BY-SA 4.0
+6/66/Snowstorm_near_Ogoy_island.jpg|Snowstorm at Ogoy Island, Lake Baikal|Sergey Pesterev · CC BY-SA 4.0
+7/74/%D0%93%D0%BE%D1%80%D0%B0_%D0%93%D0%BE%D0%B2%D0%B5%D1%80%D0%BB%D0%B0_%D0%BF%D1%96%D1%81%D0%BB%D1%8F_%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D1%83_%D1%81%D0%BE%D0%BD%D1%86%D1%8F.jpg|Mount Hoverla after sunset, Ukraine|Khoroshkov · CC BY-SA 4.0
+c/c8/View_from_McQueens_Pass_towards_Lyttelton_Harbour%2C_New_Zealand.jpg|Mist below McQueens Pass, New Zealand|Michal Klajban · CC BY-SA 4.0
+f/f2/International_Space_Station_star_trails_-_JSC2012E039800.jpg|Star trails from the Space Station|NASA/Don Pettit · Public domain
+3/36/La_vallata_di_Poggiorsini_vista_nel_dettaglio.jpg|Poggiorsini valley, Italy|Fishmax77 · CC BY-SA 4.0
+8/88/Lower_Antelope_Canyon_November_2018_006.jpg|Lower Antelope Canyon, Arizona|King of Hearts · CC BY-SA 4.0
+e/e7/Cloisters_of_Moissac_Abbey.jpg|Cloisters of Moissac Abbey, France|Benh Lieu Song · CC BY-SA 4.0
+c/c1/PK_Thatta_asv2020-02_img08_Shah_Jahan_Mosque.jpg|Shah Jahan Mosque, Thatta, Pakistan|A.Savin · Free Art License
+4/48/001_Chateau_de_Chillon_and_Dents_du_Midi_Photo_by_Giles_Laurent.jpg|Chillon Castle, Switzerland|Giles Laurent · CC BY-SA 4.0
+f/f8/Lonely_tree_at_Fairy_lake.jpg|Lonely tree at Fairy Lake, Canada|Sergey Pesterev · CC BY-SA 4.0
+2/28/Algar_do_Carvao%2C_isla_de_Terceira%2C_Azores%2C_Portugal%2C_2020-07-25%2C_DD_68-70_HDR.jpg|Algar do Carvão, Azores|Diego Delso · CC BY-SA 4.0
+d/d3/Val%C3%A8re_et_Haut_de_Cry.jpg|Valère Castle, Switzerland|Christian David · CC BY-SA 4.0
+8/86/Schloss_Langenburg-msu-2021-0306-.jpg|Langenburg Castle, Germany|Matthias Süßen · CC BY-SA 4.0
+7/76/%D7%96%D7%A8%D7%99%D7%97%D7%94_%D7%91%D7%90%D7%92%D7%9E%D7%95%D7%9F_%D7%97%D7%95%D7%9C%D7%94_%D7%91%D7%96%D7%9E%D7%9F_%D7%A0%D7%93%D7%99%D7%93%D7%AA_%D7%94%D7%A2%D7%92%D7%95%D7%A8%D7%99%D7%9D.jpg|Cranes at sunrise, Hula Valley|Tomere · CC BY-SA 4.0
+3/34/%D0%A0%D0%B0%D0%B4%D1%83%D0%B3%D0%B0_%D0%BD%D0%B0%D0%B4_%D0%B2%D1%83%D0%BB%D0%BA%D0%B0%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%BC%D0%B8_%D0%BA%D0%BE%D0%BD%D1%83%D1%81%D0%B0%D0%BC%D0%B8.jpg|Rainbow over Tolbachik, Kamchatka|Ted.ns · CC BY-SA 4.0
+9/9e/Phalacrocorax_carbo%2C_Egretta_garzetta_and_Mareca_strepera_in_Taudha_Lake.jpg|Birds at Taudaha Lake, Nepal|Prasan Shrestha · CC BY-SA 4.0
+8/89/Three_giraffes_01.jpg|Three giraffes|Byrdyak · CC BY-SA 4.0
+7/7d/2021_Gugelhammer_Bogenbr%C3%BCcke_01.jpg|Gugelhammer bridge in winter, Germany|Derzno · CC BY-SA 4.0
+8/87/Schloss_Marienburg_im_herbstlichen_Abendlicht.jpg|Marienburg Castle, Germany|GZagatta · CC BY-SA 4.0
+f/f0/Shahfirooz.jpg|Shahfirooz, Iran|Ebi.eftekhari · CC BY-SA 4.0
+4/4b/Mangrove_Reflection_Wide_Ashtamudi_Kollam_Kerala_Mar22_A7C_01464.jpg|Mangrove in Ashtamudi Lake, India|Timothy A. Gonsalves · CC BY-SA 4.0
+a/a4/Neudenau_-_Herbolzheim_-_Felder%2C_grasiger_Weg_und_Birnbaum_im_April_%281.3%29.jpg|Pear tree near Herbolzheim, Germany|Roman Eisele, crop by W.carter · CC BY-SA 4.0
+4/44/NASA%E2%80%99s_Webb_Reveals_Cosmic_Cliffs%2C_Glittering_Landscape_of_Star_Birth.jpg|Cosmic Cliffs, Carina Nebula (Webb)|NASA, ESA, CSA, STScI · Public domain
+e/ec/M%C3%BAlafossur2.jpg|Múlafossur waterfall, Faroe Islands|Ekrem Canli · CC BY-SA 4.0
+6/64/Tallinna_vanalinn_p%C3%A4ikeset%C3%B5usu_ajal.jpg|Tallinn old town at sunrise, Estonia|Hendrik Mändla · CC BY-SA 4.0
+a/a8/%D0%9C%D0%BE%D1%80%D0%BE%D0%B7%D0%BD%D0%B8%D0%B9_%D1%80%D0%B0%D0%BD%D0%BE%D0%BA_%D0%BD%D0%B0%D0%B4_%D0%AF%D1%80%D0%B5%D0%BC%D1%87%D0%B5%D1%8E.jpg|Frosty morning above Yaremche, Ukraine|Vitalii Bashkatov · CC BY-SA 4.0
+7/78/%D0%92%D1%96%D0%B4%D1%8C%D0%BE%D0%BC%D1%81%D1%8C%D0%BA%D1%96_%D0%BF%D0%BE%D1%80%D0%BE%D0%B3%D0%B8_%D0%BD%D0%B0_%D1%81%D0%B2%D1%96%D1%82%D0%B0%D0%BD%D0%BA%D1%83.jpg|Dawn in Buzk's Gard National Park, Ukraine|Vian · CC BY-SA 4.0
+2/25/%D0%92%D0%B0%D0%B9%D0%B4%D0%B0%D0%B3%D1%83%D0%B1%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B0%D1%8F%D0%BA.jpg|Vaidagubsky lighthouse, Russia|Ted.ns · CC BY 4.0
+8/86/Lofoten%2C_Norway_%28Unsplash%29.jpg|Northern lights, Lofoten, Norway|Johannes Groll · CC0
+2/29/Sideview_of_contracted_bluefire_jellyfish_in_Brofjorden_at_Sandvik_2.jpg|Bluefire jellyfish, Brofjorden, Sweden|W.carter · CC BY-SA 4.0
+b/b2/Karl%C5%A1tejn_in_winter.jpg|Karlštejn Castle in winter, Czechia|Radomír Šalda · CC BY-SA 4.0
+9/9b/Bossee-2022-msu-3392-.jpg|Bossee lake at sunset, Germany|Matthias Süßen · CC BY-SA 4.0
+1/1c/093_Wild_Mute_swan_at_Lake_Geneva_during_sunset_Photo_by_Giles_Laurent.jpg|Mute swan on Lake Geneva|Giles Laurent · CC BY-SA 4.0
+3/3e/Funningur_church_2022.jpg|Funningur church, Faroe Islands|Ekrem Canli · CC BY-SA 4.0
+2/21/Incense_in_Vietnam.jpg|Drying incense, Vietnam|Trantuanviet · CC BY-SA 4.0
+1/1b/Echium_candicans_at_Montado_do_Pared%C3%A3o_in_Curral_das_Freiras%2C_C%C3%A2mara_de_Lobos%2C_Madeira%2C_2023_May.jpg|Pride of Madeira in bloom, Madeira|Simo Räsänen · CC BY-SA 4.0
+d/d4/Foggy_Fanal_forest_in_Seixal%2C_Porto_Moniz%2C_Madeira%2C_2023_May.jpg|Fanal forest in fog, Madeira|Simo Räsänen · CC BY-SA 4.0
+f/f7/At_Jewel_Changi%2C_Singapore_2023_36.jpg|Jewel Changi waterfall, Singapore|Mike Peel · CC BY-SA 4.0
+a/af/%D0%91%D1%80%D0%BE%D0%BA%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80%D0%B8%D0%B2%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%A8%D0%BF%D0%B8%D1%86%D1%8F%D1%85.jpg|Brocken spectre in the Carpathians, Ukraine|Михайло Пецкович · CC BY-SA 4.0
+a/ae/%D0%9D%D0%B0%D1%80%D1%86%D0%B8%D1%81%D0%B8_%D0%B2_%D0%9C%D0%B0%D1%80%D0%BC%D0%B0%D1%80%D0%BE%D1%81%D0%B0%D1%85.jpg|Daffodils in the Carpathians, Ukraine|Михайло Пецкович · CC BY-SA 4.0
+b/bb/Caucasus%2C_Ingushetia%2C_%D0%98%D0%BD%D0%B3%D1%83%D1%88%D1%81%D0%BA%D0%B8%D0%B5_%D0%B1%D0%BE%D0%B5%D0%B2%D1%8B%D0%B5_%D0%B8_%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%BE%D0%B2%D1%8B%D0%B5_%D0%B1%D0%B0%D1%88%D0%BD%D0%B8%2C_%D0%B3%D0%BE%D1%80%D1%8B_%D0%9A%D0%B0%D0%B2%D0%BA%D0%B0%D0%B7%D0%B0.jpg|Ingush towers, Caucasus|Vyacheslav Argenberg · CC BY 4.0
+5/51/Havelock_Island%2C_Mangrove_tree_on_the_beach%2C_Andaman_Islands.jpg|Mangrove on Havelock Island, India|Vyacheslav Argenberg · CC BY 4.0
+7/75/Aux_aurores_sur_la_Cresta_Signal.jpg|Dawn on the Cresta Signal, Alps|Nicola Beltraminelli · CC BY-SA 3.0
+c/c9/Baths_of_Maria_de_Padilla%2C_Alc%C3%A1zar_of_Seville.jpg|Baths of María de Padilla, Seville|Marco Nürnberger · CC BY 2.0
+9/99/Forest_of_metasequoia_glyptostroboides_at_Nagai_Botanical_Garden%2C_February_2024_-_8010.jpg|Dawn redwoods, Osaka|Laitche · CC BY-SA 4.0
+5/51/Coup_de_foudre_et_bateaux_amarr%C3%A9es_aux_cotes_de_la_Galite.jpg|Lightning at Galite, Tunisia|Atef Ouni · CC BY-SA 4.0
+3/31/Aurora_and_perseids.jpg|Aurora and Perseids|Stephan Sprinz · CC BY 4.0
+c/c4/Burg_Thurant_im_Morgennebel.jpg|Thurant Castle in morning fog, Germany|Rolf Kranz · CC BY-SA 4.0
+0/0a/DRS_Class_66_Culloden_Viaduct.jpg|Culloden Viaduct, Scotland|David Gubler (Kabelleger) · CC BY-SA 4.0
+3/35/Dramatic_Views_of_Hurricane_Florence_from_the_International_Space_Station_From_9_12_%2842828603210%29_%28cropped%29.jpg|Hurricane Florence from the Space Station|NASA Goddard · CC BY 2.0
+6/67/2024-11-17-Lower_Manhattan-0593.jpg|Lower Manhattan, New York|Superbass · CC BY-SA 4.0
+0/03/Humpback_whale_%28Megaptera_novaeangliae%29_calf_Moorea_2.jpg|Humpback whale calf, Moorea|Charles J. Sharp · CC BY-SA 4.0
+5/5f/The_Duomo_and_Tower_of_Pisa_at_sunrise.jpg|Pisa at sunrise, Italy|MHoser · CC BY-SA 4.0
+c/cc/Portrait_of_a_red_fox_in_Rautas_fj%C3%A4llurskog.jpg|Red fox, Swedish Lapland|ClaudiaTen · CC BY-SA 4.0
+e/e7/Pesona_Kabut_Bromo.jpg|Mist at Bromo, Java|Muhammad Iqbal · CC BY-SA 4.0
+5/53/Paudorf_Waldweg_am_Eichberg-4927.jpg|Forest light, Paudorf, Austria|Isiwal · CC BY-SA 4.0
+f/f0/Nottuln%2C_Gladbeck%2C_Grashalm_--_2024_--_4342.jpg|Grass at sunset, Nottuln, Germany|Dietmar Rabich · CC BY-SA 4.0
+3/34/%D0%9A%D0%BE%D0%B2%D0%B8%D0%BB%D0%B0%2C_%D0%A2%D0%B0%D1%80%D1%83%D1%82%D0%B8%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D1%82%D0%B5%D0%BF%2C_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B0.jpg|Tarutyne steppe, Ukraine|Максим Яковлєв · CC BY-SA 4.0
+5/57/M31-Andromede-16-09-2023-Hamois.jpg|Andromeda Galaxy|Luc Viatour · CC BY-SA 2.5
+0/0d/Mont_St_Michel_at_sunrise.jpg|Mont-Saint-Michel at sunrise, France|Lynx1211 · CC BY-SA 4.0
+5/56/Wooden_staircase_steps_in_the_forest_of_Hallasan_Park_Eorimok_Trail_at_dusk_on_Jeju_Island_in_South_Korea.jpg|Hallasan forest trail, Jeju, South Korea|Basile Morin · CC BY-SA 4.0
+0/06/Kosh_Agach_panorama.jpg|Kosh-Agach, Altai|Alexandr frolov · CC BY-SA 4.0
+9/9f/Clementinum_baroque_library_2.jpg|Clementinum library, Prague|Václav Jiroušek · CC BY-SA 4.0
+6/6e/La_basilica_al_tramonto.jpg|Superga Basilica at sunset, Turin|Domeian · CC BY-SA 4.0
+d/dd/Flying_Swamphen.jpg|Swamphen in flight|TarikHasan70 · CC BY-SA 4.0
+8/81/Kaplica_Matki_Boskiej_%C5%9Anie%C5%BCnej_w_Kacwinie%2C_edited.jpg|Winter near Kacwin, Poland|Gswito, edited by W.carter · CC BY-SA 4.0
+b/bc/Belcastel_4.jpg|Belcastel, France|kallerna · CC BY-SA 4.0
+5/5d/189_Red-and-green_macaw_couple_flying_in_Chapada_dos_Guimar%C3%A3es_National_Park_Photo_by_Giles_Laurent.jpg|Red-and-green macaws, Brazil|Giles Laurent · CC BY-SA 4.0
+e/ec/2025-07-28-rue_du_Petit-Fort_%28Dinan%29-4472.jpg|Rue du Petit-Fort, Dinan, France|Superbass · CC BY-SA 4.0
+b/b3/Amphith%C3%A9%C3%A2tre_d%E2%80%99El_Jem_vue_aerienne_%282023%29_1.jpg|El Jem amphitheatre, Tunisia|Skander zarrad · CC BY-SA 4.0
+2/27/1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg|Oia, Santorini|Giles Laurent · CC BY-SA 4.0
+2/2e/006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg|Dune 45, Namibia|Giles Laurent · CC BY-SA 4.0
+6/6c/015a_Angolan_giraffe_silhouette_at_sunrise_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg|Giraffe at sunrise, Kalahari Desert|Giles Laurent · CC BY-SA 4.0
+2/2b/Fanal_%28Madeira%2C_Portugal%29%2C_Lorbeerwald_--_2025_--_1546.jpg|Laurel forest at Fanal, Madeira|Dietmar Rabich · CC BY-SA 4.0
+a/ad/%D0%9A%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BC%D0%BE%D1%80%D0%BE%D0%B7%D0%BD%D0%B8%D0%B9_%D1%80%D0%B0%D0%BD%D0%BE%D0%BA.jpg|Frosty morning in the Carpathians, Ukraine|Vian · CC BY-SA 4.0
+3/3d/Sonnenaufgang_im_H%C3%B6llental_%28Frankenwald%29_191220-0135-HDR.jpg|Sunrise in the Höllental, Germany|Burnett0305 · CC BY-SA 4.0
+6/62/Rail_tracks_and_cherry_trees_in_Ashino_Park.jpg|Cherry trees in Ashino Park, Japan|掬茶 · CC BY-SA 4.0
+3/3f/Santa_Capilla%2C_Par%C3%ADs%2C_Francia%2C_2022-11-01%2C_DD_80-82_HDR.jpg|Sainte-Chapelle, Paris|Diego Delso · CC BY-SA 4.0
+2/25/Vandans_L%C3%BCnersee_Vogelperspektive_W.jpg|Lünersee, Austria|Herbert Heim · CC BY-SA 4.0
+1/1b/Redentor_Over_Clouds_1.jpg|Christ the Redeemer above the clouds, Rio|Donatas Dabravolskas · CC BY-SA 4.0
+f/fd/%D0%9A%D0%B0%D0%BB%D1%8F%D0%B7%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE%D0%BB%D1%8C%D0%BD%D1%8F_%D0%B2%D0%B5%D1%87%D0%B5%D1%80%D0%BE%D0%BC.jpg|Kalyazin bell tower, Russia|Елена Нечипоренко · CC BY-SA 4.0
+2/20/Venezia_-_Punta_della_Dogana_-_2024-09-24_07-52-02_001.jpg|Punta della Dogana, Venice|Matteo Pappadopoli · CC BY-SA 4.0
+5/52/Pacific_double-saddle_butterflyfish_%28Chaetodon_ulietensis%29_and_other_Chaetodon_Moorea.jpg|Butterflyfish|Charles J. Sharp · CC BY-SA 4.0
+7/72/Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg|Skradinski Buk, Krka, Croatia|Skot · CC BY-SA 4.0
+2/25/%D8%B1%D8%A7%D8%B9_%D9%8A%D9%82%D9%88%D8%AF_%D8%AC%D9%85%D9%84%D9%87.jpg|Herder and camel, Saudi Arabia|Saudi Press Agency · CC BY-SA 4.0

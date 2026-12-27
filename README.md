@@ -57,8 +57,9 @@ Fire OS updates keep working.
 | | Feature | Details |
 |---|---|---|
 | 🎬 | **Aerial videos screensaver** | Settings › Screensaver › **Aerial videos** plays Apple's 75 aerial videos (1080p, shuffled, muted) with the TV's hardware video decoder: a steady 30 fps at about 1% CPU. Written from scratch for Glass. **Off by default.** |
+| 📷 | **Photos screensaver** | Settings › Screensaver › **Photos** shows 182 top-voted photos by 131 photographers, a new one every 10, 20 or 30 seconds (Fast, Medium or Slow) drifting slowly and blending into the next, with the place in the corner. Optional date, time or both. **Right** and **Left** on the remote skip and go back. Finalists of Wikimedia Commons' Picture of the Year, from 4K files, about 830 MB per hour on Fast, 410 MB on Medium or 280 MB on Slow. **Off by default.** |
 | 📶 | **Data-cap friendly** | The menu says what Aerial videos costs: about **4 GB per hour** (8.8 Mbps on average, measured from all 75 videos). It plays only until the Fire TV's sleep timer (15 minutes by default, about 1 GB). The koi pond uses no data at all. |
-| ⏱️ | **Longer screensaver waits** | 1, 2, 4 or 8 hours as well as 2–30 minutes. **2 hours** is the new default. |
+| ⏱️ | **Longer screensaver waits** | 1, 2, 4 or 8 hours as well as 5–30 minutes. **2 hours** is the new default. |
 | 🐟 | **Smoother koi pond** | Smooth scaling instead of blocky pixels, at the same frame rate. |
 | 🗑️ | **Uninstall from the home screen** | Press ☰ on an app tile and choose Uninstall. Android asks first. Never offered for Fire OS, Amazon apps or Glass itself. |
 | 🏠 | **"Amazon Home Launcher" tile** | The System Home tile says what it does: opens Amazon's own home screen. |
@@ -92,7 +93,7 @@ Full findings and fixes: **[SECURITY-AUDIT.md](SECURITY-AUDIT.md)**.
   against the baseline and confirms Fire OS updates still work.
 - 🚫 **Amazon is left alone.** Amazon packages are never uninstalled, only optionally disabled, and never anything
   to do with updates.
-- 🌐 **Opt-ins stay opt-in.** Aerial videos are off until you choose them on the TV. Apple's certificate is trusted
+- 🌐 **Opt-ins stay opt-in.** Aerial videos and Photos are off until you choose them on the TV. Apple's certificate is trusted
   for Apple's video server only, and every other connection keeps Android's defaults.
 
 Setup, the debloat, and how to undo everything: **[HARDENED-FORK.md](HARDENED-FORK.md)**.
@@ -106,6 +107,7 @@ Fire TV Stick 4K (1st generation), Fire OS 6.7.1.1 (Android 7.1). Unit tests and
 - **Glass Pro Launcher** by [kennethlo321](https://github.com/kennethlo321): the original project and almost all of this code.
 - **Koi pond** ("nagomi") by Mayank Kadam ([msk1039](https://github.com/msk1039)), PolyForm Noncommercial licence.
 - **Aerial videos** are Apple's, streamed from Apple's servers; none are copied into this repo.
+- **Photos** belong to their photographers, under free licences, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Picture_of_the_Year); none are copied into this repo (every photographer and licence: [`photos.txt`](GP-Launcher/launcher/app/src/main/assets/photos.txt)).
 - Hardening, audit and the features above: this fork, with help from Claude.
 
 ---

@@ -139,13 +139,29 @@ public class ScreensaverActivity extends Activity {
     }
 
     static void setAerial(Context context, boolean on) {
-        File f = new File(context.getFilesDir(), AERIAL_FILE);
+        setFlag(context, AERIAL_FILE, on);
+    }
+
+    /** Hardened fork: Settings › Screensaver › Photos (PhotoShow), also an opt-in. At most one of the two is on. */
+    static final String PHOTOS_FILE = "photos-screensaver.on";
+
+    static boolean photos(Context context) {
+        return new File(context.getFilesDir(), PHOTOS_FILE).isFile();
+    }
+
+    static void setPhotos(Context context, boolean on) {
+        setFlag(context, PHOTOS_FILE, on);
+    }
+
+    private static void setFlag(Context context, String name, boolean on) {
+        File f = new File(context.getFilesDir(), name);
         try {
             if (on) f.createNewFile(); else f.delete();
         } catch (Exception ignored) {
         }
     }
 
+    private PhotoShow photos;
     private VideoView video;
     private final List<String> playlist = new ArrayList<>();
     private int failures;
@@ -202,6 +218,13 @@ public class ScreensaverActivity extends Activity {
         if (aerial(this) && !in.hasExtra("weather")) { // the weather extra previews the pond (debug)
             Log.i(TAG, "aerial videos");
             startAerial();
+            return;
+        }
+        if (photos(this) && !in.hasExtra("weather")) {
+            Log.i(TAG, "photos");
+            photos = new PhotoShow(this, this::finish);
+            setContentView(photos);
+            photos.start();
             return;
         }
         Random random = new Random();
@@ -271,11 +294,18 @@ public class ScreensaverActivity extends Activity {
     private int pressedKey = -1;
 
     /**
-     * Any key closes it. Down is swallowed and the close happens on up, so the app behind never sees half a press.
+     * Any key closes it, except Left and Right while it shows photos (previous, next). Down is swallowed and the close happens on up, so the app behind never sees half a press.
      * Only an up whose down came here counts: opened from a tile, the tail of that Select press must not close it.
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        int key = event.getKeyCode();
+        if (photos != null && (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                photos.go(key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+            }
+            return true;
+        }
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) pressedKey = event.getKeyCode();
         else if (event.getAction() == KeyEvent.ACTION_UP && event.getKeyCode() == pressedKey) finish();
         return true;
@@ -299,6 +329,7 @@ public class ScreensaverActivity extends Activity {
         main.removeCallbacksAndMessages(null);
         io.shutdownNow();
         if (video != null) video.stopPlayback();
+        if (photos != null) photos.stop();
         if (web != null) {
             web.destroy();
             web = null;
