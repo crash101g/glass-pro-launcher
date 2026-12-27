@@ -47,8 +47,16 @@ Fire OS updates keep working.
       <b>Koi pond screensaver,</b> now with smooth scaling instead of hard pixels.</td>
   </tr>
   <tr>
-    <td colspan="2" valign="top"><img src="docs/fork/screensaver-menu.jpg" alt="Screensaver menu: Koi pond or Aerial videos, a data-use note, and waits up to 8 hours"><br>
-      <b>Screensaver menu:</b> choose Koi pond or Aerial videos, see the data use up front, and wait up to 8 hours.</td>
+    <td valign="top"><img src="docs/fork/photos-whale.jpg" alt="Photos screensaver: a humpback whale calf underwater, with the location, time and date in the corners"><br>
+      <b>Photos screensaver:</b> 182 top-voted photos that drift slowly and blend into each other (new, opt-in).<br>
+      <sub>Photo: <a href="https://commons.wikimedia.org/wiki/File:Humpback_whale_(Megaptera_novaeangliae)_calf_Moorea_2.jpg">Charles J. Sharp</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></sub></td>
+    <td valign="top"><img src="docs/fork/photos-nile.jpg" alt="Photos screensaver: the Nile and Sinai from space, with the location, time and date in the corners"><br>
+      <b>Optional clock:</b> date, time or both. Left and Right on the remote change the photo.<br>
+      <sub>Photo: NASA, Expedition 35 (public domain)</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top"><img src="docs/fork/screensaver-menu.jpg" alt="Screensaver menu: Koi pond, Aerial videos or Photos with the data use of each, photo speed, clock on photos, and when it starts"><br>
+      <b>Screensaver menu:</b> choose Koi pond, Aerial videos or Photos, see the data use up front, set the photo speed and clock, and wait up to 8 hours.</td>
   </tr>
 </table>
 
@@ -107,7 +115,7 @@ Fire TV Stick 4K (1st generation), Fire OS 6.7.1.1 (Android 7.1). Unit tests and
 - **Glass Pro Launcher** by [kennethlo321](https://github.com/kennethlo321): the original project and almost all of this code.
 - **Koi pond** ("nagomi") by Mayank Kadam ([msk1039](https://github.com/msk1039)), PolyForm Noncommercial licence.
 - **Aerial videos** are Apple's, streamed from Apple's servers; none are copied into this repo.
-- **Photos** belong to their photographers, under free licences, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Picture_of_the_Year); none are copied into this repo (every photographer and licence: [`photos.txt`](GP-Launcher/launcher/app/src/main/assets/photos.txt)).
+- **Photos** belong to their photographers, under free licences, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Picture_of_the_Year); apart from the two screenshots above, none are copied into this repo (every photographer and licence: [`photos.txt`](GP-Launcher/launcher/app/src/main/assets/photos.txt)).
 - Hardening, audit and the features above: this fork, with help from Claude.
 
 ---
